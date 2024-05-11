@@ -6,11 +6,11 @@ A job board application tailored for IT experts, based on Next.js and Spring Boo
 
 1. Navigate to the backend directory:
 
-`cd backend`
+   `cd backend`
 
 2. Start Docker containers
 
-`docker compose up`
+   `docker compose up`
 
 3. Launch the Eureka Server
 
@@ -32,12 +32,12 @@ Launch the following services one by one:
 
 1. Navigate to the frontend directory:
 
-`cd frontend`
+   `cd frontend`
 
 2. Install dependencies
 
-`npm install`
+   `npm install`
 
 3. Run the development server
 
-`npm run dev`
+   `npm run dev`
