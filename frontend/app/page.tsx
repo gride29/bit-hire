@@ -7,7 +7,7 @@ import { button as buttonStyles } from "@nextui-org/theme";
 import { siteConfig } from "@/config/site";
 import { title, subtitle } from "@/components/primitives";
 import { GithubIcon } from "@/components/icons";
-import JobTable from "@/components/JobTable";
+import JobTable from "../components/job/JobTable";
 import {
 	Table,
 	TableHeader,
@@ -16,19 +16,21 @@ import {
 	TableRow,
 	TableCell,
 } from "@nextui-org/react";
+import SearchJob from "@/components/job/SearchJob";
 
 export default function Home() {
 	return (
 		<div>
-			<section className="flex flex-col items-center justify-center gap-4 py-8 md:py-10">
+			<section className="flex flex-col items-center justify-center gap-4 pt-4 pb-8">
 				<div className="inline-block max-w-lg text-center justify-center">
-					<h1 className={title()}>Witaj na &nbsp;</h1>
-					<h1 className={title({ color: "violet" })}>najlepszej&nbsp;</h1>
+					<h1 className={title()}>Rozwiń swoją&nbsp;</h1>
+					<h1 className={title({ color: "violet" })}>karierę&nbsp;</h1>
 					<br />
-					<h1 className={title()}>stronie z ofertami pracy.</h1>
+					<h1 className={title()}>z najlepszymi ofertami.</h1>
 				</div>
 			</section>
-			<section className="flex flex-col items-center justify-center gap-4 py-8 md:py-10">
+			<section className="flex flex-col items-center w-full">
+				<SearchJob />
 				<JobTable />
 			</section>
 		</div>

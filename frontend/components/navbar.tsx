@@ -107,9 +107,6 @@ export const Navbar = () => {
 			</NavbarContent>
 
 			<NavbarContent className="sm:hidden basis-1 pl-4" justify="end">
-				<Link isExternal href={siteConfig.links.github} aria-label="Github">
-					<GithubIcon className="text-default-500" />
-				</Link>
 				<ThemeSwitch />
 				<NavbarMenuToggle />
 			</NavbarContent>
@@ -118,22 +115,37 @@ export const Navbar = () => {
 				<div className="mx-4 mt-2 flex flex-col gap-2">
 					{siteConfig.navMenuItems.map((item, index) => (
 						<NavbarMenuItem key={`${item}-${index}`}>
-							<Link
-								color={
-									index === 2
-										? "primary"
-										: index === siteConfig.navMenuItems.length - 1
-										? "danger"
-										: "foreground"
-								}
-								href="#"
-								size="lg"
-							>
+							<NextLink color="foreground" href={item.href}>
 								{item.label}
-							</Link>
+							</NextLink>
 						</NavbarMenuItem>
 					))}
 				</div>
+				<Dropdown backdrop="blur">
+					<DropdownTrigger>
+						<Button variant="bordered" endContent={<FaArrowDown />}>
+							Zaloguj się
+						</Button>
+					</DropdownTrigger>
+					<DropdownMenu
+						variant="faded"
+						aria-label="Dropdown menu with description"
+					>
+						<DropdownSection title="Kandydat" showDivider>
+							<DropdownItem description="Panel Kandydata">
+								Zaloguj się
+							</DropdownItem>
+							<DropdownItem description="Panel Kandydata">
+								Zarejestruj się
+							</DropdownItem>
+						</DropdownSection>
+						<DropdownSection title="Pracodawca">
+							<DropdownItem description="Panel Pracodawcy">
+								Zaloguj się
+							</DropdownItem>
+						</DropdownSection>
+					</DropdownMenu>
+				</Dropdown>
 			</NavbarMenu>
 		</NextUINavbar>
 	);
