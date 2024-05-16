@@ -8,7 +8,7 @@ export const logoUrls = [
 
 export const jobs = Array.from({ length: 100 }, (_, index) => ({
 	id: index + 1,
-	title: `Stanowisko ${index + 1}`,
+	title: `Java Developer ${index + 1}`,
 	company: `Firma ${index + 1}`,
 	location: index % 2 === 0 ? "Warszawa, PL" : "Zdalnie",
 	technologies: "Java, Spring Boot, AWS",

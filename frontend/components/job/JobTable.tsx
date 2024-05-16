@@ -24,7 +24,7 @@ const JobTable = ({ searchText }: any) => {
 			{ uid: "location", name: "Lokalizacja" },
 			{ uid: "technologies", name: "Technologie" },
 			{ uid: "salary", name: "Wynagrodzenie" },
-			{ uid: "actions", name: "Ulubione" },
+			{ uid: "actions", name: "" },
 		];
 	}, []);
 
@@ -111,6 +111,7 @@ const JobTable = ({ searchText }: any) => {
 					<TableColumn
 						key={column.uid}
 						align={column.uid === "actions" ? "center" : "start"}
+						className={column.uid === "actions" ? "w-20" : ""}
 					>
 						<p className="xs:text-xs md:text-sm">{column.name}</p>
 					</TableColumn>
