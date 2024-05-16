@@ -61,12 +61,26 @@ const JobTable = ({ searchText, enableSorting }: any) => {
 	}, [sortKey, sortOrder]);
 
 	const filteredJobs = useMemo(() => {
-		if (!searchText) return sortedJobs;
-		return sortedJobs.filter((job: any) =>
-			["title", "company", "location", "technologies", "salary"].some((key) =>
-				job[key].toLowerCase().includes(searchText.toLowerCase())
-			)
-		);
+		let filtered = sortedJobs;
+		if (searchText) {
+			const salaryMatch = searchText.match(
+				/(\d{1,3}( \d{3})*) PLN - (\d{1,3}( \d{3})*) PLN/
+			);
+			if (salaryMatch) {
+				const minSalary = parseInt(salaryMatch[1].replace(/\s/g, ""), 10);
+				const maxSalary = parseInt(salaryMatch[3].replace(/\s/g, ""), 10);
+				filtered = filtered.filter(
+					(job) => job.salaryMin >= minSalary && job.salaryMax <= maxSalary
+				);
+			} else {
+				filtered = filtered.filter((job: any) =>
+					["title", "company", "location", "technologies", "salary"].some(
+						(key) => job[key].toLowerCase().includes(searchText.toLowerCase())
+					)
+				);
+			}
+		}
+		return filtered;
 	}, [searchText, sortedJobs]);
 
 	const pages = Math.ceil(filteredJobs.length / rowsPerPage);
@@ -134,7 +148,7 @@ const JobTable = ({ searchText, enableSorting }: any) => {
 	return (
 		<div className="w-full">
 			{enableSorting && (
-				<div className="flex justify-end mt-8 flex-col space-y-3 sm:flex-row sm:space-x-4 sm:space-y-0 sm:items-center">
+				<div className="flex justify-end mt-8 flex-col space-y-2 sm:flex-row sm:space-x-4 sm:space-y-0 sm:items-center">
 					<Button onClick={() => handleSort("title")}>
 						Nazwa Oferty
 						<TiSortAlphabetically className="ml-1" />
