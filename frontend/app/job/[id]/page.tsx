@@ -2,23 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { title } from "@/components/primitives";
-
-const jobs = [
-	// Define jobs here or fetch from an API
-	{
-		id: 1,
-		title: "Stanowisko 1",
-		company: "Firma 1",
-		description: "Opis stanowiska 1",
-	},
-	{
-		id: 2,
-		title: "Stanowisko 2",
-		company: "Firma 2",
-		description: "Opis stanowiska 2",
-	},
-	// ...more jobs
-];
+import { jobs } from "../../../components/job/data";
 
 const getJobById = (id: number) => {
 	return jobs.find((job) => job.id === id);
@@ -27,13 +11,7 @@ const getJobById = (id: number) => {
 export default function JobPage({ params }: any) {
 	const { id } = params;
 
-	const [job, setJob] = useState<
-		| { id: number; title: string; company: string; description: string }
-		| (() =>
-				| { id: number; title: string; company: string; description: string }
-				| undefined)
-		| undefined
-	>(undefined);
+	const [job, setJob] = useState<any>(undefined);
 
 	useEffect(() => {
 		if (id) {

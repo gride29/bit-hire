@@ -16,9 +16,18 @@ import {
 	TableRow,
 	TableCell,
 } from "@nextui-org/react";
-import SearchJob from "@/components/job/SearchJob";
+import JobSearch from "@/components/job/JobSearch";
+import { useState } from "react";
 
 export default function Home() {
+	const [searchText, setSearchText] = useState("");
+
+	const handleSearch = (text: any) => {
+		setSearchText(text);
+	};
+
+	// TODO: We should handle job search on backend and populate data accordingly into JobTable
+
 	return (
 		<div>
 			<section className="flex flex-col items-center justify-center gap-4 pt-4 pb-8">
@@ -30,8 +39,8 @@ export default function Home() {
 				</div>
 			</section>
 			<section className="flex flex-col items-center w-full">
-				<SearchJob />
-				<JobTable />
+				<JobSearch onSearch={handleSearch} />
+				<JobTable searchText={searchText} />
 			</section>
 		</div>
 	);

@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import {
 	Navbar as NextUINavbar,
 	NavbarContent,
@@ -21,15 +22,7 @@ import NextLink from "next/link";
 import clsx from "clsx";
 
 import { ThemeSwitch } from "@/components/theme-switch";
-import {
-	TwitterIcon,
-	GithubIcon,
-	DiscordIcon,
-	HeartFilledIcon,
-	SearchIcon,
-} from "@/components/icons";
 
-import { Logo } from "@/components/icons";
 import {
 	Dropdown,
 	DropdownTrigger,
@@ -42,8 +35,15 @@ import { FaArrowDown } from "react-icons/fa";
 import { BiNetworkChart } from "react-icons/bi";
 
 export const Navbar = () => {
+	const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+
 	return (
-		<NextUINavbar maxWidth="xl" shouldHideOnScroll>
+		<NextUINavbar
+			maxWidth="xl"
+			shouldHideOnScroll
+			isMenuOpen={isMenuOpen}
+			onMenuOpenChange={setIsMenuOpen}
+		>
 			<NavbarContent className="basis-1/5 sm:basis-full" justify="start">
 				<NavbarBrand as="li" className="gap-3 max-w-fit">
 					<NextLink className="flex justify-start items-center gap-1" href="/">
@@ -70,7 +70,7 @@ export const Navbar = () => {
 			</NavbarContent>
 
 			<NavbarContent
-				className="hidden sm:flex basis-1/5 sm:basis-full"
+				className="hidden lg:flex basis-1/5 sm:basis-full"
 				justify="end"
 			>
 				<ThemeSwitch />
@@ -87,6 +87,7 @@ export const Navbar = () => {
 						<DropdownMenu
 							variant="faded"
 							aria-label="Dropdown menu with description"
+							className="w-60"
 						>
 							<DropdownSection title="Kandydat" showDivider>
 								<DropdownItem description="Panel Kandydata">
@@ -106,46 +107,57 @@ export const Navbar = () => {
 				</NavbarItem>
 			</NavbarContent>
 
-			<NavbarContent className="sm:hidden basis-1 pl-4" justify="end">
+			<NavbarContent className="lg:hidden basis-1 pl-4" justify="end">
 				<ThemeSwitch />
 				<NavbarMenuToggle />
 			</NavbarContent>
 
 			<NavbarMenu>
-				<div className="mx-4 mt-2 flex flex-col gap-2">
+				<div className="mx-4 mt-2 mb-4 flex flex-col gap-3">
 					{siteConfig.navMenuItems.map((item, index) => (
 						<NavbarMenuItem key={`${item}-${index}`}>
-							<NextLink color="foreground" href={item.href}>
+							<NextLink
+								color="foreground"
+								href={item.href}
+								onClick={() => setIsMenuOpen(false)}
+							>
 								{item.label}
 							</NextLink>
 						</NavbarMenuItem>
 					))}
 				</div>
-				<Dropdown backdrop="blur">
-					<DropdownTrigger>
-						<Button variant="bordered" endContent={<FaArrowDown />}>
-							Zaloguj się
-						</Button>
-					</DropdownTrigger>
-					<DropdownMenu
-						variant="faded"
-						aria-label="Dropdown menu with description"
-					>
-						<DropdownSection title="Kandydat" showDivider>
-							<DropdownItem description="Panel Kandydata">
+				<div className="w-full">
+					<Dropdown backdrop="blur">
+						<DropdownTrigger className="w-full">
+							<Button
+								variant="bordered"
+								className="w-full"
+								endContent={<FaArrowDown />}
+							>
 								Zaloguj się
-							</DropdownItem>
-							<DropdownItem description="Panel Kandydata">
-								Zarejestruj się
-							</DropdownItem>
-						</DropdownSection>
-						<DropdownSection title="Pracodawca">
-							<DropdownItem description="Panel Pracodawcy">
-								Zaloguj się
-							</DropdownItem>
-						</DropdownSection>
-					</DropdownMenu>
-				</Dropdown>
+							</Button>
+						</DropdownTrigger>
+						<DropdownMenu
+							variant="faded"
+							aria-label="Dropdown menu with description"
+							className="w-64"
+						>
+							<DropdownSection title="Kandydat" showDivider>
+								<DropdownItem description="Panel Kandydata">
+									Zaloguj się
+								</DropdownItem>
+								<DropdownItem description="Panel Kandydata">
+									Zarejestruj się
+								</DropdownItem>
+							</DropdownSection>
+							<DropdownSection title="Pracodawca">
+								<DropdownItem description="Panel Pracodawcy">
+									Zaloguj się
+								</DropdownItem>
+							</DropdownSection>
+						</DropdownMenu>
+					</Dropdown>
+				</div>
 			</NavbarMenu>
 		</NextUINavbar>
 	);

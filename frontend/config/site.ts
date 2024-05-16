@@ -30,6 +30,10 @@ export const siteConfig = {
 			label: "Analiza wynagrodzeń",
 			href: "/salary-analysis",
 		},
+		{
+			label: "Opublikuj ofertę pracy",
+			href: "/post-offer",
+		},
 	],
 	links: {
 		github: "https://github.com/nextui-org/nextui",
