@@ -85,7 +85,9 @@ export default function JobPage({ params }: any) {
 					</div>
 				</CardBody>
 				<CardFooter className="flex justify-center mt-6">
-					<Button className="mt-4">Aplikuj teraz</Button>
+					<Button className="mt-4" color="primary">
+						Aplikuj teraz
+					</Button>
 				</CardFooter>
 			</Card>
 		</div>

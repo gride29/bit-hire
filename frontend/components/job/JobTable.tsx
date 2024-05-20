@@ -148,20 +148,20 @@ const JobTable = ({ searchText, enableSorting }: any) => {
 	return (
 		<div className="w-full">
 			{enableSorting && (
-				<div className="flex justify-end mt-8 flex-col space-y-2 sm:flex-row sm:space-x-4 sm:space-y-0 sm:items-center">
-					<Button onClick={() => handleSort("title")}>
+				<div className="flex justify-center mt-8 flex-col space-y-2 sm:flex-row sm:space-x-4 sm:space-y-0 sm:items-center">
+					<Button variant="flat" onClick={() => handleSort("title")}>
 						Nazwa Oferty
 						<TiSortAlphabetically className="ml-1" />
 					</Button>
-					<Button onClick={() => handleSort("company")}>
+					<Button variant="flat" onClick={() => handleSort("company")}>
 						Nazwa Firmy
 						<TiSortAlphabetically className="ml-1" />
 					</Button>
-					<Button onClick={() => handleSort("creationDate")}>
+					<Button variant="flat" onClick={() => handleSort("creationDate")}>
 						Data Publikacji
 						<BiSortAlt2 className="ml-1" />
 					</Button>
-					<Button onClick={() => handleSort("salary")}>
+					<Button variant="flat" onClick={() => handleSort("salary")}>
 						Wynagrodzenie
 						<BiSortAlt2 className="ml-1" />
 					</Button>
