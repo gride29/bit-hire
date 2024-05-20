@@ -33,7 +33,7 @@ export default function Home() {
 			<section className="flex flex-col items-center justify-center gap-4 pt-4 pb-8">
 				<div className="inline-block max-w-lg text-center justify-center">
 					<h1 className={title()}>Rozwiń swoją&nbsp;</h1>
-					<h1 className={title({ color: "violet" })}>karierę&nbsp;</h1>
+					<h1 className={title({ color: "blue" })}>karierę&nbsp;</h1>
 					<br />
 					<h1 className={title()}>z najlepszymi ofertami.</h1>
 				</div>
