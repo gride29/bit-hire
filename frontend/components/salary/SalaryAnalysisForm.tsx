@@ -72,13 +72,8 @@ const SalaryAnalysisForm = ({ onGenerateReport }: any) => {
 			</div>
 
 			<div className="flex justify-center">
-				<Button
-					className="mt-4"
-					color="primary"
-					variant="flat"
-					onClick={handleGenerateReport}
-				>
-					Generuj Raport
+				<Button className="mt-4" color="primary" onClick={handleGenerateReport}>
+					Generuj raport
 				</Button>
 			</div>
 		</div>
