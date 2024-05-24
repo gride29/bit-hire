@@ -1,0 +1,165 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+	Input,
+	Button,
+	Card,
+	CardHeader,
+	CardBody,
+	Modal,
+	ModalContent,
+	ModalHeader,
+	ModalBody,
+	ModalFooter,
+} from "@nextui-org/react";
+import { useAuth } from "./AuthContext";
+import { useRouter } from "next/navigation";
+import axios from "axios";
+
+const AuthUserForm = () => {
+	const [isLogin, setIsLogin] = useState(true);
+	const [username, setUsername] = useState("");
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
+	const [confirmPassword, setConfirmPassword] = useState("");
+	const { login }: any = useAuth();
+	const router = useRouter();
+	const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+	const [responseMsg, setResponseMsg] = useState("");
+
+	const handleSubmit = async (e: any) => {
+		e.preventDefault();
+
+		const endpoint = isLogin ? "login" : "register";
+		const payload = isLogin
+			? { username, password }
+			: { username, email, password };
+
+		if (!isLogin && password !== confirmPassword) {
+			setResponseMsg("Hasła się nie zgadzają");
+			setStatus("error");
+			return;
+		}
+
+		try {
+			const response = await axios.post(`/v1/auth/${endpoint}`, payload);
+			if (response.status === 200) {
+				if (!isLogin) {
+					const loginResponse = await axios.post(`/v1/auth/login`, {
+						username,
+						password,
+					});
+					if (loginResponse.data.token) {
+						login(loginResponse.data.token);
+						router.push("/");
+					}
+				} else if (response.data.token) {
+					login(response.data.token);
+					router.push("/");
+				}
+			}
+		} catch (error: any) {
+			if (error.response && error.response.status === 400) {
+				if (!isLogin) {
+					setResponseMsg("Konto już istnieje.");
+				} else {
+					setResponseMsg("Podano błędną nazwę użytkownika lub hasło.");
+				}
+			} else {
+				setResponseMsg("Wystąpił błąd. Spróbuj ponownie.");
+			}
+			setStatus("error");
+		}
+	};
+
+	const onOpenChange = (isOpen: boolean) => {
+		if (!isOpen) {
+			setStatus("idle");
+		}
+	};
+
+	return (
+		<div className="max-w-lg mx-auto mt-10">
+			<Card className="p-10 backdrop-filter backdrop-blur-lg rounded-lg">
+				<CardHeader className="justify-center mt-4 mb-8">
+					<h1 className="text-4xl font-bold text-center">
+						{isLogin ? "Logowanie" : "Rejestracja"}
+					</h1>
+				</CardHeader>
+				<CardBody className="space-y-6">
+					<form onSubmit={handleSubmit} className="space-y-6">
+						<Input
+							label="Nazwa użytkownika"
+							value={username}
+							onChange={(e) => setUsername(e.target.value)}
+							required
+						/>
+						{!isLogin && (
+							<Input
+								label="Email"
+								type="email"
+								value={email}
+								onChange={(e) => setEmail(e.target.value)}
+								required
+							/>
+						)}
+						<Input
+							label="Hasło"
+							type="password"
+							value={password}
+							onChange={(e) => setPassword(e.target.value)}
+							required
+						/>
+						{!isLogin && (
+							<Input
+								label="Potwierdź hasło"
+								type="password"
+								value={confirmPassword}
+								onChange={(e) => setConfirmPassword(e.target.value)}
+								required
+							/>
+						)}
+						<Button type="submit" color="primary" className="w-full">
+							{isLogin ? "Zaloguj się" : "Zarejestruj się"}
+						</Button>
+					</form>
+					<Button
+						variant="bordered"
+						onClick={() => setIsLogin(!isLogin)}
+						className="w-full mt-4"
+					>
+						{isLogin ? "Przełącz na rejestrację" : "Przełącz na logowanie"}
+					</Button>
+				</CardBody>
+			</Card>
+
+			<Modal
+				isOpen={status === "success" || status === "error"}
+				placement="center"
+				onOpenChange={onOpenChange}
+				hideCloseButton={true}
+			>
+				<ModalContent>
+					{status === "error" && (
+						<>
+							<ModalHeader className="flex flex-col gap-1">
+								Wystąpił błąd
+							</ModalHeader>
+							<ModalBody>
+								<p>{responseMsg}</p>
+							</ModalBody>
+							<ModalFooter>
+								<Button color="danger" onPress={() => setStatus("idle")}>
+									Zamknij
+								</Button>
+							</ModalFooter>
+						</>
+					)}
+				</ModalContent>
+			</Modal>
+		</div>
+	);
+};
+
+export default AuthUserForm;

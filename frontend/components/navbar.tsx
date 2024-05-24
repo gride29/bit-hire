@@ -31,11 +31,28 @@ import {
 	DropdownSection,
 } from "@nextui-org/react";
 
-import { FaArrowDown } from "react-icons/fa";
+import { FaArrowDown, FaUser } from "react-icons/fa";
 import { BiNetworkChart } from "react-icons/bi";
+
+import { useAuth } from "@/components/auth/AuthContext";
+
+import { useRouter } from "next/navigation";
 
 export const Navbar = () => {
 	const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+	const { authToken, logout }: any = useAuth();
+	const router = useRouter();
+
+	const handleMenuClick = (path: string) => {
+		router.push(path);
+		setIsMenuOpen(false);
+	};
+
+	const handleLogout = () => {
+		logout();
+		setIsMenuOpen(false);
+		router.push("/");
+	};
 
 	return (
 		<NextUINavbar
@@ -78,32 +95,57 @@ export const Navbar = () => {
 					Opublikuj ofertę pracy
 				</NextLink>
 				<NavbarItem className="hidden md:flex">
-					<Dropdown backdrop="blur">
-						<DropdownTrigger>
-							<Button variant="bordered" endContent={<FaArrowDown />}>
-								Zaloguj się
-							</Button>
-						</DropdownTrigger>
-						<DropdownMenu
-							variant="faded"
-							aria-label="Dropdown menu with description"
-							className="w-60"
-						>
-							<DropdownSection title="Kandydat" showDivider>
-								<DropdownItem description="Panel Kandydata">
+					{authToken ? (
+						<Dropdown backdrop="blur">
+							<DropdownTrigger>
+								<Button variant="flat" color="primary" endContent={<FaUser />}>
+									Twój profil
+								</Button>
+							</DropdownTrigger>
+							<DropdownMenu variant="faded" aria-label="User menu">
+								<DropdownSection>
+									<DropdownItem
+										key="profile"
+										showDivider
+										description="Panel kandydata"
+										onClick={() => router.push("/profile")}
+									>
+										Profil
+									</DropdownItem>
+									<DropdownItem key="logout" onClick={() => handleLogout()}>
+										Wyloguj się
+									</DropdownItem>
+								</DropdownSection>
+							</DropdownMenu>
+						</Dropdown>
+					) : (
+						<Dropdown backdrop="blur">
+							<DropdownTrigger>
+								<Button variant="bordered" endContent={<FaArrowDown />}>
+									Zaloguj się
+								</Button>
+							</DropdownTrigger>
+							<DropdownMenu
+								variant="faded"
+								aria-label="Dropdown menu with description"
+								className="w-60"
+							>
+								<DropdownItem
+									description="Panel Kandydata"
+									showDivider
+									onClick={() => router.push("/login")}
+								>
 									Zaloguj się
 								</DropdownItem>
-								<DropdownItem description="Panel Kandydata">
-									Zarejestruj się
-								</DropdownItem>
-							</DropdownSection>
-							<DropdownSection title="Pracodawca">
-								<DropdownItem description="Panel Pracodawcy">
+								<DropdownItem
+									description="Panel Pracodawcy"
+									onClick={() => router.push("/company-login")}
+								>
 									Zaloguj się
 								</DropdownItem>
-							</DropdownSection>
-						</DropdownMenu>
-					</Dropdown>
+							</DropdownMenu>
+						</Dropdown>
+					)}
 				</NavbarItem>
 			</NavbarContent>
 
@@ -126,37 +168,63 @@ export const Navbar = () => {
 						</NavbarMenuItem>
 					))}
 				</div>
+
 				<div className="w-full">
-					<Dropdown backdrop="blur">
-						<DropdownTrigger className="w-full">
-							<Button
-								variant="bordered"
-								className="w-full"
-								endContent={<FaArrowDown />}
+					{authToken ? (
+						<Dropdown backdrop="blur">
+							<DropdownTrigger className="w-full">
+								<Button variant="flat" color="primary" endContent={<FaUser />}>
+									Twój profil
+								</Button>
+							</DropdownTrigger>
+							<DropdownMenu variant="faded" aria-label="User menu">
+								<DropdownSection>
+									<DropdownItem
+										key="profile"
+										showDivider
+										description="Panel kandydata"
+										onClick={() => handleMenuClick("/profile")}
+									>
+										Profil
+									</DropdownItem>
+									<DropdownItem key="logout" onClick={() => handleLogout()}>
+										Wyloguj się
+									</DropdownItem>
+								</DropdownSection>
+							</DropdownMenu>
+						</Dropdown>
+					) : (
+						<Dropdown backdrop="blur">
+							<DropdownTrigger className="w-full">
+								<Button
+									variant="bordered"
+									className="w-full"
+									endContent={<FaArrowDown />}
+								>
+									Zaloguj się
+								</Button>
+							</DropdownTrigger>
+							<DropdownMenu
+								variant="faded"
+								aria-label="Dropdown menu with description"
+								className="w-64"
 							>
-								Zaloguj się
-							</Button>
-						</DropdownTrigger>
-						<DropdownMenu
-							variant="faded"
-							aria-label="Dropdown menu with description"
-							className="w-64"
-						>
-							<DropdownSection title="Kandydat" showDivider>
-								<DropdownItem description="Panel Kandydata">
+								<DropdownItem
+									description="Panel Kandydata"
+									showDivider
+									onClick={() => handleMenuClick("/login")}
+								>
 									Zaloguj się
 								</DropdownItem>
-								<DropdownItem description="Panel Kandydata">
-									Zarejestruj się
-								</DropdownItem>
-							</DropdownSection>
-							<DropdownSection title="Pracodawca">
-								<DropdownItem description="Panel Pracodawcy">
+								<DropdownItem
+									description="Panel Pracodawcy"
+									onClick={() => handleMenuClick("/company-login")}
+								>
 									Zaloguj się
 								</DropdownItem>
-							</DropdownSection>
-						</DropdownMenu>
-					</Dropdown>
+							</DropdownMenu>
+						</Dropdown>
+					)}
 				</div>
 			</NavbarMenu>
 		</NextUINavbar>

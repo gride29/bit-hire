@@ -108,7 +108,7 @@ const JobPostOfferForm = () => {
 			<h2 className="text-2xl font-bold pt-1">Opis stanowiska</h2>
 			<CheckboxGroup
 				classNames={{
-					label: "-mt-1",
+					label: "-mt-2",
 				}}
 				label="Rodzaj umowy"
 				value={formData.jobType}
@@ -123,6 +123,7 @@ const JobPostOfferForm = () => {
 			</CheckboxGroup>
 			<Select
 				label="Wymiar pracy"
+				className="pt-2"
 				placeholder="Wybierz wymiar pracy"
 				value={formData.workingHours}
 				onChange={(value) => handleChange("workingHours", value)}
