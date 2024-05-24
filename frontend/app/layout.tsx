@@ -7,6 +7,7 @@ import { Navbar } from "@/components/Navbar";
 import { Link } from "@nextui-org/link";
 import clsx from "clsx";
 import { AuthProvider } from "@/components/auth/AuthContext";
+import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
 	title: {
@@ -47,7 +48,7 @@ export default function RootLayout({
 							<main className="container mx-auto max-w-7xl pt-16 px-6 flex-grow">
 								{children}
 							</main>
-							<footer className="w-full flex items-center justify-center py-3"></footer>
+							<Footer />
 						</div>
 					</AuthProvider>
 				</Providers>
