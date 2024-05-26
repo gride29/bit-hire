@@ -17,12 +17,14 @@ import { useAuth } from "./AuthContext";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 
-const AuthUserForm = () => {
+const AuthUserForm = ({ isCompany }: any) => {
 	const [isLogin, setIsLogin] = useState(true);
 	const [username, setUsername] = useState("");
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [confirmPassword, setConfirmPassword] = useState("");
+	const [nip, setNip] = useState("");
+	const [companyName, setCompanyName] = useState("");
 	const { login }: any = useAuth();
 	const router = useRouter();
 	const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
@@ -34,7 +36,7 @@ const AuthUserForm = () => {
 		const endpoint = isLogin ? "login" : "register";
 		const payload = isLogin
 			? { username, password }
-			: { username, email, password };
+			: { username, email, password, ...(isCompany && { nip, companyName }) };
 
 		if (!isLogin && password !== confirmPassword) {
 			setResponseMsg("Hasła się nie zgadzają");
@@ -55,8 +57,25 @@ const AuthUserForm = () => {
 						router.push("/");
 					}
 				} else if (response.data.token) {
-					login(response.data.token);
-					router.push("/");
+					if (isCompany) {
+						const companyCheck = await axios.get(
+							`/v1/user/isCompanyUser/${username}`,
+							{
+								headers: {
+									Authorization: `Bearer ${response.data.token}`,
+								},
+							}
+						);
+						if (companyCheck.data) {
+							login(response.data.token);
+							router.push("/");
+						} else {
+							setResponseMsg("To nie jest konto firmowe.");
+							setStatus("error");
+						}
+					} else {
+						router.push("/");
+					}
 				}
 			}
 		} catch (error: any) {
@@ -80,7 +99,13 @@ const AuthUserForm = () => {
 	};
 
 	return (
-		<div className="max-w-lg mx-auto mt-10">
+		<div
+			className={
+				!isLogin && isCompany
+					? "max-w-lg mx-auto mt-10 mb-24"
+					: "max-w-lg mx-auto mt-10"
+			}
+		>
 			<Card className="p-10 backdrop-filter backdrop-blur-lg rounded-lg">
 				<CardHeader className="justify-center mt-4 mb-8">
 					<h1 className="text-4xl font-bold text-center">
@@ -119,6 +144,22 @@ const AuthUserForm = () => {
 								onChange={(e) => setConfirmPassword(e.target.value)}
 								required
 							/>
+						)}
+						{!isLogin && isCompany && (
+							<>
+								<Input
+									label="NIP"
+									value={nip}
+									onChange={(e) => setNip(e.target.value)}
+									required
+								/>
+								<Input
+									label="Nazwa Firmy"
+									value={companyName}
+									onChange={(e) => setCompanyName(e.target.value)}
+									required
+								/>
+							</>
 						)}
 						<Button type="submit" color="primary" className="w-full">
 							{isLogin ? "Zaloguj się" : "Zarejestruj się"}

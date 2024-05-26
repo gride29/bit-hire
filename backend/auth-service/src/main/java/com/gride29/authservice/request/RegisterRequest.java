@@ -7,4 +7,6 @@ public class RegisterRequest {
     private String username;
     private String password;
     private String email;
+    private String nip;
+    private String companyName;
 }

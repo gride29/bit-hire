@@ -62,4 +62,9 @@ public class UserController {
         userService.deleteUserById(id);
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/isCompanyUser/{username}")
+    public ResponseEntity<Boolean> isCompanyUser(@PathVariable String username) {
+        return ResponseEntity.ok(userService.isCompanyUser(username));
+    }
 }

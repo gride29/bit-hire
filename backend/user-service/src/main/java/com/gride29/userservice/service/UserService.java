@@ -4,6 +4,7 @@ import com.gride29.userservice.client.FileStorageClient;
 import com.gride29.userservice.enums.Active;
 import com.gride29.userservice.enums.Role;
 import com.gride29.userservice.exc.NotFoundException;
+import com.gride29.userservice.model.CompanyDetails;
 import com.gride29.userservice.model.User;
 import com.gride29.userservice.model.UserDetails;
 import com.gride29.userservice.repository.UserRepository;
@@ -26,12 +27,22 @@ public class UserService {
     private final ModelMapper modelMapper;
 
     public User saveUser(RegisterRequest request) {
-        User toSave = User.builder()
+        User.UserBuilder userBuilder = User.builder()
                 .username(request.getUsername())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .email(request.getEmail())
                 .role(Role.USER)
-                .active(Active.ACTIVE).build();
+                .active(Active.ACTIVE);
+
+        if (request.getNip() != null && request.getCompanyName() != null) {
+            CompanyDetails companyDetails = CompanyDetails.builder()
+                    .nip(request.getNip())
+                    .companyName(request.getCompanyName())
+                    .build();
+            userBuilder.companyDetails(companyDetails);
+        }
+
+        User toSave = userBuilder.build();
         return userRepository.save(toSave);
     }
 
@@ -95,5 +106,10 @@ public class UserService {
         modelMapper.map(request, toUpdate);
 
         return toUpdate;
+    }
+
+    public boolean isCompanyUser(String username) {
+        User user = findUserByUsername(username);
+        return user.getCompanyDetails() != null && user.getCompanyDetails().getNip() != null;
     }
 }
