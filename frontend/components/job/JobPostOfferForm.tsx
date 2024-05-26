@@ -65,7 +65,7 @@ const JobPostOfferForm = () => {
 	};
 
 	return (
-		<form className="space-y-6" onSubmit={handleSubmit}>
+		<form className="space-y-6 pb-20" onSubmit={handleSubmit}>
 			<h2 className="text-2xl font-bold">Główne informacje</h2>
 			<Input
 				label="Nazwa firmy"

@@ -37,7 +37,7 @@ export default function JobPage({ params }: any) {
 	}
 
 	return (
-		<div className="w-full px-6">
+		<div className="w-full px-6 pb-20">
 			<Card className="w-full p-6">
 				<CardHeader className="flex items-center space-x-4 mb-6">
 					<Image
