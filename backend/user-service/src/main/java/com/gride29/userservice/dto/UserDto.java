@@ -1,6 +1,7 @@
 package com.gride29.userservice.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.gride29.userservice.model.CompanyDetails;
 import com.gride29.userservice.model.UserDetails;
 import lombok.Data;
 
@@ -11,4 +12,5 @@ public class UserDto {
     private String username;
     private String email;
     private UserDetails userDetails;
+    private CompanyDetails companyDetails;
 }

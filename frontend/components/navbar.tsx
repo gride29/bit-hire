@@ -107,7 +107,7 @@ export const Navbar = () => {
 									<DropdownItem
 										key="profile"
 										showDivider
-										description="Panel kandydata"
+										description="Zarządzanie profilem"
 										onClick={() => router.push("/profile")}
 									>
 										Profil

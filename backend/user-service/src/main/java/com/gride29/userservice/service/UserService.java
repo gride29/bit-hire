@@ -62,10 +62,14 @@ public class UserService {
         return findUserByUsername(username);
     }
 
-    public User updateUserById(UserUpdateRequest request, MultipartFile file) {
+    public User updateUserById(UserUpdateRequest request) {
         User toUpdate = findUserById(request.getId());
 
-        request.setUserDetails(updateUserDetails(toUpdate.getUserDetails(), request.getUserDetails(), file));
+        if (request.getPassword() != null && !request.getPassword().isEmpty()) {
+            request.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
+
+        request.setUserDetails(updateUserDetails(toUpdate.getUserDetails(), request.getUserDetails()));
         modelMapper.map(request, toUpdate);
 
         return userRepository.save(toUpdate);
@@ -92,16 +96,8 @@ public class UserService {
                 .orElseThrow(() -> new NotFoundException("User not found"));
     }
 
-    private UserDetails updateUserDetails(UserDetails toUpdate, UserDetails request, MultipartFile file) {
+    private UserDetails updateUserDetails(UserDetails toUpdate, UserDetails request) {
         toUpdate = toUpdate == null ? new UserDetails() : toUpdate;
-
-        if (file != null) {
-            String profilePicture = fileStorageClient.uploadImageToFIleSystem(file).getBody();
-            if (profilePicture != null) {
-                fileStorageClient.deleteImageFromFileSystem(toUpdate.getProfilePicture());
-                toUpdate.setProfilePicture(profilePicture);
-            }
-        }
 
         modelMapper.map(request, toUpdate);
 

@@ -53,7 +53,7 @@ const AuthUserForm = ({ isCompany }: any) => {
 						password,
 					});
 					if (loginResponse.data.token) {
-						login(loginResponse.data.token);
+						login(loginResponse.data.token, username);
 						router.push("/");
 					}
 				} else if (response.data.token) {
@@ -67,14 +67,28 @@ const AuthUserForm = ({ isCompany }: any) => {
 							}
 						);
 						if (companyCheck.data) {
-							login(response.data.token);
+							login(response.data.token, username);
 							router.push("/");
 						} else {
 							setResponseMsg("To nie jest konto firmowe.");
 							setStatus("error");
 						}
 					} else {
-						router.push("/");
+						const companyCheck = await axios.get(
+							`/v1/user/isCompanyUser/${username}`,
+							{
+								headers: {
+									Authorization: `Bearer ${response.data.token}`,
+								},
+							}
+						);
+						if (companyCheck.data) {
+							setResponseMsg("To jest konto firmowe.");
+							setStatus("error");
+						} else {
+							login(response.data.token, username);
+							router.push("/");
+						}
 					}
 				}
 			}

@@ -9,13 +9,15 @@ export const AuthProvider = ({ children }: any) => {
 	const [authToken, setAuthToken] = useState(null);
 	const [isLoading, setIsLoading] = useState(true);
 
-	const login = (token: any) => {
+	const login = (token: any, username: any) => {
 		setCookie("authToken", token, { maxAge: 60 * 60 * 24 * 7 }); // 7 days
+		setCookie("username", username, { maxAge: 60 * 60 * 24 * 7 }); // 7 days
 		setAuthToken(token);
 	};
 
 	const logout = () => {
 		deleteCookie("authToken");
+		deleteCookie("username");
 		setAuthToken(null);
 	};
 

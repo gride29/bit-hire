@@ -1,9 +1,10 @@
 import { title } from "@/components/primitives";
+import UserProfile from "@/components/profile/UserProfile";
 
 export default function ProfilePage() {
 	return (
 		<div>
-			<h1 className={title()}>Profile</h1>
+			<UserProfile />
 		</div>
 	);
 }
