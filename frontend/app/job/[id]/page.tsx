@@ -68,6 +68,10 @@ export default function JobPage({ params }: any) {
 						<p>{job.location}</p>
 					</div>
 					<div>
+						<h3 className="text-xl font-semibold">Kategoria</h3>
+						<p>{job.categoryName}</p>
+					</div>
+					<div>
 						<h3 className="text-xl font-semibold">Tryb pracy</h3>
 						<p>{job.workMode}</p>
 					</div>

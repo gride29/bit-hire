@@ -40,6 +40,7 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 			{ uid: "position", name: "Stanowisko" },
 			{ uid: "companyName", name: "Firma" },
 			{ uid: "location", name: "Lokalizacja" },
+			{ uid: "categoryName", name: "Kategoria" },
 			{ uid: "technologies", name: "Technologie" },
 			{ uid: "salary", name: "Wynagrodzenie" },
 			{ uid: "actions", name: "" },
@@ -63,7 +64,11 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 					const aDate = new Date(a.creationDate).getTime();
 					const bDate = new Date(b.creationDate).getTime();
 					return sortOrder === "asc" ? aDate - bDate : bDate - aDate;
-				} else if (sortKey === "position" || sortKey === "companyName") {
+				} else if (
+					sortKey === "position" ||
+					sortKey === "companyName" ||
+					sortKey === "categoryName"
+				) {
 					return sortOrder === "asc"
 						? a[sortKey].localeCompare(b[sortKey])
 						: b[sortKey].localeCompare(a[sortKey]);
@@ -78,7 +83,14 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 		let filtered = sortedJobs;
 		if (searchText) {
 			filtered = filtered.filter((job: any) =>
-				["position", "companyName", "location", "technologies", "salary"].some(
+				[
+					"position",
+					"companyName",
+					"location",
+					"categoryName",
+					"technologies",
+					"salary",
+				].some(
 					(key) =>
 						job[key] &&
 						(typeof job[key] === "string"
@@ -110,7 +122,9 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 		return filtered;
 	}, [searchText, salaryRange, sortedJobs]);
 
-	const pages = Math.ceil(filteredJobs.length / rowsPerPage);
+	const pages = filteredJobs.length
+		? Math.ceil(filteredJobs.length / rowsPerPage)
+		: 1;
 
 	const items = useMemo(() => {
 		const start = (page - 1) * rowsPerPage;
@@ -138,7 +152,9 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 					</div>
 				);
 			case "location":
-				return job.workMode === "Zdalny" ? "Zdalnie" : job.location;
+				return job.location;
+			case "categoryName":
+				return job.categoryName;
 			case "technologies":
 				return job.technologies.join(", ");
 			case "salary":
@@ -156,10 +172,10 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 				isCompact
 				showControls
 				showShadow
-				color="primary"
+				initialPage={1}
 				page={page}
 				total={pages}
-				onChange={setPage}
+				onChange={(newPage) => setPage(newPage)}
 			/>
 		</div>
 	);
@@ -201,7 +217,7 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 				className="py-8"
 			>
 				<TableHeader columns={headerColumns}>
-					{(column) => (
+					{headerColumns.map((column) => (
 						<TableColumn
 							key={column.uid}
 							align={column.uid === "actions" ? "center" : "start"}
@@ -209,7 +225,7 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 						>
 							<p className="xs:text-xs md:text-sm">{column.name}</p>
 						</TableColumn>
-					)}
+					))}
 				</TableHeader>
 				<TableBody emptyContent={"Brak ofert"} items={items}>
 					{items.map((item) => (

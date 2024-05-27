@@ -33,4 +33,8 @@ public class Job extends BaseEntity {
 
     @ElementCollection
     private List<String> benefits = Collections.emptyList();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
 }

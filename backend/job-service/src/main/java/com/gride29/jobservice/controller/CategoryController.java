@@ -24,11 +24,10 @@ public class CategoryController {
     private final ModelMapper modelMapper;
 
     @PostMapping("/create")
-    @PreAuthorize("hasRole('ADMIN')")
-    ResponseEntity<CategoryDto> createCategory(@Valid @RequestPart CategoryCreateRequest request,
-                                               @RequestPart(required = false) MultipartFile file) {
+    // @PreAuthorize("hasRole('ADMIN')")
+    ResponseEntity<CategoryDto> createCategory(@Valid @RequestBody CategoryCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(modelMapper.map(categoryService.createCategory(request,file), CategoryDto.class));
+                .body(modelMapper.map(categoryService.createCategory(request), CategoryDto.class));
     }
 
     @GetMapping("/getAll")
@@ -43,10 +42,9 @@ public class CategoryController {
     }
 
     @PutMapping("/update")
-    @PreAuthorize("hasRole('ADMIN')")
-    ResponseEntity<JobDto> updateCategoryById(@Valid @RequestPart CategoryUpdateRequest request,
-                                              @RequestPart(required = false) MultipartFile file) {
-        return ResponseEntity.ok(modelMapper.map(categoryService.updateCategoryById(request,file), JobDto.class));
+    // @PreAuthorize("hasRole('ADMIN')")
+    ResponseEntity<JobDto> updateCategoryById(@Valid @RequestBody CategoryUpdateRequest request) {
+        return ResponseEntity.ok(modelMapper.map(categoryService.updateCategoryById(request), JobDto.class));
     }
 
     @DeleteMapping("/deleteCategoryById/{id}")

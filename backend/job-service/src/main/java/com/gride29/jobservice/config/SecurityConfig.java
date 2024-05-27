@@ -25,7 +25,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http.csrf().disable()
                 .authorizeRequests()
-                .antMatchers("/v1/job-service/job/getAll", "/v1/job-service/job/getJobById/**").permitAll()
+                .antMatchers("/v1/job-service/job/getAll", "/v1/job-service/job/getJobById/**",
+                        "/v1/job-service/category/getAll", "/v1/job-service/category/getCategoryById/**").permitAll()
                 .anyRequest().authenticated()
                 .and()
                 .formLogin().disable()

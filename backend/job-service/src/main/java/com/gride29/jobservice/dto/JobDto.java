@@ -23,4 +23,5 @@ public class JobDto {
     private List<String> specializations;
     private List<String> technologies;
     private List<String> benefits;
+    private String categoryName;
 }

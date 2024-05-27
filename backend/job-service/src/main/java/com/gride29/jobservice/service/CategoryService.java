@@ -20,17 +20,11 @@ public class CategoryService {
     private final FileStorageClient fileStorageClient;
     private final ModelMapper modelMapper;
 
-    public Category createCategory(CategoryCreateRequest request, MultipartFile file) {
-        String imageId = null;
-
-        if (file != null)
-            imageId = fileStorageClient.uploadImageToFIleSystem(file).getBody();
-
+    public Category createCategory(CategoryCreateRequest request) {
         return categoryRepository.save(
                 Category.builder()
                         .name(request.getName())
                         .description(request.getDescription())
-                        .imageId(imageId)
                         .build());
     }
 
@@ -42,17 +36,9 @@ public class CategoryService {
         return findCategoryById(id);
     }
 
-    public Category updateCategoryById(CategoryUpdateRequest request, MultipartFile file) {
+    public Category updateCategoryById(CategoryUpdateRequest request) {
         Category toUpdate = findCategoryById(request.getId());
         modelMapper.map(request, toUpdate);
-
-        if (file != null) {
-            String imageId = fileStorageClient.uploadImageToFIleSystem(file).getBody();
-            if (imageId != null) {
-                fileStorageClient.deleteImageFromFileSystem(toUpdate.getImageId());
-                toUpdate.setImageId(imageId);
-            }
-        }
 
         return categoryRepository.save(toUpdate);
     }

@@ -43,4 +43,7 @@ public class JobCreateRequest {
     private List<String> specializations;
     private List<String> technologies;
     private List<String> benefits;
+
+    @NotBlank(message = "Category id is required")
+    private String categoryId;
 }

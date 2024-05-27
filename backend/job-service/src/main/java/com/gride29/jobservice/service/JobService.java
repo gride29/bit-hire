@@ -1,27 +1,29 @@
 package com.gride29.jobservice.service;
 
-import com.gride29.jobservice.client.FileStorageClient;
 import com.gride29.jobservice.exc.NotFoundException;
 import com.gride29.jobservice.model.Category;
 import com.gride29.jobservice.model.Job;
 import com.gride29.jobservice.repository.JobRepository;
 import com.gride29.jobservice.request.job.JobCreateRequest;
 import com.gride29.jobservice.request.job.JobUpdateRequest;
+import com.gride29.jobservice.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class JobService {
     private final JobRepository jobRepository;
+    private final CategoryRepository categoryRepository;
     private final ModelMapper modelMapper;
 
     public Job createJob(JobCreateRequest request) {
+        Category category = categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(() -> new NotFoundException("Category not found"));
+
         return jobRepository.save(Job.builder()
                 .companyName(request.getCompanyName())
                 .companyLogo(request.getCompanyLogo())
@@ -37,6 +39,7 @@ public class JobService {
                 .specializations(Optional.ofNullable(request.getSpecializations()).orElse(new ArrayList<>()))
                 .technologies(Optional.ofNullable(request.getTechnologies()).orElse(new ArrayList<>()))
                 .benefits(Optional.ofNullable(request.getBenefits()).orElse(new ArrayList<>()))
+                .category(category)
                 .build());
     }
 
@@ -50,7 +53,13 @@ public class JobService {
 
     public Job updateJob(JobUpdateRequest request) {
         Job toUpdate = findJobById(request.getId());
+
+        Category category = categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(() -> new NotFoundException("Category not found"));
+
         modelMapper.map(request, toUpdate);
+        toUpdate.setCategory(category);
+
         return jobRepository.save(toUpdate);
     }
 
