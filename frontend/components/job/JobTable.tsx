@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
 	Table,
 	TableHeader,
@@ -11,20 +11,34 @@ import {
 } from "@nextui-org/react";
 import { FaHeart } from "react-icons/fa";
 import { useRouter } from "next/navigation";
-import { jobs } from "./data";
+import axios from "axios";
 import { BiSortAlt2 } from "react-icons/bi";
 import { TiSortAlphabetically } from "react-icons/ti";
 
-const JobTable = ({ searchText, enableSorting }: any) => {
+const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
+	const [jobs, setJobs] = useState([] as any);
 	const [page, setPage] = useState(1);
 	const [sortKey, setSortKey] = useState<string | null>(null);
 	const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 	const rowsPerPage = 25;
 
+	useEffect(() => {
+		const fetchJobs = async () => {
+			try {
+				const response = await axios.get("/v1/job-service/job/getAll");
+				setJobs(response.data);
+			} catch (error) {
+				console.error("Error fetching job data:", error);
+			}
+		};
+
+		fetchJobs();
+	}, []);
+
 	const headerColumns = useMemo(() => {
 		return [
-			{ uid: "title", name: "Stanowisko" },
-			{ uid: "company", name: "Firma" },
+			{ uid: "position", name: "Stanowisko" },
+			{ uid: "companyName", name: "Firma" },
 			{ uid: "location", name: "Lokalizacja" },
 			{ uid: "technologies", name: "Technologie" },
 			{ uid: "salary", name: "Wynagrodzenie" },
@@ -42,14 +56,14 @@ const JobTable = ({ searchText, enableSorting }: any) => {
 		if (sortKey) {
 			sorted.sort((a, b) => {
 				if (sortKey === "salary") {
-					const aSalary = a.salaryMin;
-					const bSalary = b.salaryMin;
+					const aSalary = parseInt(a.salary.replace(/\D/g, ""), 10);
+					const bSalary = parseInt(b.salary.replace(/\D/g, ""), 10);
 					return sortOrder === "asc" ? aSalary - bSalary : bSalary - aSalary;
 				} else if (sortKey === "creationDate") {
 					const aDate = new Date(a.creationDate).getTime();
 					const bDate = new Date(b.creationDate).getTime();
 					return sortOrder === "asc" ? aDate - bDate : bDate - aDate;
-				} else if (sortKey === "title" || sortKey === "company") {
+				} else if (sortKey === "position" || sortKey === "companyName") {
 					return sortOrder === "asc"
 						? a[sortKey].localeCompare(b[sortKey])
 						: b[sortKey].localeCompare(a[sortKey]);
@@ -58,30 +72,43 @@ const JobTable = ({ searchText, enableSorting }: any) => {
 			});
 		}
 		return sorted;
-	}, [sortKey, sortOrder]);
+	}, [sortKey, sortOrder, jobs]);
 
 	const filteredJobs = useMemo(() => {
 		let filtered = sortedJobs;
 		if (searchText) {
-			const salaryMatch = searchText.match(
-				/(\d{1,3}( \d{3})*) PLN - (\d{1,3}( \d{3})*) PLN/
+			filtered = filtered.filter((job: any) =>
+				["position", "companyName", "location", "technologies", "salary"].some(
+					(key) =>
+						job[key] &&
+						(typeof job[key] === "string"
+							? job[key].toLowerCase().includes(searchText.toLowerCase())
+							: Array.isArray(job[key]) &&
+							  job[key].some((item: string) =>
+									item.toLowerCase().includes(searchText.toLowerCase())
+							  ))
+				)
 			);
-			if (salaryMatch) {
-				const minSalary = parseInt(salaryMatch[1].replace(/\s/g, ""), 10);
-				const maxSalary = parseInt(salaryMatch[3].replace(/\s/g, ""), 10);
-				filtered = filtered.filter(
-					(job) => job.salaryMin >= minSalary && job.salaryMax <= maxSalary
+		}
+		if (salaryRange) {
+			const [minSalary, maxSalary] = salaryRange
+				.split("-")
+				.map((s: string) => parseInt(s.replace(/\D/g, "").trim(), 10));
+			filtered = filtered.filter((job: any) => {
+				const [jobMinSalary, jobMaxSalary] = job.salary
+					.replace(/[^0-9-]/g, "")
+					.split("-")
+					.map((s: string) => parseInt(s.trim(), 10));
+
+				return (
+					(jobMinSalary <= maxSalary && jobMinSalary >= minSalary) ||
+					(jobMaxSalary <= maxSalary && jobMaxSalary >= minSalary) ||
+					(minSalary <= jobMinSalary && maxSalary >= jobMaxSalary)
 				);
-			} else {
-				filtered = filtered.filter((job: any) =>
-					["title", "company", "location", "technologies", "salary"].some(
-						(key) => job[key].toLowerCase().includes(searchText.toLowerCase())
-					)
-				);
-			}
+			});
 		}
 		return filtered;
-	}, [searchText, sortedJobs]);
+	}, [searchText, salaryRange, sortedJobs]);
 
 	const pages = Math.ceil(filteredJobs.length / rowsPerPage);
 
@@ -95,29 +122,27 @@ const JobTable = ({ searchText, enableSorting }: any) => {
 		const cellValue = job[columnKey];
 
 		switch (columnKey) {
-			case "title":
-				return job.title;
-			case "company":
+			case "position":
+				return job.position;
+			case "companyName":
 				return (
 					<div className="flex items-center space-x-2">
 						<img
-							src={job.logo}
-							alt={`${job.company} logo`}
+							src={job.companyLogo}
+							alt={`${job.companyName} logo`}
 							width={30}
 							height={30}
 							className="mr-2"
 						/>
-						<p className="hidden sm:block">{job.company}</p>
+						<p className="hidden sm:block">{job.companyName}</p>
 					</div>
 				);
 			case "location":
-				return job.remote ? "Zdalnie" : job.location;
+				return job.workMode === "Zdalny" ? "Zdalnie" : job.location;
 			case "technologies":
-				return job.technologies;
+				return job.technologies.join(", ");
 			case "salary":
-				return `${job.salaryMin.toLocaleString(
-					"pl-PL"
-				)} PLN - ${job.salaryMax.toLocaleString("pl-PL")} PLN`;
+				return job.salary;
 			case "actions":
 				return <Button className="w-1/2" startContent={<FaHeart />} />;
 			default:
@@ -149,11 +174,11 @@ const JobTable = ({ searchText, enableSorting }: any) => {
 		<div className="w-full">
 			{enableSorting && (
 				<div className="flex justify-center mt-8 flex-col space-y-2 sm:flex-row sm:space-x-4 sm:space-y-0 sm:items-center">
-					<Button variant="flat" onClick={() => handleSort("title")}>
+					<Button variant="flat" onClick={() => handleSort("position")}>
 						Nazwa Oferty
 						<TiSortAlphabetically className="ml-1" />
 					</Button>
-					<Button variant="flat" onClick={() => handleSort("company")}>
+					<Button variant="flat" onClick={() => handleSort("companyName")}>
 						Nazwa Firmy
 						<TiSortAlphabetically className="ml-1" />
 					</Button>

@@ -18,6 +18,6 @@ public class Category extends BaseEntity {
     private String description;
     private String imageId;
 
-    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
-    private List<Job> jobs;
+//    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
+//    private List<Job> jobs;
 }

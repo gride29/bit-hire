@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { title } from "@/components/primitives";
-import { jobs } from "../../../components/job/data";
+import { useRouter } from "next/navigation";
+import axios from "axios";
 import {
 	Card,
 	Button,
@@ -10,21 +10,35 @@ import {
 	Image,
 	CardBody,
 	CardFooter,
+	Spacer,
 } from "@nextui-org/react";
 
-const getJobById = (id: number) => {
-	return jobs.find((job) => job.id === id);
+const fetchJobById = async (id: any) => {
+	try {
+		const response = await axios.get(`/v1/job-service/job/getJobById/${id}`, {
+			headers: {
+				accept: "application/json",
+			},
+		});
+		return response.data;
+	} catch (error) {
+		console.error("Error fetching job data:", error);
+		return null;
+	}
 };
 
 export default function JobPage({ params }: any) {
 	const { id } = params;
-
-	const [job, setJob] = useState<any>(undefined);
+	const [job, setJob] = useState(null as any);
+	const router = useRouter();
 
 	useEffect(() => {
 		if (id) {
-			const jobData = getJobById(Number(id));
-			setJob(jobData);
+			const fetchData = async () => {
+				const jobData = await fetchJobById(id);
+				setJob(jobData);
+			};
+			fetchData();
 		}
 	}, [id]);
 
@@ -32,60 +46,74 @@ export default function JobPage({ params }: any) {
 		return <div>Loading...</div>;
 	}
 
-	if (typeof job === "function") {
-		return <div>Loading...</div>;
-	}
-
 	return (
-		<div className="w-full px-6 pb-20">
-			<Card className="w-full p-6">
+		<div className="w-[80vw] px-6 pb-20 flex justify-center">
+			<Card className="w-full max-w-6xl p-6 h-full overflow-y-auto">
 				<CardHeader className="flex items-center space-x-4 mb-6">
 					<Image
-						src={job.logo}
-						alt={`${job.company} logo`}
+						src={job.companyLogo}
+						alt={`${job.companyName} logo`}
 						width={48}
 						height={48}
 						className="rounded-md"
 					/>
 					<div>
-						<h1 className="text-2xl font-bold">{job.title}</h1>
-						<h2 className="text-lg text-gray-600">{job.company}</h2>
+						<h1 className="text-2xl font-bold">{job.position}</h1>
+						<h2 className="text-lg">{job.companyName}</h2>
 					</div>
 				</CardHeader>
 				<CardBody className="space-y-6">
 					<div>
 						<h3 className="text-xl font-semibold">Lokalizacja</h3>
-						<p>{job.remote ? "Zdalnie" : job.location}</p>
+						<p>{job.location}</p>
 					</div>
 					<div>
-						<h3 className="text-xl font-semibold">Technologie</h3>
-						<p>{job.technologies}</p>
+						<h3 className="text-xl font-semibold">Tryb pracy</h3>
+						<p>{job.workMode}</p>
+					</div>
+					<div>
+						<h3 className="text-xl font-semibold">Typ umowy</h3>
+						<p>{job.jobType}</p>
+					</div>
+					<div>
+						<h3 className="text-xl font-semibold">Godziny pracy</h3>
+						<p>{job.workingHours}</p>
 					</div>
 					<div>
 						<h3 className="text-xl font-semibold">Wynagrodzenie</h3>
 						<p>{job.salary}</p>
 					</div>
 					<div>
-						<h3 className="text-xl font-semibold">Opis Stanowiska</h3>
-						<p>
-							Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris
-							placerat justo vel magna vulputate, quis auctor odio suscipit.
-							Integer tincidunt tincidunt nunc, id facilisis ligula. Proin ac
-							ante vel arcu aliquet elementum.
-						</p>
+						<h3 className="text-xl font-semibold">Zakres obowiązków</h3>
+						<p>{job.responsibilities}</p>
 					</div>
 					<div>
 						<h3 className="text-xl font-semibold">Wymagania</h3>
-						<p>
-							- Minimum 3 lata doświadczenia w Java, Spring Boot, AWS
-							<br />
-							- Znajomość języka angielskiego na poziomie B2
-							<br />- Umiejętność pracy w zespole
-						</p>
+						<p>{job.requirements}</p>
+					</div>
+					<div>
+						<h3 className="text-xl font-semibold">O projekcie</h3>
+						<p>{job.aboutProject}</p>
+					</div>
+					<div>
+						<h3 className="text-xl font-semibold">Specjalizacje</h3>
+						<p>{job.specializations.join(", ")}</p>
+					</div>
+					<div>
+						<h3 className="text-xl font-semibold">Technologie</h3>
+						<p>{job.technologies.join(", ")}</p>
+					</div>
+					<div>
+						<h3 className="text-xl font-semibold">Benefity</h3>
+						<p>{job.benefits.join(", ")}</p>
 					</div>
 				</CardBody>
 				<CardFooter className="flex justify-center mt-6">
-					<Button className="mt-4" color="primary">
+					<Button
+						className="mt-4"
+						color="primary"
+						onClick={() => router.push(`/apply/${job.id}`)}
+					>
 						Aplikuj teraz
 					</Button>
 				</CardFooter>

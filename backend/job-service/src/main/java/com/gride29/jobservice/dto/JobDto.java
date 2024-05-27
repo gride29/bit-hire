@@ -9,10 +9,18 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class JobDto {
     private String id;
-    private String name;
-    private String description;
-    private String categoryId;
-    private List<AdvertDto> adverts;
-    private List<String> keys;
-    private List<String> imagesId;
+    private String companyName;
+    private String companyLogo;
+    private String position;
+    private String workMode;
+    private String location;
+    private String jobType;
+    private String workingHours;
+    private String salary;
+    private String responsibilities;
+    private String requirements;
+    private String aboutProject;
+    private List<String> specializations;
+    private List<String> technologies;
+    private List<String> benefits;
 }

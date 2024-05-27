@@ -3,14 +3,7 @@ import { Button, Slider } from "@nextui-org/react";
 
 const filterCategories = {
 	Kategorie: ["Backend", "Frontend", "Fullstack", "DevOps", "Data Science"],
-	Lokalizacja: [
-		"Warszawa, PL",
-		"Kraków, PL",
-		"Wrocław, PL",
-		"Zdalnie",
-		"Poznań, PL",
-		"Gdańsk, PL",
-	],
+	Lokalizacja: ["Warszawa", "Kraków", "Wrocław", "Zdalnie", "Poznań", "Gdańsk"],
 	Technologie: [
 		"Java",
 		"Spring Boot",
@@ -25,7 +18,7 @@ const filterCategories = {
 };
 
 const formatSalary = (value: number) => {
-	return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+	return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 };
 
 export default function JobFilter({ onSelect }: any) {
@@ -36,7 +29,7 @@ export default function JobFilter({ onSelect }: any) {
 	};
 
 	const handleSalaryChangeEnd = (value: [number, number]) => {
-		onSelect(`${formatSalary(value[0])} PLN - ${formatSalary(value[1])} PLN`);
+		onSelect(`${formatSalary(value[0])} - ${formatSalary(value[1])} PLN`);
 	};
 
 	return (
@@ -56,6 +49,7 @@ export default function JobFilter({ onSelect }: any) {
 			<div className="flex flex-col gap-2">
 				<h4>Wynagrodzenie</h4>
 				<Slider
+					aria-label="Suwak wynagrodzenia"
 					step={1000}
 					minValue={0}
 					maxValue={200000}

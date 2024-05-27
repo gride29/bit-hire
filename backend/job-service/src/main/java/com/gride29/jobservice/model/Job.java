@@ -13,17 +13,24 @@ import java.util.List;
 @Getter
 @Setter
 public class Job extends BaseEntity {
-    private String name;
-    private String description;
-    private String imageId;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "category_id")
-    private Category category;
-
-    @OneToMany(mappedBy = "job", cascade = CascadeType.ALL)
-    private List<Advert> adverts;
+    private String companyName;
+    private String companyLogo;
+    private String position;
+    private String workMode;
+    private String location;
+    private String jobType;
+    private String workingHours;
+    private String salary;
+    private String responsibilities;
+    private String requirements;
+    private String aboutProject;
 
     @ElementCollection
-    private List<String> keys = Collections.emptyList();
+    private List<String> specializations = Collections.emptyList();
+
+    @ElementCollection
+    private List<String> technologies = Collections.emptyList();
+
+    @ElementCollection
+    private List<String> benefits = Collections.emptyList();
 }

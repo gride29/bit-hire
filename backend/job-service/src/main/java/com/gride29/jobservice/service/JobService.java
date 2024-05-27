@@ -19,25 +19,24 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class JobService {
     private final JobRepository jobRepository;
-    private final CategoryService categoryService;
-    private final FileStorageClient fileStorageClient;
     private final ModelMapper modelMapper;
 
-    public Job createJob(JobCreateRequest request, MultipartFile file) {
-        Category category = categoryService.getCategoryById(request.getCategoryId());
-
-        String imageId = null;
-
-        if (file != null)
-            imageId = fileStorageClient.uploadImageToFIleSystem(file).getBody();
-
+    public Job createJob(JobCreateRequest request) {
         return jobRepository.save(Job.builder()
-                .name(request.getName())
-                .description(request.getDescription())
-                .category(category)
-                .keys(Optional.of(List.of(request.getKeys()))
-                        .orElse(new ArrayList<>()))
-                .imageId(imageId)
+                .companyName(request.getCompanyName())
+                .companyLogo(request.getCompanyLogo())
+                .position(request.getPosition())
+                .workMode(request.getWorkMode())
+                .location(request.getLocation())
+                .jobType(request.getJobType())
+                .workingHours(request.getWorkingHours())
+                .salary(request.getSalary())
+                .responsibilities(request.getResponsibilities())
+                .requirements(request.getRequirements())
+                .aboutProject(request.getAboutProject())
+                .specializations(Optional.ofNullable(request.getSpecializations()).orElse(new ArrayList<>()))
+                .technologies(Optional.ofNullable(request.getTechnologies()).orElse(new ArrayList<>()))
+                .benefits(Optional.ofNullable(request.getBenefits()).orElse(new ArrayList<>()))
                 .build());
     }
 
@@ -49,18 +48,9 @@ public class JobService {
         return findJobById(id);
     }
 
-    public Job updateJob(JobUpdateRequest request, MultipartFile file) {
-        Job toUpdate = findJobById(request.getCategoryId());
+    public Job updateJob(JobUpdateRequest request) {
+        Job toUpdate = findJobById(request.getId());
         modelMapper.map(request, toUpdate);
-
-        if (file != null) {
-            String imageId = fileStorageClient.uploadImageToFIleSystem(file).getBody();
-            if (imageId != null) {
-                fileStorageClient.deleteImageFromFileSystem(toUpdate.getImageId());
-                toUpdate.setImageId(imageId);
-            }
-        }
-
         return jobRepository.save(toUpdate);
     }
 
@@ -68,25 +58,25 @@ public class JobService {
         jobRepository.deleteById(id);
     }
 
-    public List<Job> getJobsByCategoryId(String id) {
-        return jobRepository.getJobsByCategoryId(id);
-    }
-
-    public List<Job> getJobsThatFitYourNeeds(String needs) {
-        String[] keys = needs.replaceAll("\"", "").split(" ");
-        HashMap<String, Integer> map = new HashMap<>();
-        Arrays.stream(keys).forEach(key -> jobRepository.getJobsByKeysContainsIgnoreCase(key)
-                .forEach(job -> {
-                    if (map.containsKey(job.getId())) {
-                        int count = map.get(job.getId());
-                        map.put(job.getId(), count + 1);
-                    } else map.put(job.getId(), 1);
-                }));
-        return map.entrySet().stream()
-                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
-                .map(entry -> findJobById(entry.getKey()))
-                .collect(Collectors.toList());
-    }
+//    public List<Job> getJobsByCategoryId(String id) {
+//        return jobRepository.getJobsByCategoryId(id);
+//    }
+//
+//    public List<Job> getJobsThatFitYourNeeds(String needs) {
+//        String[] keys = needs.replaceAll("\"", "").split(" ");
+//        HashMap<String, Integer> map = new HashMap<>();
+//        Arrays.stream(keys).forEach(key -> jobRepository.getJobsByKeysContainsIgnoreCase(key)
+//                .forEach(job -> {
+//                    if (map.containsKey(job.getId())) {
+//                        int count = map.get(job.getId());
+//                        map.put(job.getId(), count + 1);
+//                    } else map.put(job.getId(), 1);
+//                }));
+//        return map.entrySet().stream()
+//                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+//                .map(entry -> findJobById(entry.getKey()))
+//                .collect(Collectors.toList());
+//    }
 
     protected Job findJobById(String id) {
         return jobRepository.findById(id)
