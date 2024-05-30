@@ -7,10 +7,10 @@ import lombok.Data;
 
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class UserDto {
+public class UserCompanyDto {
     private String id;
     private String username;
     private String email;
-    private UserDetails userDetails;
-    private CompanyDetails companyDetails;
+    private String companyName;
+    private String companyLogo;
 }

@@ -10,4 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 public interface UserServiceClient {
     @GetMapping("/getUserById/{id}")
     ResponseEntity<UserDto> getUserById(@PathVariable String id);
+
+    @GetMapping("/getUserCompany/{id}")
+    ResponseEntity<UserDto> getUserCompany(@PathVariable String id);
 }

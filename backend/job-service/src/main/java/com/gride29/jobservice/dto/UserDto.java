@@ -9,4 +9,6 @@ public class UserDto {
     private String id;
     private String username;
     private String email;
+    private String companyName;
+    private String companyLogo;
 }

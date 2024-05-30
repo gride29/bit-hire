@@ -46,4 +46,7 @@ public class JobCreateRequest {
 
     @NotBlank(message = "Category id is required")
     private String categoryId;
+
+    @NotBlank(message = "User id is required")
+    private String userId;
 }

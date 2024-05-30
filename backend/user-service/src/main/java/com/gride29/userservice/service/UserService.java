@@ -1,6 +1,7 @@
 package com.gride29.userservice.service;
 
 import com.gride29.userservice.client.FileStorageClient;
+import com.gride29.userservice.dto.UserCompanyDto;
 import com.gride29.userservice.enums.Active;
 import com.gride29.userservice.enums.Role;
 import com.gride29.userservice.exc.NotFoundException;
@@ -52,6 +53,19 @@ public class UserService {
 
     public User getUserById(String id) {
         return findUserById(id);
+    }
+
+    public UserCompanyDto getUserCompany(String id) {
+        User user = findUserById(id);
+
+        UserCompanyDto userCompanyDto = new UserCompanyDto();
+        userCompanyDto.setId(user.getId());
+        userCompanyDto.setUsername(user.getUsername());
+        userCompanyDto.setEmail(user.getEmail());
+        userCompanyDto.setCompanyName(user.getCompanyDetails().getCompanyName());
+        userCompanyDto.setCompanyLogo(user.getUserDetails().getProfilePicture());
+
+        return userCompanyDto;
     }
 
     public User getUserByEmail(String email) {

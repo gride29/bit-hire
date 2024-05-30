@@ -1,10 +1,14 @@
 package com.gride29.jobservice.service;
 
+import com.gride29.jobservice.client.UserServiceClient;
+import com.gride29.jobservice.dto.JobDto;
+import com.gride29.jobservice.dto.UserDto;
 import com.gride29.jobservice.exc.NotFoundException;
 import com.gride29.jobservice.model.Category;
 import com.gride29.jobservice.model.Job;
 import com.gride29.jobservice.repository.JobRepository;
 import com.gride29.jobservice.request.job.JobCreateRequest;
+import com.gride29.jobservice.request.job.JobOwnerUpdateRequest;
 import com.gride29.jobservice.request.job.JobUpdateRequest;
 import com.gride29.jobservice.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
@@ -12,12 +16,14 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class JobService {
     private final JobRepository jobRepository;
     private final CategoryRepository categoryRepository;
+    private final UserServiceClient userServiceClient;
     private final ModelMapper modelMapper;
 
     public Job createJob(JobCreateRequest request) {
@@ -40,15 +46,23 @@ public class JobService {
                 .technologies(Optional.ofNullable(request.getTechnologies()).orElse(new ArrayList<>()))
                 .benefits(Optional.ofNullable(request.getBenefits()).orElse(new ArrayList<>()))
                 .category(category)
+                .userId(request.getUserId())
                 .build());
     }
 
-    public List<Job> getAll() {
-        return jobRepository.findAll();
+    public List<JobDto> getAll() {
+        return jobRepository.findAll().stream()
+                .map(this::convertToJobDto)
+                .collect(Collectors.toList());
     }
 
     public Job getJobById(String id) {
         return findJobById(id);
+    }
+
+    public JobDto getJobDtoById(String id) {
+        Job job = findJobById(id);
+        return convertToJobDto(job);
     }
 
     public Job updateJob(JobUpdateRequest request) {
@@ -63,32 +77,46 @@ public class JobService {
         return jobRepository.save(toUpdate);
     }
 
+    public Job updateJobOwner(JobOwnerUpdateRequest request) {
+        Job job = findJobById(request.getId());
+
+        UserDto user = Optional.ofNullable(userServiceClient.getUserById(request.getUserId()).getBody())
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        job.setUserId(user.getId());
+
+        return jobRepository.save(job);
+    }
+
     public void deleteJobById(String id) {
         jobRepository.deleteById(id);
     }
 
-//    public List<Job> getJobsByCategoryId(String id) {
-//        return jobRepository.getJobsByCategoryId(id);
-//    }
-//
-//    public List<Job> getJobsThatFitYourNeeds(String needs) {
-//        String[] keys = needs.replaceAll("\"", "").split(" ");
-//        HashMap<String, Integer> map = new HashMap<>();
-//        Arrays.stream(keys).forEach(key -> jobRepository.getJobsByKeysContainsIgnoreCase(key)
-//                .forEach(job -> {
-//                    if (map.containsKey(job.getId())) {
-//                        int count = map.get(job.getId());
-//                        map.put(job.getId(), count + 1);
-//                    } else map.put(job.getId(), 1);
-//                }));
-//        return map.entrySet().stream()
-//                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
-//                .map(entry -> findJobById(entry.getKey()))
-//                .collect(Collectors.toList());
-//    }
+    public List<Job> getJobsByCategoryId(String id) {
+        return jobRepository.getJobsByCategoryId(id);
+    }
 
     protected Job findJobById(String id) {
         return jobRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Job not found"));
+    }
+
+    private JobDto convertToJobDto(Job job) {
+        UserDto user = null;
+
+        try {
+            user = userServiceClient.getUserCompany(job.getUserId()).getBody();
+        } catch (Exception e) {
+            System.out.println("User not found");
+        }
+
+        JobDto jobDto = modelMapper.map(job, JobDto.class);
+
+        if (user != null) {
+            jobDto.setCompanyName(user.getCompanyName());
+            jobDto.setCompanyLogo(user.getCompanyLogo());
+        }
+
+        return jobDto;
     }
 }

@@ -37,4 +37,7 @@ public class Job extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     private Category category;
+
+    @Column(name = "user_id", nullable = false)
+    private String userId;
 }

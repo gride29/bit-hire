@@ -2,6 +2,7 @@ package com.gride29.jobservice.controller;
 
 import com.gride29.jobservice.dto.JobDto;
 import com.gride29.jobservice.request.job.JobCreateRequest;
+import com.gride29.jobservice.request.job.JobOwnerUpdateRequest;
 import com.gride29.jobservice.request.job.JobUpdateRequest;
 import com.gride29.jobservice.service.JobService;
 import lombok.RequiredArgsConstructor;
@@ -29,33 +30,32 @@ public class JobController {
                 .body(modelMapper.map(jobService.createJob(request), JobDto.class));
     }
 
-//    @PostMapping("/getJobsThatFitYourNeeds/{needs}")
-//    ResponseEntity<List<JobDto>> getJobsThatFitYourNeeds(@PathVariable String needs) {
-//        return ResponseEntity.ok(jobService.getJobsThatFitYourNeeds(needs).stream()
-//                .map(job -> modelMapper.map(job, JobDto.class)).toList());
-//    }
-
     @GetMapping("/getAll")
-    ResponseEntity<List<JobDto>> getAll() {
-        return ResponseEntity.ok(jobService.getAll().stream()
-                .map(job -> modelMapper.map(job, JobDto.class)).toList());
+    public ResponseEntity<List<JobDto>> getAll() {
+        return ResponseEntity.ok(jobService.getAll());
     }
 
     @GetMapping("/getJobById/{id}")
-    ResponseEntity<JobDto> getJobById(@PathVariable String id) {
-        return ResponseEntity.ok(modelMapper.map(jobService.getJobById(id), JobDto.class));
+    public ResponseEntity<JobDto> getJobById(@PathVariable String id) {
+        return ResponseEntity.ok(jobService.getJobDtoById(id));
     }
 
-//    @GetMapping("/getJobsByCategoryId/{id}")
-//    ResponseEntity<List<JobDto>> getJobsByCategoryId(@PathVariable String id) {
-//        return ResponseEntity.ok(jobService.getJobsByCategoryId(id).stream()
-//                .map(job -> modelMapper.map(job, JobDto.class)).toList());
-//    }
+    @GetMapping("/getJobsByCategoryId/{id}")
+    ResponseEntity<List<JobDto>> getJobsByCategoryId(@PathVariable String id) {
+        return ResponseEntity.ok(jobService.getJobsByCategoryId(id).stream()
+                .map(job -> modelMapper.map(job, JobDto.class)).toList());
+    }
 
     @PutMapping("/update")
     // @PreAuthorize("hasRole('ADMIN')")
     ResponseEntity<JobDto> updateJob(@Valid @RequestBody JobUpdateRequest request) {
         return ResponseEntity.ok(modelMapper.map(jobService.updateJob(request), JobDto.class));
+    }
+
+    @PutMapping("/update/job-owner")
+        // @PreAuthorize("hasRole('ADMIN')")
+    ResponseEntity<JobDto> updateJobOwner(@Valid @RequestBody JobOwnerUpdateRequest request) {
+        return ResponseEntity.ok(modelMapper.map(jobService.updateJobOwner(request), JobDto.class));
     }
 
     @DeleteMapping("/deleteJobById/{id}")

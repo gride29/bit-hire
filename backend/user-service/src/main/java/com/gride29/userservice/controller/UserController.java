@@ -1,6 +1,7 @@
 package com.gride29.userservice.controller;
 
 import com.gride29.userservice.dto.AuthUserDto;
+import com.gride29.userservice.dto.UserCompanyDto;
 import com.gride29.userservice.dto.UserDto;
 import com.gride29.userservice.request.RegisterRequest;
 import com.gride29.userservice.request.UserUpdateRequest;
@@ -37,6 +38,11 @@ public class UserController {
     @GetMapping("/getUserById/{id}")
     public ResponseEntity<UserDto> getUserById(@PathVariable String id) {
         return ResponseEntity.ok(modelMapper.map(userService.getUserById(id), UserDto.class));
+    }
+
+    @GetMapping("/getUserCompany/{id}")
+    public ResponseEntity<UserCompanyDto> getUserCompany(@PathVariable String id) {
+        return ResponseEntity.ok(userService.getUserCompany(id));
     }
 
     @GetMapping("/getUserByEmail/{email}")
