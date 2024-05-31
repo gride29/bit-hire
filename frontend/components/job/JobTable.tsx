@@ -81,46 +81,56 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 
 	const filteredJobs = useMemo(() => {
 		let filtered = sortedJobs;
-		if (searchText) {
-			filtered = filtered.filter((job: any) =>
-				[
-					"position",
-					"companyName",
-					"location",
-					"categoryName",
-					"technologies",
-					"salary",
-				].some(
-					(key) =>
-						job[key] &&
-						(typeof job[key] === "string"
-							? job[key].toLowerCase().includes(searchText.toLowerCase())
-							: Array.isArray(job[key]) &&
-							  job[key].some((item: string) =>
-									item.toLowerCase().includes(searchText.toLowerCase())
-							  ))
-				)
-			);
-		}
-		if (salaryRange) {
-			const [minSalary, maxSalary] = salaryRange
-				.split("-")
-				.map((s: string) => parseInt(s.replace(/\D/g, "").trim(), 10));
-			filtered = filtered.filter((job: any) => {
-				const [jobMinSalary, jobMaxSalary] = job.salary
-					.replace(/[^0-9-]/g, "")
-					.split("-")
-					.map((s: string) => parseInt(s.trim(), 10));
 
-				return (
-					(jobMinSalary <= maxSalary && jobMinSalary >= minSalary) ||
-					(jobMaxSalary <= maxSalary && jobMaxSalary >= minSalary) ||
-					(minSalary <= jobMinSalary && maxSalary >= jobMaxSalary)
+		if (searchText) {
+			const hasSalaryRange = searchText.includes("PLN");
+			let localSalaryRange = null;
+
+			if (hasSalaryRange) {
+				localSalaryRange = searchText.match(/\d{1,3}(,\d{3})*(\.\d+)?/g);
+			}
+
+			if (hasSalaryRange && localSalaryRange && localSalaryRange.length === 2) {
+				const [minSalary, maxSalary] = localSalaryRange.map((s: any) =>
+					parseInt(s.replace(/\D/g, "").trim(), 10)
 				);
-			});
+				filtered = filtered.filter((job) => {
+					const [jobMinSalary, jobMaxSalary] = job.salary
+						.replace(/[^0-9-]/g, "")
+						.split("-")
+						.map((s: any) => parseInt(s.trim(), 10));
+
+					return (
+						(jobMinSalary <= maxSalary && jobMinSalary >= minSalary) ||
+						(jobMaxSalary <= maxSalary && jobMaxSalary >= minSalary) ||
+						(minSalary <= jobMinSalary && maxSalary >= jobMaxSalary)
+					);
+				});
+			} else {
+				filtered = filtered.filter((job) =>
+					[
+						"position",
+						"companyName",
+						"location",
+						"categoryName",
+						"technologies",
+						"salary",
+					].some(
+						(key) =>
+							job[key] &&
+							(typeof job[key] === "string"
+								? job[key].toLowerCase().includes(searchText.toLowerCase())
+								: Array.isArray(job[key]) &&
+								  job[key].some((item: any) =>
+										item.toLowerCase().includes(searchText.toLowerCase())
+								  ))
+					)
+				);
+			}
 		}
+
 		return filtered;
-	}, [searchText, salaryRange, sortedJobs]);
+	}, [searchText, sortedJobs]);
 
 	const pages = filteredJobs.length
 		? Math.ceil(filteredJobs.length / rowsPerPage)

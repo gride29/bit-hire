@@ -26,8 +26,6 @@ export default function Home() {
 		setSearchText(text);
 	};
 
-	// TODO: We should handle job search on backend and populate data accordingly into JobTable
-
 	return (
 		<div>
 			<section className="flex flex-col items-center justify-center gap-4 pt-4 pb-8">

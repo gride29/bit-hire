@@ -19,15 +19,15 @@ export default function JobSearch({ onSearch }: any) {
 		const isSalaryRange = filter.includes("PLN");
 
 		setSearchText((prevText) => {
+			let updatedText = prevText;
+
 			if (isSalaryRange) {
-				const updatedText = prevText
-					.replace(/(\d{1,3}( \d{3})*) PLN - (\d{1,3}( \d{3})*) PLN/, "")
-					.trim();
-				return `${updatedText} ${filter}`.trim();
+				updatedText = "";
 			}
-			return prevText.includes(filter)
-				? prevText
-				: `${prevText} ${filter}`.trim();
+
+			updatedText = `${updatedText} ${filter}`.trim();
+			onSearch(updatedText);
+			return updatedText;
 		});
 	};
 

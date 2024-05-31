@@ -22,7 +22,7 @@ const formatSalary = (value: number) => {
 };
 
 export default function JobFilter({ onSelect }: any) {
-	const [salaryRange, setSalaryRange] = useState<[number, number]>([0, 10000]);
+	const [salaryRange, setSalaryRange] = useState<[number, number]>([0, 20000]);
 
 	const handleSalaryChange = (value: [number, number]) => {
 		setSalaryRange(value);
@@ -48,7 +48,6 @@ export default function JobFilter({ onSelect }: any) {
 			))}
 			<div className="flex flex-col gap-2">
 				<h4>Wynagrodzenie</h4>
-				{/* Need to be fixed */}
 				<Slider
 					aria-label="Suwak wynagrodzenia"
 					step={1000}
