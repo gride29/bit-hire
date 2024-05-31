@@ -48,6 +48,7 @@ export default function JobFilter({ onSelect }: any) {
 			))}
 			<div className="flex flex-col gap-2">
 				<h4>Wynagrodzenie</h4>
+				{/* Need to be fixed */}
 				<Slider
 					aria-label="Suwak wynagrodzenia"
 					step={1000}

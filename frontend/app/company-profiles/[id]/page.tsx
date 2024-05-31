@@ -1,4 +1,7 @@
-import { companies } from "@/components/company/data";
+"use client";
+
+import { useEffect, useState } from "react";
+import axios from "axios";
 import {
 	Card,
 	CardHeader,
@@ -6,17 +9,57 @@ import {
 	CardFooter,
 	Button,
 	Image,
+	Table,
+	TableBody,
+	TableCell,
+	TableHeader,
+	TableRow,
 } from "@nextui-org/react";
-import { title } from "@/components/primitives";
+import { useRouter } from "next/navigation";
 
 export default function CompanyProfilePage({ params }: any) {
 	const { id } = params;
-	const companyId = typeof id === "string" ? parseInt(id) : undefined;
-	const company = companies.find((company) => company.id === companyId);
+	const [company, setCompany] = useState(null as any);
+	const [jobs, setJobs] = useState([] as any);
+	const router = useRouter();
+
+	useEffect(() => {
+		const fetchCompany = async () => {
+			try {
+				const response = await axios.get(`/v1/user/getUserById/${id}`);
+				const companyData = response.data.companyDetails;
+				companyData.name = response.data.companyDetails.companyName;
+				companyData.logo = response.data.userDetails.profilePicture;
+				setCompany(companyData);
+			} catch (error) {
+				console.error("Error fetching company data:", error);
+			}
+		};
+
+		const fetchJobs = async () => {
+			try {
+				const response = await axios.get(
+					`/v1/job-service/job/getJobsByUserId/${id}`
+				);
+				setJobs(response.data);
+			} catch (error) {
+				console.error("Error fetching job data:", error);
+			}
+		};
+
+		if (id) {
+			fetchCompany();
+			fetchJobs();
+		}
+	}, [id]);
 
 	if (!company) {
 		return <div>Loading...</div>;
 	}
+
+	const handleRowClick = (jobId: string) => {
+		router.push(`/job/${jobId}`);
+	};
 
 	return (
 		<div className="w-full px-6 pb-20">
@@ -50,7 +93,7 @@ export default function CompanyProfilePage({ params }: any) {
 					<div>
 						<h3 className="text-xl font-semibold">Projekty</h3>
 						<ul className="list-disc list-inside">
-							{company.projects.map((project, index) => (
+							{company.projects.map((project: any, index: any) => (
 								<li key={index}>{project}</li>
 							))}
 						</ul>
@@ -62,7 +105,7 @@ export default function CompanyProfilePage({ params }: any) {
 					<div>
 						<h3 className="text-xl font-semibold mb-3">Zdjęcia</h3>
 						<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-							{company.photos.map((photo, index) => (
+							{company.photos.map((photo: any, index: any) => (
 								<Image
 									isZoomed
 									key={index}
@@ -73,12 +116,38 @@ export default function CompanyProfilePage({ params }: any) {
 							))}
 						</div>
 					</div>
+					{jobs && jobs.length > 0 && (
+						<div>
+							<h3 className="text-2xl font-semibold m-2">Oferty pracy</h3>
+							<table className="min-w-full m-2 bg-white">
+								<thead>
+									<tr>
+										<th className="py-2">Stanowisko</th>
+										<th className="py-2">Tryb pracy</th>
+										<th className="py-2">Lokalizacja</th>
+										<th className="py-2">Wynagrodzenie</th>
+										<th className="py-2">Kategoria</th>
+									</tr>
+								</thead>
+								<tbody>
+									{jobs.map((job: any) => (
+										<tr
+											key={job.id}
+											onClick={() => handleRowClick(job.id)}
+											className="cursor-pointer"
+										>
+											<td className="py-2">{job.position}</td>
+											<td className="py-2">{job.workMode}</td>
+											<td className="py-2">{job.location}</td>
+											<td className="py-2">{job.salary}</td>
+											<td className="py-2">{job.categoryName}</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					)}
 				</CardBody>
-				<CardFooter className="flex justify-center mt-6">
-					<Button className="mt-4" color="primary">
-						Aplikuj teraz
-					</Button>
-				</CardFooter>
 			</Card>
 		</div>
 	);

@@ -65,6 +65,10 @@ public class JobService {
         return convertToJobDto(job);
     }
 
+    public List<Job> getJobsByUserId(String id) {
+        return jobRepository.getJobsByUserId(id);
+    }
+
     public Job updateJob(JobUpdateRequest request) {
         Job toUpdate = findJobById(request.getId());
 
@@ -106,8 +110,7 @@ public class JobService {
 
         try {
             user = userServiceClient.getUserCompany(job.getUserId()).getBody();
-        } catch (Exception e) {
-            System.out.println("User not found");
+        } catch (Exception ignored) {
         }
 
         JobDto jobDto = modelMapper.map(job, JobDto.class);

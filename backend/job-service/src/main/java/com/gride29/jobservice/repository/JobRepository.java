@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface JobRepository extends JpaRepository<Job, String> {
     List<Job> getJobsByCategoryId(String id);
+
+    List<Job> getJobsByUserId(String id);
 }

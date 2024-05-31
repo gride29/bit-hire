@@ -15,4 +15,5 @@ public interface UserRepository extends JpaRepository<User, String> {
 
     List<User> findAllByActive(Active active);
 
+    List<User> findAllByCompanyDetailsIsNotNull();
 }

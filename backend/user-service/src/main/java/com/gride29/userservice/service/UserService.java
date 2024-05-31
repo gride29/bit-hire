@@ -51,6 +51,10 @@ public class UserService {
         return userRepository.findAllByActive(Active.ACTIVE);
     }
 
+    public List<User> getAllCompanyUsers() {
+        return userRepository.findAllByCompanyDetailsIsNotNull();
+    }
+
     public User getUserById(String id) {
         return findUserById(id);
     }
@@ -85,6 +89,26 @@ public class UserService {
 
         request.setUserDetails(updateUserDetails(toUpdate.getUserDetails(), request.getUserDetails()));
         modelMapper.map(request, toUpdate);
+
+        return userRepository.save(toUpdate);
+    }
+
+    public User updateCompanyDetails(UserUpdateRequest request) {
+        User toUpdate = findUserById(request.getId());
+
+        CompanyDetails companyDetails = CompanyDetails.builder()
+                .nip(request.getCompanyDetails().getNip())
+                .companyName(request.getCompanyDetails().getCompanyName())
+                .description(request.getCompanyDetails().getDescription())
+                .location(request.getCompanyDetails().getLocation())
+                .hardware(request.getCompanyDetails().getHardware())
+                .technologies(request.getCompanyDetails().getTechnologies())
+                .projects(request.getCompanyDetails().getProjects())
+                .benefits(request.getCompanyDetails().getBenefits())
+                .photos(request.getCompanyDetails().getPhotos())
+                .build();
+
+        toUpdate.setCompanyDetails(companyDetails);
 
         return userRepository.save(toUpdate);
     }

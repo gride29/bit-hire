@@ -34,7 +34,9 @@ public class User extends BaseEntity {
     @Embedded
     @AttributeOverrides({
             @AttributeOverride(name = "nip", column = @Column(name = "company_nip")),
-            @AttributeOverride(name = "companyName", column = @Column(name = "company_name"))
+            @AttributeOverride(name = "companyName", column = @Column(name = "company_name")),
+            @AttributeOverride(name = "description", column = @Column(name = "company_description")),
+            @AttributeOverride(name = "location", column = @Column(name = "company_location"))
     })
     private CompanyDetails companyDetails;
 }

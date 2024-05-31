@@ -46,6 +46,12 @@ public class JobController {
                 .map(job -> modelMapper.map(job, JobDto.class)).toList());
     }
 
+    @GetMapping("/getJobsByUserId/{id}")
+    ResponseEntity<List<JobDto>> getJobsByUserId(@PathVariable String id) {
+        return ResponseEntity.ok(jobService.getJobsByUserId(id).stream()
+                .map(job -> modelMapper.map(job, JobDto.class)).toList());
+    }
+
     @PutMapping("/update")
     // @PreAuthorize("hasRole('ADMIN')")
     ResponseEntity<JobDto> updateJob(@Valid @RequestBody JobUpdateRequest request) {

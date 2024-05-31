@@ -45,6 +45,12 @@ public class UserController {
         return ResponseEntity.ok(userService.getUserCompany(id));
     }
 
+    @GetMapping("/getAllCompanyUsers")
+    public ResponseEntity<List<UserDto>> getAllCompanyUsers() {
+        return ResponseEntity.ok(userService.getAllCompanyUsers().stream()
+                .map(user -> modelMapper.map(user, UserDto.class)).toList());
+    }
+
     @GetMapping("/getUserByEmail/{email}")
     public ResponseEntity<UserDto> getUserByEmail(@PathVariable String email) {
         return ResponseEntity.ok(modelMapper.map(userService.getUserByEmail(email), UserDto.class));
@@ -59,6 +65,12 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#request.id).username == principal")
     public ResponseEntity<UserDto> updateUserById(@Valid @RequestBody UserUpdateRequest request) {
         return ResponseEntity.ok(modelMapper.map(userService.updateUserById(request), UserDto.class));
+    }
+
+    @PutMapping("/updateCompanyDetails")
+    // @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#id).username == principal")
+    public ResponseEntity<UserDto> updateCompanyDetails(@Valid @RequestBody UserUpdateRequest request) {
+        return ResponseEntity.ok(modelMapper.map(userService.updateCompanyDetails(request), UserDto.class));
     }
 
     @DeleteMapping("/deleteUserById/{id}")
