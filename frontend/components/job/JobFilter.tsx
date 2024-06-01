@@ -2,8 +2,28 @@ import React, { useState } from "react";
 import { Button, Slider } from "@nextui-org/react";
 
 const filterCategories = {
-	Kategorie: ["Backend", "Frontend", "Fullstack", "DevOps", "Data Science"],
-	Lokalizacja: ["Warszawa", "Kraków", "Wrocław", "Zdalnie", "Poznań", "Gdańsk"],
+	Kategorie: [
+		"Backend",
+		"Frontend",
+		"Fullstack",
+		"DevOps",
+		"Data Science",
+		"Machine Learning",
+		"Business Intelligence",
+		"Mobile Development",
+	],
+	Lokalizacja: [
+		"Warszawa",
+		"Kraków",
+		"Wrocław",
+		"Poznań",
+		"Gdańsk",
+		"Łódź",
+		"Szczecin",
+		"Bydgoszcz",
+		"Lublin",
+		"Katowice",
+	],
 	Technologie: [
 		"Java",
 		"Spring Boot",
@@ -14,7 +34,10 @@ const filterCategories = {
 		"Django",
 		"Angular",
 		"Vue.js",
+		"TensorFlow",
+		"SQL",
 	],
+	"Tryb pracy": ["Zdalny", "Hybrydowy", "Stacjonarny"],
 };
 
 const formatSalary = (value: number) => {

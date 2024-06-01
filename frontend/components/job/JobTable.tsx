@@ -39,6 +39,7 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 		return [
 			{ uid: "position", name: "Stanowisko" },
 			{ uid: "companyName", name: "Firma" },
+			{ uid: "workMode", name: "Tryb Pracy" },
 			{ uid: "location", name: "Lokalizacja" },
 			{ uid: "categoryName", name: "Kategoria" },
 			{ uid: "technologies", name: "Technologie" },
@@ -115,6 +116,7 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 						"categoryName",
 						"technologies",
 						"salary",
+						"workMode",
 					].some(
 						(key) =>
 							job[key] &&
@@ -169,6 +171,8 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 				return job.technologies.join(", ");
 			case "salary":
 				return job.salary;
+			case "workMode":
+				return job.workMode;
 			case "actions":
 				return <Button className="w-1/2" startContent={<FaHeart />} />;
 			default:

@@ -114,7 +114,6 @@ export default function JobPage({ params }: any) {
 				</CardBody>
 				<CardFooter className="flex justify-center mt-6">
 					<Button
-						className="mt-4"
 						color="primary"
 						onClick={() => router.push(`/apply/${job.id}`)}
 					>
