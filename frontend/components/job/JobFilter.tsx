@@ -45,7 +45,9 @@ const formatSalary = (value: number) => {
 };
 
 export default function JobFilter({ onSelect }: any) {
-	const [salaryRange, setSalaryRange] = useState<[number, number]>([0, 20000]);
+	const [salaryRange, setSalaryRange] = useState<[number, number]>([
+		12000, 18000,
+	]);
 
 	const handleSalaryChange = (value: [number, number]) => {
 		setSalaryRange(value);
@@ -73,9 +75,9 @@ export default function JobFilter({ onSelect }: any) {
 				<h4>Wynagrodzenie</h4>
 				<Slider
 					aria-label="Suwak wynagrodzenia"
-					step={1000}
+					step={500}
 					minValue={0}
-					maxValue={200000}
+					maxValue={50000}
 					value={salaryRange}
 					onChange={(value: any) => handleSalaryChange(value)}
 					onChangeEnd={(value: any) => handleSalaryChangeEnd(value)}
