@@ -9,15 +9,24 @@ import {
 	CardBody,
 	Input,
 	Button,
+	Table,
+	TableHeader,
+	TableColumn,
+	TableBody,
+	TableRow,
+	TableCell,
 } from "@nextui-org/react";
 import axios from "axios";
 import { getCookie } from "cookies-next";
+import { useRouter } from "next/navigation";
 
 const UserProfile = () => {
 	const [userData, setUserData] = useState(null as any);
+	const [favoriteJobs, setFavoriteJobs] = useState([] as any[]);
 	const [isEditing, setIsEditing] = useState(false);
 	const token = getCookie("authToken");
 	const username = getCookie("username");
+	const router = useRouter();
 
 	useEffect(() => {
 		const fetchUserData = async () => {
@@ -39,6 +48,7 @@ const UserProfile = () => {
 					}
 				);
 				setUserData(userData.data);
+				fetchFavoriteJobs(userData.data.id);
 			} catch (error) {
 				console.error("Error fetching user data:", error);
 			}
@@ -48,6 +58,33 @@ const UserProfile = () => {
 			fetchUserData();
 		}
 	}, [username]);
+
+	const fetchFavoriteJobs = async (userId: string) => {
+		try {
+			const response = await axios.get(`/v1/user/${userId}/favorites`, {
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			});
+			const favoriteJobIds = response.data;
+			fetchAllJobs(favoriteJobIds);
+		} catch (error) {
+			console.error("Error fetching favorite jobs:", error);
+		}
+	};
+
+	const fetchAllJobs = async (favoriteJobIds: string[]) => {
+		try {
+			const response = await axios.get("/v1/job-service/job/getAll");
+			const allJobs = response.data;
+			const favoriteJobs = allJobs.filter((job: any) =>
+				favoriteJobIds.includes(job.id)
+			);
+			setFavoriteJobs(favoriteJobs);
+		} catch (error) {
+			console.error("Error fetching all jobs:", error);
+		}
+	};
 
 	const handleInputChange = (e: any) => {
 		const { name, value } = e.target;
@@ -100,12 +137,16 @@ const UserProfile = () => {
 		}
 	};
 
+	const handleRowClick = (id: string) => {
+		router.push(`/job/${id}`);
+	};
+
 	if (!userData) {
 		return <h1>Ładowanie...</h1>;
 	}
 
 	return (
-		<Card className="p-6 mt-4">
+		<Card className="p-6 mt-4 mb-20">
 			<CardHeader className="flex items-center">
 				{userData.userDetails?.profilePicture && (
 					<>
@@ -273,6 +314,34 @@ const UserProfile = () => {
 					>
 						Edytuj
 					</Button>
+				)}
+				<Spacer y={5} />
+				<h2 className="text-2xl font-bold">Ulubione Oferty Pracy</h2>
+				{favoriteJobs.length === 0 ? (
+					<p className="mt-2">Brak ulubionych ofert pracy</p>
+				) : (
+					<Table className="mt-4" aria-label="Ulubione Oferty Pracy">
+						<TableHeader>
+							<TableColumn>Stanowisko</TableColumn>
+							<TableColumn>Firma</TableColumn>
+							<TableColumn>Lokalizacja</TableColumn>
+							<TableColumn>Wynagrodzenie</TableColumn>
+						</TableHeader>
+						<TableBody>
+							{favoriteJobs.map((job) => (
+								<TableRow
+									key={job.id}
+									className="cursor-pointer"
+									onClick={() => handleRowClick(job.id)}
+								>
+									<TableCell>{job.position}</TableCell>
+									<TableCell>{job.companyName}</TableCell>
+									<TableCell>{job.location}</TableCell>
+									<TableCell>{job.salary}</TableCell>
+								</TableRow>
+							))}
+						</TableBody>
+					</Table>
 				)}
 			</CardBody>
 		</Card>

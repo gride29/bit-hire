@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useMemo, useState } from "react";
 import {
 	Table,
@@ -8,6 +10,11 @@ import {
 	TableCell,
 	Button,
 	Pagination,
+	Modal,
+	ModalHeader,
+	ModalBody,
+	ModalFooter,
+	ModalContent,
 } from "@nextui-org/react";
 import { FaHeart } from "react-icons/fa";
 import { useRouter } from "next/navigation";
@@ -22,6 +29,7 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 	const [page, setPage] = useState(1);
 	const [sortKey, setSortKey] = useState<string | null>(null);
 	const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+	const [showModal, setShowModal] = useState(false);
 	const rowsPerPage = 25;
 	const token = getCookie("authToken");
 	const userId = getCookie("userId");
@@ -50,7 +58,9 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 		};
 
 		fetchJobs();
-		fetchFavorites();
+		if (userId && token) {
+			fetchFavorites();
+		}
 	}, [userId, token]);
 
 	const headerColumns = useMemo(() => {
@@ -163,6 +173,11 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 	}, [page, rowsPerPage, filteredJobs]);
 
 	const toggleFavorite = async (jobId: string) => {
+		if (!userId || !token) {
+			setShowModal(true);
+			return;
+		}
+
 		try {
 			if (favorites.includes(jobId)) {
 				await axios.delete(`/v1/user/${userId}/favorites/${jobId}`, {
@@ -308,6 +323,21 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 					))}
 				</TableBody>
 			</Table>
+			<Modal isOpen={showModal} onClose={() => setShowModal(false)}>
+				<ModalContent>
+					<ModalHeader>
+						<p>Nie jesteś zalogowany</p>
+					</ModalHeader>
+					<ModalBody>
+						<p>Aby dodawać oferty do ulubionych, musisz się zalogować.</p>
+					</ModalBody>
+					<ModalFooter>
+						<Button onClick={() => setShowModal(false)} color="danger">
+							Zamknij
+						</Button>
+					</ModalFooter>
+				</ModalContent>
+			</Modal>
 		</div>
 	);
 };
