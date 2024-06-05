@@ -3,6 +3,7 @@ package com.gride29.userservice.model;
 import com.gride29.userservice.enums.Active;
 import com.gride29.userservice.enums.Role;
 import lombok.*;
+import java.util.List;
 
 import javax.persistence.*;
 
@@ -39,4 +40,9 @@ public class User extends BaseEntity {
             @AttributeOverride(name = "location", column = @Column(name = "company_location"))
     })
     private CompanyDetails companyDetails;
+
+    @ElementCollection
+    @CollectionTable(name = "user_favorites", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "job_id")
+    private List<String> favorites;
 }

@@ -14,13 +14,17 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import { BiSortAlt2 } from "react-icons/bi";
 import { TiSortAlphabetically } from "react-icons/ti";
+import { getCookie } from "cookies-next";
 
 const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 	const [jobs, setJobs] = useState([] as any);
+	const [favorites, setFavorites] = useState<string[]>([]);
 	const [page, setPage] = useState(1);
 	const [sortKey, setSortKey] = useState<string | null>(null);
 	const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 	const rowsPerPage = 25;
+	const token = getCookie("authToken");
+	const userId = getCookie("userId");
 
 	useEffect(() => {
 		const fetchJobs = async () => {
@@ -32,8 +36,22 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 			}
 		};
 
+		const fetchFavorites = async () => {
+			try {
+				const response = await axios.get(`/v1/user/${userId}/favorites`, {
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				});
+				setFavorites(response.data);
+			} catch (error) {
+				console.error("Error fetching favorite jobs:", error);
+			}
+		};
+
 		fetchJobs();
-	}, []);
+		fetchFavorites();
+	}, [userId, token]);
 
 	const headerColumns = useMemo(() => {
 		return [
@@ -144,6 +162,30 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 		return filteredJobs.slice(start, end);
 	}, [page, rowsPerPage, filteredJobs]);
 
+	const toggleFavorite = async (jobId: string) => {
+		try {
+			if (favorites.includes(jobId)) {
+				await axios.delete(`/v1/user/${userId}/favorites/${jobId}`, {
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				});
+				setFavorites((prevFavorites) =>
+					prevFavorites.filter((id) => id !== jobId)
+				);
+			} else {
+				await axios.get(`/v1/user/${userId}/favorites/${jobId}`, {
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				});
+				setFavorites((prevFavorites) => [...prevFavorites, jobId]);
+			}
+		} catch (error) {
+			console.error("Error updating favorites:", error);
+		}
+	};
+
 	const renderCell = (job: any, columnKey: any) => {
 		const cellValue = job[columnKey];
 
@@ -174,7 +216,16 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 			case "workMode":
 				return job.workMode;
 			case "actions":
-				return <Button className="w-1/2" startContent={<FaHeart />} />;
+				const isFavorite = favorites.includes(job.id);
+				return (
+					<Button
+						className="w-1/2"
+						startContent={<FaHeart color={isFavorite ? "red" : "grey"} />}
+						onPress={(e) => {
+							toggleFavorite(job.id);
+						}}
+					/>
+				);
 			default:
 				return cellValue;
 		}

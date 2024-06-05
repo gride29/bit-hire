@@ -169,7 +169,6 @@ const JobPostOfferForm = () => {
 			...formData,
 			salary: `${formatSalary(value[0])} - ${formatSalary(value[1])}`,
 		});
-		console.log(formData);
 	};
 
 	const handleSubmit = async (e: React.FormEvent) => {

@@ -5,6 +5,8 @@ import com.gride29.userservice.model.CompanyDetails;
 import com.gride29.userservice.model.UserDetails;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class UserDto {
@@ -13,4 +15,5 @@ public class UserDto {
     private String email;
     private UserDetails userDetails;
     private CompanyDetails companyDetails;
+    private List<String> favorites;
 }

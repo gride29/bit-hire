@@ -84,4 +84,21 @@ public class UserController {
     public ResponseEntity<Boolean> isCompanyUser(@PathVariable String username) {
         return ResponseEntity.ok(userService.isCompanyUser(username));
     }
+
+    @GetMapping("/{userId}/favorites")
+    public List<String> getFavorites(@PathVariable String userId) {
+        return userService.getFavorites(userId);
+    }
+
+    @GetMapping("/{userId}/favorites/{jobId}")
+    public ResponseEntity<Void> addFavorite(@PathVariable String userId, @PathVariable String jobId) {
+        userService.addFavorite(userId, jobId);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{userId}/favorites/{jobId}")
+    public ResponseEntity<Void> removeFavorite(@PathVariable String userId, @PathVariable String jobId) {
+        userService.removeFavorite(userId, jobId);
+        return ResponseEntity.ok().build();
+    }
 }

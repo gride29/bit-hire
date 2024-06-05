@@ -1,6 +1,8 @@
 package com.gride29.userservice.service;
 
 import com.gride29.userservice.client.FileStorageClient;
+import com.gride29.userservice.client.JobServiceClient;
+import com.gride29.userservice.dto.JobDto;
 import com.gride29.userservice.dto.UserCompanyDto;
 import com.gride29.userservice.enums.Active;
 import com.gride29.userservice.enums.Role;
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +29,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final FileStorageClient fileStorageClient;
     private final ModelMapper modelMapper;
+    private final JobServiceClient jobServiceClient;
 
     public User saveUser(RegisterRequest request) {
         User.UserBuilder userBuilder = User.builder()
@@ -145,5 +149,33 @@ public class UserService {
     public boolean isCompanyUser(String username) {
         User user = findUserByUsername(username);
         return user.getCompanyDetails() != null && user.getCompanyDetails().getNip() != null;
+    }
+
+    public List<String> getFavorites(String userId) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+        return user.getFavorites();
+    }
+
+    public void addFavorite(String userId, String jobId) {
+        User user = getUserById(userId);
+        List<String> favorites = user.getFavorites();
+
+        if (!favorites.contains(jobId)) {
+            JobDto job = Optional.ofNullable(jobServiceClient.getJobById(jobId).getBody())
+                    .orElseThrow(() -> new NotFoundException("User not found"));
+
+            if (job != null) {
+                favorites.add(jobId);
+            }
+        }
+
+        userRepository.save(user);
+    }
+
+    public void removeFavorite(String userId, String jobId) {
+        User user = getUserById(userId);
+        List<String> favorites = user.getFavorites();
+        favorites.remove(jobId);
+        userRepository.save(user);
     }
 }
