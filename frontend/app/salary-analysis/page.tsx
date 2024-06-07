@@ -1,17 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { title } from "@/components/primitives";
+import axios from "axios";
 import SalaryAnalysisForm from "@/components/salary/SalaryAnalysisForm";
+import { Divider } from "@nextui-org/react";
 
 export default function SalaryAnalysisPage() {
-	const [report, setReport] = useState<string | null>(null);
+	const [report, setReport] = useState<any | null>(null);
+	const [error, setError] = useState<string | null>(null);
 
-	const handleGenerateReport = (data: any) => {
-		// For now, just set a placeholder report
-		setReport(
-			`Lorem ipsum text for ${data.category.target.value} / ${data.technology.target.value} / ${data.location.target.value}`
-		);
+	const handleGenerateReport = async (data: any) => {
+		const { category, technology, location } = data;
+
+		try {
+			const response = await axios.get(`/v1/job-service/job/generate-report`, {
+				params: { category, technology, location },
+			});
+			const reportData = response.data;
+			setReport(reportData);
+			setError(null);
+		} catch (error) {
+			setError("Brak ofert pracy dla podanych preferencji.");
+			setReport(null);
+		}
 	};
 
 	return (
@@ -24,8 +35,32 @@ export default function SalaryAnalysisPage() {
 			</div>
 			{report && (
 				<div className="mt-6 p-4 border rounded-lg shadow-md">
-					<h2 className="text-xl font-bold">Raport</h2>
-					<p>{report}</p>
+					<div className="text-lg space-y-5">
+						<p className="mt-1">
+							<strong>Kategoria:</strong> {report.category}
+						</p>
+						<Divider />
+						<p>
+							<strong>Technologia:</strong> {report.technology}
+						</p>
+						<Divider />
+						<p>
+							<strong>Lokalizacja:</strong> {report.location}
+						</p>
+						<Divider />
+						<p>
+							<strong>Wynagrodzenie:</strong> {report.salaryRange}
+						</p>
+						<Divider />
+						<p className="pb-2">
+							<strong>Mediana wynagrodzeń:</strong> {report.medianSalary}
+						</p>
+					</div>
+				</div>
+			)}
+			{error && (
+				<div className="mt-6 p-4 border rounded-lg shadow-md">
+					<p>{error}</p>
 				</div>
 			)}
 		</div>

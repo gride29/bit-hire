@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.Valid;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/v1/job-service/job")
@@ -69,5 +70,25 @@ public class JobController {
     ResponseEntity<Void> deleteJobById(@PathVariable String id) {
         jobService.deleteJobById(id);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/filters")
+    public Map<String, List<String>> getFilters() {
+        return jobService.getAllFilters();
+    }
+
+    @GetMapping("/generate-report")
+    public ResponseEntity<Map<String, Object>> generateSalaryReport(
+            @RequestParam String category,
+            @RequestParam String technology,
+            @RequestParam String location) {
+
+        Map<String, Object> report = jobService.generateSalaryReport(category, technology, location);
+
+        if (report.containsKey("message")) {
+            return ResponseEntity.status(404).body(report);
+        } else {
+            return ResponseEntity.ok(report);
+        }
     }
 }

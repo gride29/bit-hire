@@ -1,11 +1,32 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Select, Button, SelectItem } from "@nextui-org/react";
-import { categories, technologies, locations } from "./data";
+import axios from "axios";
 
 const SalaryAnalysisForm = ({ onGenerateReport }: any) => {
-	const [selectedCategory, setSelectedCategory] = useState(null);
-	const [selectedTechnology, setSelectedTechnology] = useState(null);
-	const [selectedLocation, setSelectedLocation] = useState(null);
+	const [categories, setCategories] = useState<string[]>([]);
+	const [technologies, setTechnologies] = useState<string[]>([]);
+	const [locations, setLocations] = useState<string[]>([]);
+	const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+	const [selectedTechnology, setSelectedTechnology] = useState<string | null>(
+		null
+	);
+	const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
+
+	useEffect(() => {
+		const fetchFilters = async () => {
+			try {
+				const response = await axios.get("/v1/job-service/job/filters");
+				const { categories, technologies, locations } = response.data;
+				setCategories(categories);
+				setTechnologies(technologies);
+				setLocations(locations);
+			} catch (error) {
+				console.error("Error fetching filters:", error);
+			}
+		};
+
+		fetchFilters();
+	}, []);
 
 	const handleGenerateReport = () => {
 		if (selectedCategory && selectedTechnology && selectedLocation) {
@@ -25,9 +46,10 @@ const SalaryAnalysisForm = ({ onGenerateReport }: any) => {
 				<div className="flex-1">
 					<h3>Kategoria</h3>
 					<Select
+						aria-label="Kategoria"
 						placeholder="Wybierz kategorię"
 						value={selectedCategory || undefined}
-						onChange={(value: any) => setSelectedCategory(value)}
+						onChange={(e: any) => setSelectedCategory(e.target.value)}
 						className="w-full"
 					>
 						{categories.map((category) => (
@@ -41,9 +63,10 @@ const SalaryAnalysisForm = ({ onGenerateReport }: any) => {
 				<div className="flex-1">
 					<h3>Technologia</h3>
 					<Select
+						aria-label="Technologia"
 						placeholder="Wybierz technologię"
 						value={selectedTechnology || undefined}
-						onChange={(value: any) => setSelectedTechnology(value)}
+						onChange={(e: any) => setSelectedTechnology(e.target.value)}
 						className="w-full"
 					>
 						{technologies.map((tech) => (
@@ -57,9 +80,10 @@ const SalaryAnalysisForm = ({ onGenerateReport }: any) => {
 				<div className="flex-1">
 					<h3>Lokalizacja</h3>
 					<Select
+						aria-label="Lokalizacja"
 						placeholder="Wybierz lokalizację"
 						value={selectedLocation || undefined}
-						onChange={(value: any) => setSelectedLocation(value)}
+						onChange={(e: any) => setSelectedLocation(e.target.value)}
 						className="w-full"
 					>
 						{locations.map((location) => (

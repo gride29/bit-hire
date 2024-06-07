@@ -6,4 +6,4 @@ export const categories = [
 	"Data Science",
 ];
 export const technologies = ["Java", "Python", "PHP", "JavaScript", "C++"];
-export const locations = ["Warsaw", "Krakow", "Poznan", "Wroclaw", "Gdansk"];
+export const locations = ["Warszawa", "Krakow", "Poznan", "Wroclaw", "Gdansk"];

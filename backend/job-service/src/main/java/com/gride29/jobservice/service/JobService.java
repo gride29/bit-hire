@@ -69,6 +69,19 @@ public class JobService {
         return jobRepository.getJobsByUserId(id);
     }
 
+    public Map<String, List<String>> getAllFilters() {
+        List<String> locations = jobRepository.findAllUniqueLocations();
+        List<String> technologies = jobRepository.findAllUniqueTechnologies();
+        List<String> categories = jobRepository.findAllUniqueCategories();
+
+        Map<String, List<String>> filters = new HashMap<>();
+        filters.put("locations", locations);
+        filters.put("technologies", technologies);
+        filters.put("categories", categories);
+
+        return filters;
+    }
+
     public Job updateJob(JobUpdateRequest request) {
         Job toUpdate = findJobById(request.getId());
 
@@ -121,5 +134,62 @@ public class JobService {
         }
 
         return jobDto;
+    }
+
+    public Map<String, Object> generateSalaryReport(String category, String technology, String location) {
+        List<Job> jobs = jobRepository.findAll().stream()
+                .filter(job -> job.getCategory().getName().equalsIgnoreCase(category))
+                .filter(job -> job.getTechnologies().contains(technology))
+                .filter(job -> job.getLocation().equalsIgnoreCase(location))
+                .toList();
+
+        if (jobs.isEmpty()) {
+            return Collections.singletonMap("message", "Brak ofert pracy dla podanych preferencji.");
+        }
+
+        double minSalary;
+        double maxSalary;
+        double medianSalary;
+
+        if (jobs.size() == 1) {
+            String[] salaries = jobs.get(0).getSalary().replaceAll("[^0-9-]", "").split("-");
+            minSalary = Double.parseDouble(salaries[0].trim());
+            maxSalary = Double.parseDouble(salaries[1].trim());
+            medianSalary = (minSalary + maxSalary) / 2;
+        } else {
+            List<Double> salaries = jobs.stream()
+                    .map(job -> parseSalary(job.getSalary()))
+                    .sorted()
+                    .collect(Collectors.toList());
+
+            minSalary = salaries.get(0);
+            maxSalary = salaries.get(salaries.size() - 1);
+            medianSalary = calculateMedian(salaries);
+        }
+
+        Map<String, Object> report = new HashMap<>();
+        report.put("category", category);
+        report.put("technology", technology);
+        report.put("location", location);
+        report.put("salaryRange", String.format("%.2f PLN - %.2f PLN", minSalary, maxSalary));
+        report.put("medianSalary", String.format("%.2f PLN", medianSalary));
+
+        return report;
+    }
+
+    private double parseSalary(String salaryRange) {
+        String[] salaries = salaryRange.replaceAll("[^0-9-]", "").split("-");
+        double minSalary = Double.parseDouble(salaries[0].trim());
+        double maxSalary = Double.parseDouble(salaries[1].trim());
+        return (minSalary + maxSalary) / 2;
+    }
+
+    private double calculateMedian(List<Double> salaries) {
+        int size = salaries.size();
+        if (size % 2 == 0) {
+            return (salaries.get(size / 2 - 1) + salaries.get(size / 2)) / 2.0;
+        } else {
+            return salaries.get(size / 2);
+        }
     }
 }

@@ -27,8 +27,9 @@ public class JwtAuthenticationFilter implements GatewayFilter {
 
         final List<String> apiEndpoints = List.of("/v1/auth/login", "/v1/auth/register", "/eureka",
                 "/v1/job-service/job/getAll", "/v1/job-service/job/getJobById", "/v1/job-service/job/getJobsByUserId",
-                "/v1/user/getAllCompanyUsers", "/v1/user/getUserById",
-                "/v1/job-service/category/getAll", "/v1/job-service/category/getCategoryById");
+                "/v1/user/getAllCompanyUsers", "/v1/user/getUserById", "/v1/job-service/job/generate-report",
+                "/v1/job-service/category/getAll", "/v1/job-service/category/getCategoryById",
+                "/v1/job-service/job/filters");
 
         Predicate<ServerHttpRequest> isApiSecured = r -> apiEndpoints.stream()
                 .noneMatch(uri -> r.getURI().getPath().contains(uri));
