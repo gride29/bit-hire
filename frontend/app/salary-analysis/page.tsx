@@ -34,29 +34,34 @@ export default function SalaryAnalysisPage() {
 				<SalaryAnalysisForm onGenerateReport={handleGenerateReport} />
 			</div>
 			{report && (
-				<div className="mt-6 p-4 border rounded-lg shadow-md">
-					<div className="text-lg space-y-5">
-						<p className="mt-1">
-							<strong>Kategoria:</strong> {report.category}
-						</p>
-						<Divider />
-						<p>
-							<strong>Technologia:</strong> {report.technology}
-						</p>
-						<Divider />
-						<p>
-							<strong>Lokalizacja:</strong> {report.location}
-						</p>
-						<Divider />
-						<p>
-							<strong>Wynagrodzenie:</strong> {report.salaryRange}
-						</p>
-						<Divider />
-						<p className="pb-2">
-							<strong>Mediana wynagrodzeń:</strong> {report.medianSalary}
-						</p>
+				<>
+					<div className="px-1">
+						<h1 className="text-2xl	-mb-2">Zarobki dla wybranych parametrów:</h1>
 					</div>
-				</div>
+					<div className="mt-2 p-4 border rounded-lg shadow-md">
+						<div className="text-lg space-y-5">
+							<p className="mt-1">
+								<strong>Kategoria:</strong> {report.category}
+							</p>
+							<Divider />
+							<p>
+								<strong>Technologia:</strong> {report.technology}
+							</p>
+							<Divider />
+							<p>
+								<strong>Lokalizacja:</strong> {report.location}
+							</p>
+							<Divider />
+							<p>
+								<strong>Wynagrodzenie:</strong> {report.salaryRange}
+							</p>
+							<Divider />
+							<p className="pb-2">
+								<strong>Mediana wynagrodzeń:</strong> {report.medianSalary}
+							</p>
+						</div>
+					</div>
+				</>
 			)}
 			{error && (
 				<div className="mt-6 p-4 border rounded-lg shadow-md">
