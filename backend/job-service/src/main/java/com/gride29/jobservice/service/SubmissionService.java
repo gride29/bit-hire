@@ -1,0 +1,80 @@
+package com.gride29.jobservice.service;
+
+
+import com.gride29.jobservice.client.FileStorageClient;
+import com.gride29.jobservice.dto.SubmissionDto;
+import com.gride29.jobservice.exc.NotFoundException;
+import com.gride29.jobservice.model.Job;
+import com.gride29.jobservice.model.Submission;
+import com.gride29.jobservice.repository.JobRepository;
+import com.gride29.jobservice.repository.SubmissionRepository;
+import com.gride29.jobservice.request.submission.SubmissionCreateRequest;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class SubmissionService {
+    private final SubmissionRepository submissionRepository;
+    private final JobRepository jobRepository;
+    private final FileStorageClient fileStorageClient;
+    private final ModelMapper modelMapper;
+
+    public SubmissionDto createSubmission(SubmissionCreateRequest request, MultipartFile file) {
+        Job job = jobRepository.findById(request.getJobId())
+                .orElseThrow(() -> new NotFoundException("Job not found"));
+
+        String cvFileId = null;
+
+        if (file != null) {
+            cvFileId = fileStorageClient.uploadPdfToFileSystem(file).getBody();
+        }
+
+        Submission submission = Submission.builder()
+                .name(request.getName())
+                .surname(request.getSurname())
+                .email(request.getEmail())
+                .phoneNumber(request.getPhoneNumber())
+                .country(request.getCountry())
+                .region(request.getRegion())
+                .city(request.getCity())
+                .cvFileId(cvFileId)
+                .recruitmentSource(request.getRecruitmentSource())
+                .job(job)
+                .build();
+
+        Submission savedSubmission = submissionRepository.save(submission);
+        return modelMapper.map(savedSubmission, SubmissionDto.class);
+    }
+
+    public List<SubmissionDto> getAllSubmissions() {
+        return submissionRepository.findAll().stream()
+                .map(submission -> modelMapper.map(submission, SubmissionDto.class))
+                .collect(Collectors.toList());
+    }
+
+    public SubmissionDto getSubmissionById(String id) {
+        Submission submission = submissionRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Submission not found"));
+        return modelMapper.map(submission, SubmissionDto.class);
+    }
+
+    public SubmissionDto updateSubmission(String id, SubmissionDto submissionDto) {
+        Submission submission = submissionRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Submission not found"));
+
+        modelMapper.map(submissionDto, submission);
+        Submission updatedSubmission = submissionRepository.save(submission);
+        return modelMapper.map(updatedSubmission, SubmissionDto.class);
+    }
+
+    public void deleteSubmissionById(String id) {
+        submissionRepository.deleteById(id);
+    }
+}
+

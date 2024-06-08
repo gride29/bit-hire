@@ -18,6 +18,11 @@ public class StorageController {
         return ResponseEntity.ok().body(storageService.uploadImageToFileSystem(file));
     }
 
+    @PostMapping("/upload-pdf")
+    public ResponseEntity<String> uploadPdfToFileSystem(@RequestPart("pdf") MultipartFile file) {
+        return ResponseEntity.ok().body(storageService.uploadPdfToFileSystem(file));
+    }
+
     @GetMapping("/download/{id}")
     public ResponseEntity<?> downloadImageFromFileSystem(@PathVariable String id) {
         return ResponseEntity.ok()

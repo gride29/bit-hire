@@ -323,7 +323,11 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 					))}
 				</TableBody>
 			</Table>
-			<Modal isOpen={showModal} onClose={() => setShowModal(false)}>
+			<Modal
+				isOpen={showModal}
+				onClose={() => setShowModal(false)}
+				hideCloseButton
+			>
 				<ModalContent>
 					<ModalHeader>
 						<p>Nie jesteś zalogowany</p>

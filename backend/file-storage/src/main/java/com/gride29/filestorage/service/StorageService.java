@@ -58,6 +58,34 @@ public class StorageService {
         return uuid;
     }
 
+    public String uploadPdfToFileSystem(MultipartFile file) {
+        if (!file.getContentType().equals("application/pdf")) {
+            throw GenericErrorResponse.builder()
+                    .message("Invalid file type. Only PDF files are allowed.")
+                    .httpStatus(HttpStatus.BAD_REQUEST)
+                    .build();
+        }
+
+        String uuid = UUID.randomUUID().toString();
+        String filePath = FOLDER_PATH + "/" + uuid + ".pdf"; // Ensure file extension
+
+        try {
+            file.transferTo(new java.io.File(filePath));
+        } catch (IOException e) {
+            throw GenericErrorResponse.builder()
+                    .message("Unable to save file to storage")
+                    .httpStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .build();
+        }
+
+        fileRepository.save(File.builder()
+                .id(uuid)
+                .type(file.getContentType())
+                .filePath(filePath).build());
+        return uuid;
+    }
+
+
     public byte[] downloadImageFromFileSystem(String id) {
         try {
             return Files.readAllBytes(new java.io.File(findFileById(id)

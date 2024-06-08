@@ -14,6 +14,9 @@ public interface FileStorageClient {
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ResponseEntity<String> uploadImageToFIleSystem(@RequestPart("image") MultipartFile file);
 
+    @PostMapping(value = "/upload-pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    ResponseEntity<String> uploadPdfToFileSystem(@RequestPart("pdf") MultipartFile file);
+
     @DeleteMapping("/delete/{id}")
     ResponseEntity<Void> deleteImageFromFileSystem(@PathVariable String id);
 }
