@@ -112,7 +112,7 @@ const ApplyPage = ({ params }: any) => {
 						<p>Dziękujemy za przesłanie aplikacji.</p>
 					</ModalBody>
 					<ModalFooter>
-						<Button onClick={handleCloseModal} color="primary" variant="flat">
+						<Button onClick={handleCloseModal} color="danger">
 							Zamknij
 						</Button>
 					</ModalFooter>
@@ -131,11 +131,7 @@ const ApplyPage = ({ params }: any) => {
 						<p>Aby przesłać aplikację, musisz być zalogowany.</p>
 					</ModalBody>
 					<ModalFooter>
-						<Button
-							onClick={handleCloseLoginModal}
-							color="primary"
-							variant="flat"
-						>
+						<Button onClick={handleCloseLoginModal} variant="bordered">
 							Zaloguj się
 						</Button>
 					</ModalFooter>
@@ -143,7 +139,7 @@ const ApplyPage = ({ params }: any) => {
 			</Modal>
 			<div className="w-[60vw] px-6 pb-32 flex justify-center">
 				<Card className="w-full max-w-6xl p-14 h-full overflow-y-auto">
-					<CardHeader className="flex justify-center mb-8">
+					<CardHeader className="flex justify-center mb-10">
 						<h1 className={title()}>Aplikuj na ofertę pracy</h1>
 					</CardHeader>
 					<CardBody>
