@@ -23,6 +23,7 @@ import { useRouter } from "next/navigation";
 const UserProfile = () => {
 	const [userData, setUserData] = useState(null as any);
 	const [favoriteJobs, setFavoriteJobs] = useState([] as any[]);
+	const [submissions, setSubmissions] = useState([] as any[]);
 	const [isEditing, setIsEditing] = useState(false);
 	const token = getCookie("authToken");
 	const username = getCookie("username");
@@ -49,6 +50,7 @@ const UserProfile = () => {
 				);
 				setUserData(userData.data);
 				fetchFavoriteJobs(userData.data.id);
+				fetchUserSubmissions(userData.data.id);
 			} catch (error) {
 				console.error("Error fetching user data:", error);
 			}
@@ -83,6 +85,44 @@ const UserProfile = () => {
 			setFavoriteJobs(favoriteJobs);
 		} catch (error) {
 			console.error("Error fetching all jobs:", error);
+		}
+	};
+
+	const fetchUserSubmissions = async (userId: string) => {
+		try {
+			const response = await axios.get(
+				`/v1/user/getUserSubmissions/${userId}`,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+			const submissionsWithDetails = await Promise.all(
+				response.data.map(async (submission: any) => {
+					const jobResponse = await axios.get(
+						`/v1/job-service/job/getJobById/${submission.jobId}`,
+						{
+							headers: {
+								Authorization: `Bearer ${token}`,
+							},
+						}
+					);
+					console.log(jobResponse.data);
+					console.log(submission);
+					const jobDetails = jobResponse.data;
+					return {
+						...submission,
+						jobTitle: jobDetails.position,
+						companyName: jobDetails.companyName,
+						salary: jobDetails.salary,
+					};
+				})
+			);
+			setSubmissions(submissionsWithDetails);
+		} catch (error) {
+			console.log(error);
+			console.error("Error fetching user submissions:", error);
 		}
 	};
 
@@ -316,7 +356,7 @@ const UserProfile = () => {
 					</Button>
 				)}
 				<Spacer y={5} />
-				<h2 className="text-2xl font-bold">Ulubione Oferty Pracy</h2>
+				<h2 className="text-2xl font-bold ml-1.5">Ulubione Oferty Pracy</h2>
 				{favoriteJobs.length === 0 ? (
 					<p className="mt-2">Brak ulubionych ofert pracy</p>
 				) : (
@@ -338,6 +378,40 @@ const UserProfile = () => {
 									<TableCell>{job.companyName}</TableCell>
 									<TableCell>{job.location}</TableCell>
 									<TableCell>{job.salary}</TableCell>
+								</TableRow>
+							))}
+						</TableBody>
+					</Table>
+				)}
+				<Spacer y={5} />
+				<h2 className="text-2xl font-bold ml-1.5">Twoje Aplikacje</h2>
+				{submissions.length === 0 ? (
+					<p className="mt-2">Brak aplikacji</p>
+				) : (
+					<Table className="mt-4" aria-label="Aplikacje">
+						<TableHeader>
+							<TableColumn>Stanowisko</TableColumn>
+							<TableColumn>Firma</TableColumn>
+							<TableColumn>Wynagrodzenie</TableColumn>
+							<TableColumn>Imię</TableColumn>
+							<TableColumn>Nazwisko</TableColumn>
+							<TableColumn>Email</TableColumn>
+							<TableColumn>Numer Telefonu</TableColumn>
+						</TableHeader>
+						<TableBody>
+							{submissions.map((submission) => (
+								<TableRow
+									key={submission.id}
+									className="cursor-pointer"
+									onClick={() => handleRowClick(submission.jobId)}
+								>
+									<TableCell>{submission.jobTitle}</TableCell>
+									<TableCell>{submission.companyName}</TableCell>
+									<TableCell>{submission.salary}</TableCell>
+									<TableCell>{submission.name}</TableCell>
+									<TableCell>{submission.surname}</TableCell>
+									<TableCell>{submission.email}</TableCell>
+									<TableCell>{submission.phoneNumber}</TableCell>
 								</TableRow>
 							))}
 						</TableBody>

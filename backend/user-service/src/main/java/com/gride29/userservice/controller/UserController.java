@@ -1,6 +1,7 @@
 package com.gride29.userservice.controller;
 
 import com.gride29.userservice.dto.AuthUserDto;
+import com.gride29.userservice.dto.SubmissionDto;
 import com.gride29.userservice.dto.UserCompanyDto;
 import com.gride29.userservice.dto.UserDto;
 import com.gride29.userservice.request.RegisterRequest;
@@ -51,6 +52,11 @@ public class UserController {
                 .map(user -> modelMapper.map(user, UserDto.class)).toList());
     }
 
+    @GetMapping("/getUserSubmissions/{id}")
+    public ResponseEntity<List<SubmissionDto>> getUserSubmissions(@PathVariable String id) {
+        return ResponseEntity.ok(userService.getSubmissionsByUserId(id));
+    }
+
     @GetMapping("/getUserByEmail/{email}")
     public ResponseEntity<UserDto> getUserByEmail(@PathVariable String email) {
         return ResponseEntity.ok(modelMapper.map(userService.getUserByEmail(email), UserDto.class));
@@ -99,6 +105,13 @@ public class UserController {
     @DeleteMapping("/{userId}/favorites/{jobId}")
     public ResponseEntity<Void> removeFavorite(@PathVariable String userId, @PathVariable String jobId) {
         userService.removeFavorite(userId, jobId);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{userId}/submissions/{submissionId}")
+    public ResponseEntity<Void> removeUserSubmission(@PathVariable String userId,
+                                                     @PathVariable String submissionId) {
+        userService.removeSubmissionFromUser(userId, submissionId);
         return ResponseEntity.ok().build();
     }
 }

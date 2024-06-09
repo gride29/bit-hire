@@ -3,6 +3,7 @@ package com.gride29.userservice.service;
 import com.gride29.userservice.client.FileStorageClient;
 import com.gride29.userservice.client.JobServiceClient;
 import com.gride29.userservice.dto.JobDto;
+import com.gride29.userservice.dto.SubmissionDto;
 import com.gride29.userservice.dto.UserCompanyDto;
 import com.gride29.userservice.enums.Active;
 import com.gride29.userservice.enums.Role;
@@ -17,7 +18,6 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
@@ -164,7 +164,7 @@ public class UserService {
 
         if (!favorites.contains(jobId)) {
             JobDto job = Optional.ofNullable(jobServiceClient.getJobById(jobId).getBody())
-                    .orElseThrow(() -> new NotFoundException("User not found"));
+                    .orElseThrow(() -> new NotFoundException("Job not found"));
 
             if (job != null) {
                 favorites.add(jobId);
@@ -181,6 +181,20 @@ public class UserService {
         userRepository.save(user);
     }
 
+    public List<SubmissionDto> getSubmissionsByUserId(String userId) {
+        return userRepository.findById(userId)
+                .map(User::getSubmissions)
+                .map(submissions -> {
+                    List<SubmissionDto> submissionDtos = new ArrayList<>();
+                    submissions.forEach(submissionId -> {
+                        SubmissionDto submissionDto = jobServiceClient.getSubmissionById(submissionId).getBody();
+                        submissionDtos.add(submissionDto);
+                    });
+                    return submissionDtos;
+                })
+                .orElseThrow(() -> new NotFoundException("User not found with ID: " + userId));
+    }
+
     @Transactional
     public void addSubmissionToUser(String userId, String submissionId) {
         User user = userRepository.findById(userId)
@@ -191,6 +205,18 @@ public class UserService {
         }
 
         user.getSubmissions().add(submissionId);
+
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public void removeSubmissionFromUser(String userId, String submissionId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found with ID: " + userId));
+
+        if (user.getSubmissions() != null) {
+            user.getSubmissions().remove(submissionId);
+        }
 
         userRepository.save(user);
     }
