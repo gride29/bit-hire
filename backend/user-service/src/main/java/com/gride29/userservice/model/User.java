@@ -3,6 +3,8 @@ package com.gride29.userservice.model;
 import com.gride29.userservice.enums.Active;
 import com.gride29.userservice.enums.Role;
 import lombok.*;
+
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.*;
@@ -45,4 +47,9 @@ public class User extends BaseEntity {
     @CollectionTable(name = "user_favorites", joinColumns = @JoinColumn(name = "user_id"))
     @Column(name = "job_id")
     private List<String> favorites;
+
+    @ElementCollection
+    @CollectionTable(name = "user_submissions", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "submission_id")
+    private List<String> submissions = new ArrayList<>();
 }

@@ -41,6 +41,7 @@ const ApplyPage = ({ params }: any) => {
 	const [showModal, setShowModal] = useState(false);
 	const [showLoginModal, setShowLoginModal] = useState(false);
 	const token = getCookie("authToken");
+	const userId = getCookie("userId");
 
 	const handleChange = (key: string, value: any) => {
 		setFormData({ ...formData, [key]: value });
@@ -69,6 +70,7 @@ const ApplyPage = ({ params }: any) => {
 		const submissionData = {
 			...formData,
 			jobId: id,
+			userId: userId,
 		};
 
 		const formDataToSend = new FormData();
@@ -112,7 +114,7 @@ const ApplyPage = ({ params }: any) => {
 						<p>Dziękujemy za przesłanie aplikacji.</p>
 					</ModalBody>
 					<ModalFooter>
-						<Button onClick={handleCloseModal} color="danger">
+						<Button onClick={handleCloseModal} variant="flat">
 							Zamknij
 						</Button>
 					</ModalFooter>
@@ -139,7 +141,7 @@ const ApplyPage = ({ params }: any) => {
 			</Modal>
 			<div className="w-[60vw] px-6 pb-32 flex justify-center">
 				<Card className="w-full max-w-6xl p-14 h-full overflow-y-auto">
-					<CardHeader className="flex justify-center mb-10">
+					<CardHeader className="flex ml-1 -mt-2 mb-6">
 						<h1 className={title()}>Aplikuj na ofertę pracy</h1>
 					</CardHeader>
 					<CardBody>

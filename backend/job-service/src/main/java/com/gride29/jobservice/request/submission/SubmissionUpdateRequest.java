@@ -21,6 +21,7 @@ public class SubmissionUpdateRequest {
     private String region;
     private String city;
     private String recruitmentSource;
+    private String userId;
     private String jobId;
     private String cvFileId;
 }

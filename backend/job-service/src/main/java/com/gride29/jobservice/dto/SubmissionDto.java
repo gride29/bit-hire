@@ -16,5 +16,6 @@ public class SubmissionDto {
     private String city;
     private String recruitmentSource;
     private String cvFileId;
+    private String userId;
     private String jobId;
 }

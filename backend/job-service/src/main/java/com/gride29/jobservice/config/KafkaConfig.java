@@ -8,12 +8,22 @@ import org.springframework.kafka.config.TopicBuilder;
 
 @Configuration
 public class KafkaConfig {
-    @Value("${spring.kafka.topic.name}")
-    private String topicName;
+
+    @Value("${spring.kafka.topic.notification.name}")
+    private String notificationTopicName;
+
+    @Value("${spring.kafka.topic.submission.name}")
+    private String submissionTopicName;
 
     @Bean
-    public NewTopic topic() {
-        return TopicBuilder.name(topicName)
+    public NewTopic notificationTopic() {
+        return TopicBuilder.name(notificationTopicName)
+                .build();
+    }
+
+    @Bean
+    public NewTopic submissionTopic() {
+        return TopicBuilder.name(submissionTopicName)
                 .build();
     }
 }

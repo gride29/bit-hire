@@ -22,6 +22,7 @@ public class Submission extends BaseEntity {
     private String city;
     private String recruitmentSource;
     private String cvFileId;
+    private String userId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "job_id")

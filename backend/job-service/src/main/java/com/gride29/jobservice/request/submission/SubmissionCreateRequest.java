@@ -34,6 +34,9 @@ public class SubmissionCreateRequest {
     @NotBlank(message = "Recruitment source is required")
     private String recruitmentSource;
 
+    @NotBlank(message = "User ID is required")
+    private String userId;
+
     @NotBlank(message = "Job ID is required")
     private String jobId;
 }

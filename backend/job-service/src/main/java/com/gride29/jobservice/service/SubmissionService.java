@@ -8,9 +8,14 @@ import com.gride29.jobservice.model.Job;
 import com.gride29.jobservice.model.Submission;
 import com.gride29.jobservice.repository.JobRepository;
 import com.gride29.jobservice.repository.SubmissionRepository;
+import com.gride29.jobservice.request.notification.SendNotificationRequest;
 import com.gride29.jobservice.request.submission.SubmissionCreateRequest;
+import com.gride29.jobservice.request.submission.SubmissionKafkaRequest;
 import lombok.RequiredArgsConstructor;
+import org.apache.kafka.clients.admin.NewTopic;
 import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -23,6 +28,9 @@ public class SubmissionService {
     private final SubmissionRepository submissionRepository;
     private final JobRepository jobRepository;
     private final FileStorageClient fileStorageClient;
+    private final KafkaTemplate<String, SubmissionKafkaRequest> kafkaTemplate;
+    @Qualifier("submissionTopic")
+    private final NewTopic submissionTopic;
     private final ModelMapper modelMapper;
 
     public SubmissionDto createSubmission(SubmissionCreateRequest request, MultipartFile file) {
@@ -45,10 +53,20 @@ public class SubmissionService {
                 .city(request.getCity())
                 .cvFileId(cvFileId)
                 .recruitmentSource(request.getRecruitmentSource())
+                .userId(request.getUserId())
                 .job(job)
                 .build();
 
         Submission savedSubmission = submissionRepository.save(submission);
+
+        SubmissionKafkaRequest kafkaMessage = SubmissionKafkaRequest.builder()
+                .submissionId(savedSubmission.getId())
+                .jobId(job.getId())
+                .userId(savedSubmission.getUserId())
+                .build();
+
+        kafkaTemplate.send(submissionTopic.name(), kafkaMessage);
+
         return modelMapper.map(savedSubmission, SubmissionDto.class);
     }
 

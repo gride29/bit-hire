@@ -13,6 +13,7 @@ import com.gride29.jobservice.request.offer.OfferUpdateRequest;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +27,8 @@ public class OfferService {
     private final AdvertService advertService;
     private final UserServiceClient userServiceclient;
     private final KafkaTemplate<String, SendNotificationRequest> kafkaTemplate;
-    private final NewTopic topic;
+    @Qualifier("notificationTopic")
+    private final NewTopic notificationTopic;
     private final ModelMapper modelMapper;
 
     public Offer makeAnOffer(MakeAnOfferRequest request) {
@@ -44,7 +46,7 @@ public class OfferService {
                 .userId(advert.getUserId())
                 .offerId(toSave.getId()).build();
 
-        kafkaTemplate.send(topic.name(), notification);
+        kafkaTemplate.send(notificationTopic.name(), notification);
         return toSave;
     }
 

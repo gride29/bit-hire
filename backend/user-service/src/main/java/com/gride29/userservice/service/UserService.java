@@ -19,6 +19,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -176,6 +178,20 @@ public class UserService {
         User user = getUserById(userId);
         List<String> favorites = user.getFavorites();
         favorites.remove(jobId);
+        userRepository.save(user);
+    }
+
+    @Transactional
+    public void addSubmissionToUser(String userId, String submissionId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found with ID: " + userId));
+
+        if (user.getSubmissions() == null) {
+            user.setSubmissions(new ArrayList<>());
+        }
+
+        user.getSubmissions().add(submissionId);
+
         userRepository.save(user);
     }
 }

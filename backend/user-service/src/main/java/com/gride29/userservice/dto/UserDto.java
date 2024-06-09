@@ -16,4 +16,5 @@ public class UserDto {
     private UserDetails userDetails;
     private CompanyDetails companyDetails;
     private List<String> favorites;
+    private List<String> submissions;
 }
