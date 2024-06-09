@@ -19,6 +19,7 @@ import {
 import axios from "axios";
 import { getCookie } from "cookies-next";
 import { useRouter } from "next/navigation";
+import { FaTrash } from "react-icons/fa"; // Import the trash icon
 
 const UserProfile = () => {
 	const [userData, setUserData] = useState(null as any);
@@ -108,8 +109,6 @@ const UserProfile = () => {
 							},
 						}
 					);
-					console.log(jobResponse.data);
-					console.log(submission);
 					const jobDetails = jobResponse.data;
 					return {
 						...submission,
@@ -123,6 +122,37 @@ const UserProfile = () => {
 		} catch (error) {
 			console.log(error);
 			console.error("Error fetching user submissions:", error);
+		}
+	};
+
+	const handleDeleteSubmission = async (submissionId: string) => {
+		try {
+			await axios.delete(
+				`/v1/user/${userData.id}/submissions/${submissionId}`,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+			setSubmissions((prevSubmissions) =>
+				prevSubmissions.filter((submission) => submission.id !== submissionId)
+			);
+		} catch (error) {
+			console.error("Error deleting submission:", error);
+		}
+	};
+
+	const handleDeleteFavorite = async (jobId: string) => {
+		try {
+			await axios.delete(`/v1/user/${userData.id}/favorites/${jobId}`, {
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			});
+			setFavoriteJobs((prevJobs) => prevJobs.filter((job) => job.id !== jobId));
+		} catch (error) {
+			console.error("Error deleting favorite:", error);
 		}
 	};
 
@@ -364,8 +394,12 @@ const UserProfile = () => {
 						<TableHeader>
 							<TableColumn>Stanowisko</TableColumn>
 							<TableColumn>Firma</TableColumn>
-							<TableColumn>Lokalizacja</TableColumn>
+							<TableColumn>Tryb Pracy</TableColumn>
 							<TableColumn>Wynagrodzenie</TableColumn>
+							<TableColumn>Kategoria</TableColumn>
+							<TableColumn>Lokalizacja</TableColumn>
+							<TableColumn>Technologie</TableColumn>
+							<TableColumn>&nbsp;</TableColumn>
 						</TableHeader>
 						<TableBody>
 							{favoriteJobs.map((job) => (
@@ -376,8 +410,23 @@ const UserProfile = () => {
 								>
 									<TableCell>{job.position}</TableCell>
 									<TableCell>{job.companyName}</TableCell>
-									<TableCell>{job.location}</TableCell>
+									<TableCell>{job.workMode}</TableCell>
 									<TableCell>{job.salary}</TableCell>
+									<TableCell>{job.categoryName}</TableCell>
+									<TableCell>{job.location}</TableCell>
+									<TableCell>{job.technologies.join(", ")}</TableCell>
+									<TableCell>
+										<Button
+											className="w-1/2"
+											startContent={
+												<FaTrash className="text-red-500 cursor-pointer" />
+											}
+											onClick={(e) => {
+												e.stopPropagation();
+												handleDeleteFavorite(job.id);
+											}}
+										/>
+									</TableCell>
 								</TableRow>
 							))}
 						</TableBody>
@@ -397,6 +446,7 @@ const UserProfile = () => {
 							<TableColumn>Nazwisko</TableColumn>
 							<TableColumn>Email</TableColumn>
 							<TableColumn>Numer Telefonu</TableColumn>
+							<TableColumn>&nbsp;</TableColumn>
 						</TableHeader>
 						<TableBody>
 							{submissions.map((submission) => (
@@ -412,6 +462,18 @@ const UserProfile = () => {
 									<TableCell>{submission.surname}</TableCell>
 									<TableCell>{submission.email}</TableCell>
 									<TableCell>{submission.phoneNumber}</TableCell>
+									<TableCell>
+										<Button
+											className="w-1/2"
+											startContent={
+												<FaTrash className="text-red-500 cursor-pointer" />
+											}
+											onClick={(e) => {
+												e.stopPropagation();
+												handleDeleteSubmission(submission.id);
+											}}
+										/>
+									</TableCell>
 								</TableRow>
 							))}
 						</TableBody>
