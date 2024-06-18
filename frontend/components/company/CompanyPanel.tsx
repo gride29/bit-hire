@@ -341,6 +341,7 @@ const CompanyPanel = () => {
 					</div>
 				</CardHeader>
 				<CardBody>
+					<Divider className="mb-6" />
 					<h2 className="text-2xl font-bold ml-1.5">
 						Opublikowane Oferty Pracy
 					</h2>
