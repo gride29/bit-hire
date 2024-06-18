@@ -19,4 +19,6 @@ public interface JobRepository extends JpaRepository<Job, String> {
 
     @Query("SELECT DISTINCT c.name FROM jobs j JOIN j.category c")
     List<String> findAllUniqueCategories();
+
+    List<Job> findByUserId(String jobOwnerId);
 }

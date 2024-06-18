@@ -37,10 +37,11 @@ import { BiNetworkChart } from "react-icons/bi";
 import { useAuth } from "@/components/auth/AuthContext";
 
 import { useRouter } from "next/navigation";
+import { getCookie } from "cookies-next";
 
 export const Navbar = () => {
 	const [isMenuOpen, setIsMenuOpen] = React.useState(false);
-	const { authToken, logout }: any = useAuth();
+	const { authToken, logout, isCompanyUser }: any = useAuth();
 	const router = useRouter();
 
 	const handleMenuClick = (path: string) => {
@@ -103,19 +104,53 @@ export const Navbar = () => {
 								</Button>
 							</DropdownTrigger>
 							<DropdownMenu variant="faded" aria-label="User menu">
-								<DropdownSection>
-									<DropdownItem
-										key="profile"
-										showDivider
-										description="Zarządzanie profilem"
-										onClick={() => router.push("/profile")}
-									>
-										Profil
-									</DropdownItem>
-									<DropdownItem key="logout" onClick={() => handleLogout()}>
-										Wyloguj się
-									</DropdownItem>
-								</DropdownSection>
+								{isCompanyUser ? (
+									<DropdownSection>
+										<DropdownItem
+											key="profile"
+											showDivider
+											description="Zarządzanie profilem"
+											onClick={() => router.push("/profile")}
+										>
+											Profil
+										</DropdownItem>
+										<DropdownItem
+											key="recruiter-panel"
+											showDivider
+											description="Zarządzanie rekrutacjami"
+											onClick={() => router.push("/recruiter-panel")}
+										>
+											Panel rekrutacyjny
+										</DropdownItem>
+										<DropdownItem
+											key="logout"
+											color="danger"
+											className="text-danger"
+											onClick={() => handleLogout()}
+										>
+											Wyloguj się
+										</DropdownItem>
+									</DropdownSection>
+								) : (
+									<DropdownSection>
+										<DropdownItem
+											key="profile"
+											showDivider
+											description="Zarządzanie profilem"
+											onClick={() => router.push("/profile")}
+										>
+											Profil
+										</DropdownItem>
+										<DropdownItem
+											key="logout"
+											color="danger"
+											className="text-danger"
+											onClick={() => handleLogout()}
+										>
+											Wyloguj się
+										</DropdownItem>
+									</DropdownSection>
+								)}
 							</DropdownMenu>
 						</Dropdown>
 					) : (
@@ -178,19 +213,53 @@ export const Navbar = () => {
 								</Button>
 							</DropdownTrigger>
 							<DropdownMenu variant="faded" aria-label="User menu">
-								<DropdownSection>
-									<DropdownItem
-										key="profile"
-										showDivider
-										description="Panel kandydata"
-										onClick={() => handleMenuClick("/profile")}
-									>
-										Profil
-									</DropdownItem>
-									<DropdownItem key="logout" onClick={() => handleLogout()}>
-										Wyloguj się
-									</DropdownItem>
-								</DropdownSection>
+								{isCompanyUser ? (
+									<DropdownSection>
+										<DropdownItem
+											key="profile"
+											showDivider
+											description="Zarządzanie profilem"
+											onClick={() => router.push("/profile")}
+										>
+											Profil
+										</DropdownItem>
+										<DropdownItem
+											key="recruiter-panel"
+											showDivider
+											description="Zarządzanie rekrutacjami"
+											onClick={() => router.push("/recruiter-panel")}
+										>
+											Panel rekrutacyjny
+										</DropdownItem>
+										<DropdownItem
+											key="logout"
+											color="danger"
+											className="text-danger"
+											onClick={() => handleLogout()}
+										>
+											Wyloguj się
+										</DropdownItem>
+									</DropdownSection>
+								) : (
+									<DropdownSection>
+										<DropdownItem
+											key="profile"
+											showDivider
+											description="Zarządzanie profilem"
+											onClick={() => router.push("/profile")}
+										>
+											Profil
+										</DropdownItem>
+										<DropdownItem
+											key="logout"
+											color="danger"
+											className="text-danger"
+											onClick={() => handleLogout()}
+										>
+											Wyloguj się
+										</DropdownItem>
+									</DropdownSection>
+								)}
 							</DropdownMenu>
 						</Dropdown>
 					) : (

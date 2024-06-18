@@ -8,7 +8,6 @@ import com.gride29.jobservice.model.Job;
 import com.gride29.jobservice.model.Submission;
 import com.gride29.jobservice.repository.JobRepository;
 import com.gride29.jobservice.repository.SubmissionRepository;
-import com.gride29.jobservice.request.notification.SendNotificationRequest;
 import com.gride29.jobservice.request.submission.SubmissionCreateRequest;
 import com.gride29.jobservice.request.submission.SubmissionKafkaRequest;
 import lombok.RequiredArgsConstructor;
@@ -76,14 +75,22 @@ public class SubmissionService {
                 .collect(Collectors.toList());
     }
 
+    public List<SubmissionDto> getSubmissionsByCompanyId(String companyId) {
+        List<Job> jobs = jobRepository.findByUserId(companyId);
+        List<Submission> submissions = submissionRepository.findByJobIn(jobs);
+        return submissions.stream()
+                .map(submission -> modelMapper.map(submission, SubmissionDto.class))
+                .collect(Collectors.toList());
+    }
+
     public SubmissionDto getSubmissionById(String id) {
         Submission submission = submissionRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Submission not found"));
         return modelMapper.map(submission, SubmissionDto.class);
     }
 
-    public SubmissionDto updateSubmission(String id, SubmissionDto submissionDto) {
-        Submission submission = submissionRepository.findById(id)
+    public SubmissionDto updateSubmission(SubmissionDto submissionDto) {
+        Submission submission = submissionRepository.findById(submissionDto.getId())
                 .orElseThrow(() -> new NotFoundException("Submission not found"));
 
         modelMapper.map(submissionDto, submission);

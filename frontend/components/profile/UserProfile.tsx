@@ -19,7 +19,7 @@ import {
 import axios from "axios";
 import { getCookie } from "cookies-next";
 import { useRouter } from "next/navigation";
-import { FaTrash } from "react-icons/fa"; // Import the trash icon
+import { FaTrash } from "react-icons/fa";
 
 const UserProfile = () => {
 	const [userData, setUserData] = useState(null as any);

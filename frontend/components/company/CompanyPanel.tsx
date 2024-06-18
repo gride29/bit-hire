@@ -1,0 +1,457 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import {
+	Card,
+	Spacer,
+	Avatar,
+	CardHeader,
+	CardBody,
+	Input,
+	Button,
+	Table,
+	TableHeader,
+	TableColumn,
+	TableBody,
+	TableRow,
+	TableCell,
+	Modal,
+	ModalContent,
+	ModalHeader,
+	ModalBody,
+	ModalFooter,
+	Divider,
+} from "@nextui-org/react";
+import axios from "axios";
+import { getCookie } from "cookies-next";
+import { useRouter } from "next/navigation";
+import { FaTrash, FaEdit } from "react-icons/fa";
+import { title } from "@/components/primitives";
+
+const CompanyPanel = () => {
+	const [userData, setUserData] = useState(null as any);
+	const [publishedJobs, setPublishedJobs] = useState([] as any[]);
+	const [submissions, setSubmissions] = useState([] as any[]);
+	const [selectedJob, setSelectedJob] = useState({
+		id: "",
+		position: "",
+		workMode: "",
+		location: "",
+		jobType: "",
+		workingHours: "",
+		salary: "",
+		responsibilities: "",
+		requirements: "",
+		aboutProject: "",
+		specializations: [],
+		technologies: [],
+		benefits: [],
+	});
+	const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+	const token = getCookie("authToken");
+	const username = getCookie("username");
+	const router = useRouter();
+
+	useEffect(() => {
+		const fetchUserData = async () => {
+			try {
+				const response = await axios.get(
+					`/v1/user/getUserByUsername/${username}`,
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+						},
+					}
+				);
+				const userData = await axios.get(
+					`/v1/user/getUserById/${response.data.id}`,
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+						},
+					}
+				);
+				setUserData(userData.data);
+				fetchPublishedJobs(userData.data.id);
+				fetchJobSubmissions(userData.data.id);
+			} catch (error) {
+				console.error("Error fetching user data:", error);
+			}
+		};
+
+		if (username) {
+			fetchUserData();
+		}
+	}, [username]);
+
+	const fetchPublishedJobs = async (userId: string) => {
+		try {
+			const response = await axios.get(
+				`/v1/job-service/job/getJobsByUserId/${userId}`,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+			setPublishedJobs(response.data);
+		} catch (error) {
+			console.error("Error fetching published jobs:", error);
+		}
+	};
+
+	const fetchJobSubmissions = async (userId: string) => {
+		try {
+			const response = await axios.get(
+				`/v1/job-service/submission/getSubmissionsByCompanyId/${userId}`,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+			const submissionsWithDetails = await Promise.all(
+				response.data.map(async (submission: any) => {
+					const jobResponse = await axios.get(
+						`/v1/job-service/job/getJobById/${submission.jobId}`,
+						{
+							headers: {
+								Authorization: `Bearer ${token}`,
+							},
+						}
+					);
+					const jobDetails = jobResponse.data;
+					return {
+						...submission,
+						jobTitle: jobDetails.position,
+						companyName: jobDetails.companyName,
+						salary: jobDetails.salary,
+					};
+				})
+			);
+			setSubmissions(submissionsWithDetails);
+		} catch (error) {
+			console.log(error);
+			console.error("Error fetching job submissions:", error);
+		}
+	};
+
+	const handleDeleteSubmission = async (submissionId: string) => {
+		try {
+			await axios.delete(
+				`/v1/user/${userData.id}/submissions/${submissionId}`,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+			setSubmissions((prevSubmissions) =>
+				prevSubmissions.filter((submission) => submission.id !== submissionId)
+			);
+		} catch (error) {
+			console.error("Error deleting submission:", error);
+		}
+	};
+
+	const handleDeleteJob = async (jobId: string) => {
+		try {
+			await axios.delete(`/v1/job-service/job/${jobId}`, {
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			});
+			setPublishedJobs((prevJobs) =>
+				prevJobs.filter((job) => job.id !== jobId)
+			);
+		} catch (error) {
+			console.error("Error deleting job:", error);
+		}
+	};
+
+	const handleEditJob = (job: any) => {
+		setSelectedJob(job);
+		setIsEditModalVisible(true);
+	};
+
+	const handleInputChange = (e: any) => {
+		const { name, value } = e.target;
+
+		setSelectedJob((prevJob: any) => ({
+			...prevJob,
+			[name]:
+				name === "specializations" ||
+				name === "technologies" ||
+				name === "benefits"
+					? value.split(",").map((item: string) => item.trim())
+					: value,
+		}));
+	};
+
+	const handleSaveJob = async () => {
+		console.log(JSON.stringify(selectedJob), "selectedJob");
+
+		try {
+			await axios.put(`/v1/job-service/job/update`, selectedJob, {
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			});
+			setIsEditModalVisible(false);
+			fetchPublishedJobs(userData.id);
+		} catch (error) {
+			console.error("Error updating job:", error);
+		}
+	};
+
+	const handleRowClick = (id: string) => {
+		router.push(`/job/${id}`);
+	};
+
+	if (!userData) {
+		return <h1>Ładowanie...</h1>;
+	}
+
+	return (
+		<>
+			<Modal
+				isOpen={isEditModalVisible}
+				onClose={() => setIsEditModalVisible(false)}
+				placement="top"
+				className="w-full"
+				hideCloseButton
+			>
+				<ModalContent>
+					<ModalHeader>
+						<h2 className="text-xl font-bold">Edytuj Ofertę Pracy</h2>
+					</ModalHeader>
+					<ModalBody>
+						<div className="grid grid-cols-1 gap-4">
+							<Input
+								label="Stanowisko"
+								name="position"
+								value={selectedJob.position}
+								onChange={handleInputChange}
+							/>
+							<Input
+								label="Tryb Pracy"
+								name="workMode"
+								value={selectedJob.workMode}
+								onChange={handleInputChange}
+							/>
+							<Input
+								label="Lokalizacja"
+								name="location"
+								value={selectedJob.location}
+								onChange={handleInputChange}
+							/>
+							<Input
+								label="Typ Pracy"
+								name="jobType"
+								value={selectedJob.jobType}
+								onChange={handleInputChange}
+							/>
+							<Input
+								label="Godziny Pracy"
+								name="workingHours"
+								value={selectedJob.workingHours}
+								onChange={handleInputChange}
+							/>
+							<Input
+								label="Wynagrodzenie"
+								name="salary"
+								value={selectedJob.salary}
+								onChange={handleInputChange}
+							/>
+							<Input
+								label="Obowiązki"
+								name="responsibilities"
+								value={selectedJob.responsibilities}
+								onChange={handleInputChange}
+							/>
+							<Input
+								label="Wymagania"
+								name="requirements"
+								value={selectedJob.requirements}
+								onChange={handleInputChange}
+							/>
+							<Input
+								label="Opis Projektu"
+								name="aboutProject"
+								value={selectedJob.aboutProject}
+								onChange={handleInputChange}
+							/>
+							<Input
+								label="Specjalizacje"
+								name="specializations"
+								value={selectedJob.specializations.join(", ")}
+								onChange={handleInputChange}
+							/>
+							<Input
+								label="Technologie"
+								name="technologies"
+								value={selectedJob.technologies.join(", ")}
+								onChange={handleInputChange}
+							/>
+							<Input
+								label="Benefity"
+								name="benefits"
+								value={selectedJob.benefits.join(", ")}
+								onChange={handleInputChange}
+							/>
+						</div>
+					</ModalBody>
+					<ModalFooter>
+						<Button
+							variant="flat"
+							color="danger"
+							onClick={() => setIsEditModalVisible(false)}
+						>
+							Anuluj
+						</Button>
+						<Button variant="flat" color="primary" onClick={handleSaveJob}>
+							Zapisz
+						</Button>
+					</ModalFooter>
+				</ModalContent>
+			</Modal>
+			<Card className="p-6 mt-4 mb-20">
+				<CardHeader className="flex flex-row justify-between mb-2">
+					<div className="ml-1.5">
+						<h1 className={title()}>Panel rekrutera</h1>
+					</div>
+					<div className="flex items-center space-x-4 mt-2">
+						{userData.userDetails?.profilePicture && (
+							<Avatar
+								src={userData.userDetails.profilePicture}
+								alt="Profile Picture"
+								size="lg"
+							/>
+						)}
+						<div>
+							<div className="flex items-center">
+								<p className="font-bold">Nazwa użytkownika:&nbsp;</p>
+								<p>{userData.username}</p>
+							</div>
+							<div className="flex items-center">
+								<p className="font-bold">Email:&nbsp;</p>
+								<p>{userData.email}</p>
+							</div>
+						</div>
+					</div>
+				</CardHeader>
+				<CardBody>
+					<h2 className="text-2xl font-bold ml-1.5">
+						Opublikowane Oferty Pracy
+					</h2>
+					{publishedJobs.length === 0 ? (
+						<p className="mt-2">Brak opublikowanych ofert pracy</p>
+					) : (
+						<Table className="mt-4" aria-label="Opublikowane Oferty Pracy">
+							<TableHeader>
+								<TableColumn>Stanowisko</TableColumn>
+								<TableColumn>Firma</TableColumn>
+								<TableColumn>Tryb Pracy</TableColumn>
+								<TableColumn>Wynagrodzenie</TableColumn>
+								<TableColumn>Kategoria</TableColumn>
+								<TableColumn>Lokalizacja</TableColumn>
+								<TableColumn>Technologie</TableColumn>
+								<TableColumn>&nbsp;</TableColumn>
+							</TableHeader>
+							<TableBody>
+								{publishedJobs.map((job) => (
+									<TableRow
+										key={job.id}
+										className="cursor-pointer"
+										onClick={() => handleRowClick(job.id)}
+									>
+										<TableCell>{job.position}</TableCell>
+										<TableCell>{job.companyName}</TableCell>
+										<TableCell>{job.workMode}</TableCell>
+										<TableCell>{job.salary}</TableCell>
+										<TableCell>{job.categoryName}</TableCell>
+										<TableCell>{job.location}</TableCell>
+										<TableCell>{job.technologies.join(", ")}</TableCell>
+										<TableCell>
+											<div className="flex flex-row space-x-2">
+												<Button
+													className="w-1/2"
+													startContent={
+														<FaEdit className="text-blue-500 cursor-pointer" />
+													}
+													onClick={(e) => {
+														e.stopPropagation();
+														handleEditJob(job);
+													}}
+												/>
+												<Button
+													className="w-1/2"
+													startContent={
+														<FaTrash className="text-red-500 cursor-pointer" />
+													}
+													onClick={(e) => {
+														e.stopPropagation();
+														handleDeleteJob(job.id);
+													}}
+												/>
+											</div>
+										</TableCell>
+									</TableRow>
+								))}
+							</TableBody>
+						</Table>
+					)}
+					<Divider className="mt-12 mb-10" />
+					<h2 className="text-2xl font-bold ml-1.5">Aplikacje Kandydatów</h2>
+					{submissions.length === 0 ? (
+						<p className="mt-2">Brak aplikacji</p>
+					) : (
+						<Table className="mt-4" aria-label="Aplikacje Kandydatów">
+							<TableHeader>
+								<TableColumn>Stanowisko</TableColumn>
+								<TableColumn>Firma</TableColumn>
+								<TableColumn>Wynagrodzenie</TableColumn>
+								<TableColumn>Imię</TableColumn>
+								<TableColumn>Nazwisko</TableColumn>
+								<TableColumn>Email</TableColumn>
+								<TableColumn>Numer Telefonu</TableColumn>
+								<TableColumn>&nbsp;</TableColumn>
+							</TableHeader>
+							<TableBody>
+								{submissions.map((submission) => (
+									<TableRow
+										key={submission.id}
+										className="cursor-pointer"
+										onClick={() => handleRowClick(submission.jobId)}
+									>
+										<TableCell>{submission.jobTitle}</TableCell>
+										<TableCell>{submission.companyName}</TableCell>
+										<TableCell>{submission.salary}</TableCell>
+										<TableCell>{submission.name}</TableCell>
+										<TableCell>{submission.surname}</TableCell>
+										<TableCell>{submission.email}</TableCell>
+										<TableCell>{submission.phoneNumber}</TableCell>
+										<TableCell>
+											<Button
+												className="w-1/2"
+												startContent={
+													<FaTrash className="text-red-500 cursor-pointer" />
+												}
+												onClick={(e) => {
+													e.stopPropagation();
+													handleDeleteSubmission(submission.id);
+												}}
+											/>
+										</TableCell>
+									</TableRow>
+								))}
+							</TableBody>
+						</Table>
+					)}
+				</CardBody>
+			</Card>
+		</>
+	);
+};
+
+export default CompanyPanel;

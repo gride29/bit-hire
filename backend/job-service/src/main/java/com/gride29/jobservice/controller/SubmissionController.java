@@ -37,9 +37,14 @@ public class SubmissionController {
         return ResponseEntity.ok(submissionService.getSubmissionById(id));
     }
 
-    @PutMapping("/update/{id}")
-    public ResponseEntity<SubmissionDto> updateSubmission(@PathVariable String id, @RequestBody SubmissionDto submissionDto) {
-        return ResponseEntity.ok(submissionService.updateSubmission(id, submissionDto));
+    @GetMapping("/getSubmissionsByCompanyId/{id}")
+    public ResponseEntity<List<SubmissionDto>> getSubmissionsByCompanyId(@PathVariable String id) {
+        return ResponseEntity.ok(submissionService.getSubmissionsByCompanyId(id));
+    }
+
+    @PutMapping("/update")
+    public ResponseEntity<SubmissionDto> updateSubmission(@RequestBody SubmissionDto submissionDto) {
+        return ResponseEntity.ok(submissionService.updateSubmission(submissionDto));
     }
 
     @DeleteMapping("/deleteSubmissionById/{id}")

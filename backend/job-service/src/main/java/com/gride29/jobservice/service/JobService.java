@@ -85,11 +85,16 @@ public class JobService {
     public Job updateJob(JobUpdateRequest request) {
         Job toUpdate = findJobById(request.getId());
 
-        Category category = categoryRepository.findById(request.getCategoryId())
-                .orElseThrow(() -> new NotFoundException("Category not found"));
+        Category category = null;
+
+        if (request.getCategoryId() != null) {
+            category = categoryRepository.findById(request.getCategoryId())
+                    .orElseThrow(() -> new NotFoundException("Category not found"));
+            toUpdate.setCategory(category);
+
+        }
 
         modelMapper.map(request, toUpdate);
-        toUpdate.setCategory(category);
 
         return jobRepository.save(toUpdate);
     }
