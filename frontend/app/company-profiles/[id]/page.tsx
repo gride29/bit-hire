@@ -119,7 +119,7 @@ export default function CompanyProfilePage({ params }: any) {
 					{jobs && jobs.length > 0 && (
 						<div>
 							<h3 className="text-2xl font-semibold m-2">Oferty pracy</h3>
-							<table className="min-w-full m-2 bg-white">
+							<table className="min-w-full m-2">
 								<thead>
 									<tr>
 										<th className="py-2">Stanowisko</th>

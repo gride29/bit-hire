@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import {
 	Card,
-	Spacer,
 	Avatar,
 	CardHeader,
 	CardBody,
@@ -189,8 +188,6 @@ const CompanyPanel = () => {
 	};
 
 	const handleSaveJob = async () => {
-		console.log(JSON.stringify(selectedJob), "selectedJob");
-
 		try {
 			await axios.put(`/v1/job-service/job/update`, selectedJob, {
 				headers: {

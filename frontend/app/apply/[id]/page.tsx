@@ -141,7 +141,7 @@ const ApplyPage = ({ params }: any) => {
 			</Modal>
 			<div className="w-[60vw] px-6 pb-32 flex justify-center">
 				<Card className="w-full max-w-6xl p-14 h-full overflow-y-auto">
-					<CardHeader className="flex justify-center -mt-2 mb-6">
+					<CardHeader className="flex justify-center -mt-3 mb-6">
 						<h1 className={title()}>Aplikuj na ofertę pracy</h1>
 					</CardHeader>
 					<CardBody>
