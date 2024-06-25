@@ -18,4 +18,6 @@ public class SubmissionDto {
     private String cvFileId;
     private String userId;
     private String jobId;
+    private String status;
+    private String creationTimestamp;
 }

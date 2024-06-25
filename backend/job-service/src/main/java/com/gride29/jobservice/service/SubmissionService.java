@@ -3,6 +3,7 @@ package com.gride29.jobservice.service;
 
 import com.gride29.jobservice.client.FileStorageClient;
 import com.gride29.jobservice.dto.SubmissionDto;
+import com.gride29.jobservice.enums.SubmissionStatus;
 import com.gride29.jobservice.exc.NotFoundException;
 import com.gride29.jobservice.model.Job;
 import com.gride29.jobservice.model.Submission;
@@ -54,6 +55,7 @@ public class SubmissionService {
                 .recruitmentSource(request.getRecruitmentSource())
                 .userId(request.getUserId())
                 .job(job)
+                .status(SubmissionStatus.SUBMITTED)
                 .build();
 
         Submission savedSubmission = submissionRepository.save(submission);
@@ -94,6 +96,14 @@ public class SubmissionService {
                 .orElseThrow(() -> new NotFoundException("Submission not found"));
 
         modelMapper.map(submissionDto, submission);
+        Submission updatedSubmission = submissionRepository.save(submission);
+        return modelMapper.map(updatedSubmission, SubmissionDto.class);
+    }
+
+    public SubmissionDto updateSubmissionStatus(String id, String status) {
+        Submission submission = submissionRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Submission not found"));
+        submission.setStatus(SubmissionStatus.valueOf(status));
         Submission updatedSubmission = submissionRepository.save(submission);
         return modelMapper.map(updatedSubmission, SubmissionDto.class);
     }

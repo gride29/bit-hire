@@ -1,5 +1,6 @@
 package com.gride29.jobservice.model;
 
+import com.gride29.jobservice.enums.SubmissionStatus;
 import lombok.*;
 
 import javax.persistence.*;
@@ -27,4 +28,6 @@ public class Submission extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "job_id")
     private Job job;
+
+    private SubmissionStatus status;
 }

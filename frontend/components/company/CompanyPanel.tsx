@@ -20,6 +20,10 @@ import {
 	ModalBody,
 	ModalFooter,
 	Divider,
+	Dropdown,
+	DropdownMenu,
+	DropdownItem,
+	DropdownTrigger,
 } from "@nextui-org/react";
 import axios from "axios";
 import { getCookie } from "cookies-next";
@@ -47,6 +51,7 @@ const CompanyPanel = () => {
 		benefits: [],
 	});
 	const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+	const [selectedStatus, setSelectedStatus] = useState("");
 	const token = getCookie("authToken");
 	const username = getCookie("username");
 	const router = useRouter();
@@ -128,6 +133,12 @@ const CompanyPanel = () => {
 					};
 				})
 			);
+			// Sort submissions by creationTimestamp
+			submissionsWithDetails.sort(
+				(a, b) =>
+					new Date(a.creationTimestamp).getTime() -
+					new Date(b.creationTimestamp).getTime()
+			);
 			setSubmissions(submissionsWithDetails);
 		} catch (error) {
 			console.log(error);
@@ -201,6 +212,23 @@ const CompanyPanel = () => {
 		}
 	};
 
+	const handleStatusChange = async (submissionId: string, status: string) => {
+		try {
+			await axios.put(
+				`/v1/job-service/submission/updateStatus/${submissionId}?status=${status}`,
+				{},
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+			fetchJobSubmissions(userData.id);
+		} catch (error) {
+			console.error("Error updating submission status:", error);
+		}
+	};
+
 	const handleRowClick = (id: string) => {
 		router.push(`/job/${id}`);
 	};
@@ -208,6 +236,16 @@ const CompanyPanel = () => {
 	if (!userData) {
 		return <h1>Ładowanie...</h1>;
 	}
+
+	const statusTranslations: { [key: string]: string } = {
+		UNDER_REVIEW: "W Trakcie Rozpatrywania",
+		REJECTED: "Odrzucona Aplikacja",
+		ASSIGN_TASK: "Przydzielone Zadanie",
+		TASK_COMPLETED: "Zadanie Ukończone",
+		OFFERED: "Złożona Oferta",
+		HIRED: "Zatrudniony Kandydat",
+		CLOSED: "Zamknięta Rekrutacja",
+	};
 
 	return (
 		<>
@@ -373,6 +411,7 @@ const CompanyPanel = () => {
 										<TableCell>
 											<div className="flex flex-row space-x-2">
 												<Button
+													variant="flat"
 													className="w-1/2"
 													startContent={
 														<FaEdit className="text-blue-500 cursor-pointer" />
@@ -383,6 +422,7 @@ const CompanyPanel = () => {
 													}}
 												/>
 												<Button
+													variant="flat"
 													className="w-1/2"
 													startContent={
 														<FaTrash className="text-red-500 cursor-pointer" />
@@ -413,6 +453,7 @@ const CompanyPanel = () => {
 								<TableColumn>Nazwisko</TableColumn>
 								<TableColumn>Email</TableColumn>
 								<TableColumn>Numer Telefonu</TableColumn>
+								<TableColumn>Status Aplikacji</TableColumn>
 								<TableColumn>&nbsp;</TableColumn>
 							</TableHeader>
 							<TableBody>
@@ -430,7 +471,46 @@ const CompanyPanel = () => {
 										<TableCell>{submission.email}</TableCell>
 										<TableCell>{submission.phoneNumber}</TableCell>
 										<TableCell>
+											<Dropdown>
+												<DropdownTrigger>
+													<Button variant="bordered" aria-label="Zmień Status">
+														{statusTranslations[submission.status] ||
+															"Zmień Status"}
+													</Button>
+												</DropdownTrigger>
+												<DropdownMenu
+													aria-label="Statusy Aplikacji"
+													onAction={(key) =>
+														handleStatusChange(submission.id, key as string)
+													}
+												>
+													<DropdownItem key="UNDER_REVIEW">
+														W Trakcie Rozpatrywania
+													</DropdownItem>
+													<DropdownItem key="REJECTED">
+														Odrzucona Aplikacja
+													</DropdownItem>
+													<DropdownItem key="ASSIGN_TASK">
+														Przydzielone Zadanie
+													</DropdownItem>
+													<DropdownItem key="TASK_COMPLETED">
+														Zadanie Ukończone
+													</DropdownItem>
+													<DropdownItem key="OFFERED">
+														Złożona Oferta
+													</DropdownItem>
+													<DropdownItem key="HIRED">
+														Zatrudniony Kandydat
+													</DropdownItem>
+													<DropdownItem key="CLOSED">
+														Zamknięta Rekrutacja
+													</DropdownItem>
+												</DropdownMenu>
+											</Dropdown>
+										</TableCell>
+										<TableCell>
 											<Button
+												variant="flat"
 												className="w-1/2"
 												startContent={
 													<FaTrash className="text-red-500 cursor-pointer" />

@@ -15,6 +15,7 @@ import {
 	TableBody,
 	TableRow,
 	TableCell,
+	Divider,
 } from "@nextui-org/react";
 import axios from "axios";
 import { getCookie } from "cookies-next";
@@ -385,7 +386,7 @@ const UserProfile = () => {
 						Edytuj
 					</Button>
 				)}
-				<Spacer y={5} />
+				<Divider className="mt-12 mb-10" />
 				<h2 className="text-2xl font-bold ml-1.5">Ulubione Oferty Pracy</h2>
 				{favoriteJobs.length === 0 ? (
 					<p className="mt-2">Brak ulubionych ofert pracy</p>
@@ -432,7 +433,7 @@ const UserProfile = () => {
 						</TableBody>
 					</Table>
 				)}
-				<Spacer y={5} />
+				<Divider className="mt-12 mb-10" />
 				<h2 className="text-2xl font-bold ml-1.5">Twoje Aplikacje</h2>
 				{submissions.length === 0 ? (
 					<p className="mt-2">Brak aplikacji</p>

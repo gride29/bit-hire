@@ -47,6 +47,11 @@ public class SubmissionController {
         return ResponseEntity.ok(submissionService.updateSubmission(submissionDto));
     }
 
+    @PutMapping("/updateStatus/{id}")
+    public ResponseEntity<SubmissionDto> updateSubmissionStatus(@PathVariable String id, @RequestParam String status) {
+        return ResponseEntity.ok(submissionService.updateSubmissionStatus(id, status));
+    }
+
     @DeleteMapping("/deleteSubmissionById/{id}")
     public ResponseEntity<Void> deleteSubmissionById(@PathVariable String id) {
         submissionService.deleteSubmissionById(id);
