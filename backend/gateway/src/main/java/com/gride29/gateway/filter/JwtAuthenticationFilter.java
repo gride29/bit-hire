@@ -29,7 +29,7 @@ public class JwtAuthenticationFilter implements GatewayFilter {
                 "/v1/job-service/job/getAll", "/v1/job-service/job/getJobById", "/v1/job-service/job/getJobsByUserId",
                 "/v1/user/getAllCompanyUsers", "/v1/user/getUserById", "/v1/job-service/job/generate-report",
                 "/v1/job-service/category/getAll", "/v1/job-service/category/getCategoryById",
-                "/v1/job-service/job/filters");
+                "/v1/job-service/job/filters", "/v1/file-storage/download");
 
         Predicate<ServerHttpRequest> isApiSecured = r -> apiEndpoints.stream()
                 .noneMatch(uri -> r.getURI().getPath().contains(uri));

@@ -230,7 +230,7 @@ const CompanyPanel = () => {
 	};
 
 	const handleRowClick = (id: string) => {
-		router.push(`/job/${id}`);
+		router.push(`/submission/${id}`);
 	};
 
 	if (!userData) {
@@ -461,7 +461,7 @@ const CompanyPanel = () => {
 									<TableRow
 										key={submission.id}
 										className="cursor-pointer"
-										onClick={() => handleRowClick(submission.jobId)}
+										onClick={() => handleRowClick(submission.id)}
 									>
 										<TableCell>{submission.jobTitle}</TableCell>
 										<TableCell>{submission.companyName}</TableCell>

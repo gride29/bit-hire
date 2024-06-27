@@ -86,7 +86,7 @@ public class StorageService {
     }
 
 
-    public byte[] downloadImageFromFileSystem(String id) {
+    public byte[] downloadFileFromFileSystem(String id) {
         try {
             return Files.readAllBytes(new java.io.File(findFileById(id)
                     .getFilePath()).toPath());

@@ -24,10 +24,10 @@ public class StorageController {
     }
 
     @GetMapping("/download/{id}")
-    public ResponseEntity<?> downloadImageFromFileSystem(@PathVariable String id) {
+    public ResponseEntity<?> downloadPdfFromFileSystem(@PathVariable String id) {
         return ResponseEntity.ok()
-                .contentType(MediaType.valueOf("image/png"))
-                .body(storageService.downloadImageFromFileSystem(id));
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(storageService.downloadFileFromFileSystem(id));
     }
 
     @DeleteMapping("/delete/{id}")
