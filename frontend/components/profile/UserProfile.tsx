@@ -212,6 +212,10 @@ const UserProfile = () => {
 		router.push(`/job/${id}`);
 	};
 
+	const handleSubmissionRowClick = (id: string) => {
+		router.push(`/submission/${id}`);
+	};
+
 	if (!userData) {
 		return <h1>Ładowanie...</h1>;
 	}
@@ -454,7 +458,7 @@ const UserProfile = () => {
 								<TableRow
 									key={submission.id}
 									className="cursor-pointer"
-									onClick={() => handleRowClick(submission.jobId)}
+									onClick={() => handleSubmissionRowClick(submission.id)}
 								>
 									<TableCell>{submission.jobTitle}</TableCell>
 									<TableCell>{submission.companyName}</TableCell>

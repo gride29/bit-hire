@@ -5,7 +5,7 @@ export const siteConfig = {
 	description: "",
 	navItems: [
 		{
-			label: "Oferty Pracy",
+			label: "Oferty pracy",
 			href: "/job-offers",
 		},
 		{
@@ -19,7 +19,7 @@ export const siteConfig = {
 	],
 	navMenuItems: [
 		{
-			label: "Oferty Pracy",
+			label: "Oferty pracy",
 			href: "/job-offers",
 		},
 		{
