@@ -11,6 +11,8 @@ import {
 	Divider,
 	Input,
 	Textarea,
+	Select,
+	SelectItem,
 } from "@nextui-org/react";
 import { getCookie } from "cookies-next";
 import { title } from "@/components/primitives";
@@ -21,30 +23,17 @@ import OutputDetails from "@/components/submission/OutputDetails";
 import LanguagesDropdown from "@/components/submission/LanguagesDropdown";
 import { languageOptions } from "@/components/submission/languageOptions";
 
-const javascriptDefault = `const binarySearch = (arr, target) => {
-	return binarySearchHelper(arr, target, 0, arr.length - 1);
-};
+const categories = [
+	"Array",
+	"String",
+	"Linked List",
+	"Dynamic Programming",
+	"Greedy",
+	"Graph",
+	"Backtracking",
+];
 
-const binarySearchHelper = (arr, target, start, end) => {
-	if (start > end) {
-		return false;
-	}
-	let mid = Math.floor((start + end) / 2);
-	if (arr[mid] === target) {
-		return mid;
-	}
-	if (arr[mid] < target) {
-		return binarySearchHelper(arr, target, mid + 1, end);
-	}
-	if (arr[mid] > target) {
-		return binarySearchHelper(arr, target, start, mid - 1);
-	}
-};
-
-const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const target = 5;
-console.log(binarySearch(arr, target));
-`;
+const difficulties = ["Łatwy", "Średni", "Trudny"];
 
 export default function SubmissionPage({ params }: any) {
 	const { id } = params;
@@ -59,6 +48,9 @@ export default function SubmissionPage({ params }: any) {
 	const [tasks, setTasks] = useState([] as any);
 	const [selectedTask, setSelectedTask] = useState("");
 	const [newTaskDescription, setNewTaskDescription] = useState("");
+	const [newTaskCategory, setNewTaskCategory] = useState(categories[0]);
+	const [newTaskDifficulty, setNewTaskDifficulty] = useState(difficulties[0]);
+	const [newTaskCodeScaffold, setNewTaskCodeScaffold] = useState("");
 	const [newTaskTestCaseInput, setNewTaskTestCaseInput] = useState("");
 	const [newTaskTestCaseOutput, setNewTaskTestCaseOutput] = useState("");
 	const [taskId, setTaskId] = useState("");
@@ -170,7 +162,7 @@ export default function SubmissionPage({ params }: any) {
 		setProcessing(true);
 		const formData = {
 			language_id: language.id,
-			source_code: btoa(code),
+			source_code: btoa(code as any),
 			stdin: btoa(customInput),
 		};
 		const options = {
@@ -295,6 +287,9 @@ export default function SubmissionPage({ params }: any) {
 	const handleCreateAndAssignTask = async () => {
 		const newTask = {
 			description: newTaskDescription,
+			category: newTaskCategory,
+			difficulty: newTaskDifficulty,
+			codeScaffold: newTaskCodeScaffold,
 			testCases: [
 				{
 					input: newTaskTestCaseInput,
@@ -508,6 +503,37 @@ export default function SubmissionPage({ params }: any) {
 								className="mb-4"
 								value={newTaskDescription}
 								onChange={(e) => setNewTaskDescription(e.target.value)}
+							/>
+							<Select
+								label="Kategoria zadania"
+								className="mb-4"
+								value={newTaskCategory}
+								onChange={(e) => setNewTaskCategory(e.target.value)}
+							>
+								{categories.map((category) => (
+									<SelectItem key={category} value={category}>
+										{category}
+									</SelectItem>
+								))}
+							</Select>
+							<Select
+								label="Poziom trudności"
+								className="mb-4"
+								value={newTaskDifficulty}
+								onChange={(e) => setNewTaskDifficulty(e.target.value)}
+							>
+								{difficulties.map((difficulty) => (
+									<SelectItem key={difficulty} value={difficulty}>
+										{difficulty}
+									</SelectItem>
+								))}
+							</Select>
+							<Textarea
+								rows={5}
+								label="Początkowy kod"
+								className="mb-4"
+								value={newTaskCodeScaffold}
+								onChange={(e) => setNewTaskCodeScaffold(e.target.value)}
 							/>
 							<Input
 								label="Przykładowe dane wejściowe"
