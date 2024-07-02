@@ -16,6 +16,10 @@ public class Task extends BaseEntity {
 
     private String category;
 
+    private String difficulty;
+
+    private String codeScaffold;
+
     @ElementCollection
     @CollectionTable(name = "task_test_cases", joinColumns = @JoinColumn(name = "task_id"))
     @AttributeOverrides({

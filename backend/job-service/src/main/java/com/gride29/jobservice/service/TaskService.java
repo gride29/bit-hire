@@ -105,4 +105,15 @@ public class TaskService {
         task = taskRepository.save(task);
         return modelMapper.map(task, TaskDto.class);
     }
+
+    public TaskDto updateTaskCodeScaffoldAndDifficulty(TaskUpdateRequest taskUpdateRequest) {
+        Task task = taskRepository.findById(taskUpdateRequest.getId())
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+
+        task.setCodeScaffold(taskUpdateRequest.getCodeScaffold());
+        task.setDifficulty(taskUpdateRequest.getDifficulty());
+
+        task = taskRepository.save(task);
+        return modelMapper.map(task, TaskDto.class);
+    }
 }

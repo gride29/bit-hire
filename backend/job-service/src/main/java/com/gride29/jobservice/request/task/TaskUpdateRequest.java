@@ -9,5 +9,7 @@ public class TaskUpdateRequest {
     private String id;
     private String description;
     private String category;
+    private String difficulty;
+    private String codeScaffold;
     private List<TestCaseRequest> testCases;
 }

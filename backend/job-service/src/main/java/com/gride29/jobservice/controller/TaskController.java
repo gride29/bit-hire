@@ -78,4 +78,10 @@ public class TaskController {
         TaskDto taskDto = taskService.updateTaskCategory(request);
         return ResponseEntity.ok(taskDto);
     }
+
+    @PutMapping("/updateCodeScaffoldAndDifficulty")
+    public ResponseEntity<TaskDto> updateTaskCodeScaffoldAndDifficulty(@RequestBody TaskUpdateRequest request) {
+        TaskDto taskDto = taskService.updateTaskCodeScaffoldAndDifficulty(request);
+        return ResponseEntity.ok(taskDto);
+    }
 }

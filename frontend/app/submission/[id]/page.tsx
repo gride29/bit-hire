@@ -49,7 +49,7 @@ console.log(binarySearch(arr, target));
 export default function SubmissionPage({ params }: any) {
 	const { id } = params;
 	const [submission, setSubmission] = useState(null as any);
-	const [code, setCode] = useState(javascriptDefault);
+	const [code, setCode] = useState(null);
 	const [customInput, setCustomInput] = useState("");
 	const [outputDetails, setOutputDetails] = useState(null as any);
 	const [processing, setProcessing] = useState(null as any);
@@ -62,6 +62,8 @@ export default function SubmissionPage({ params }: any) {
 	const [newTaskTestCaseInput, setNewTaskTestCaseInput] = useState("");
 	const [newTaskTestCaseOutput, setNewTaskTestCaseOutput] = useState("");
 	const [taskId, setTaskId] = useState("");
+	const [currentPage, setCurrentPage] = useState(1);
+	const [tasksPerPage] = useState(5);
 	const token = getCookie("authToken");
 	const username = getCookie("username");
 
@@ -78,7 +80,7 @@ export default function SubmissionPage({ params }: any) {
 			(submission.status === "ASSIGN_TASK" ||
 				submission.status === "TASK_OPENED")
 		) {
-			fetchTaskDescription(submission.id);
+			fetchTaskBySubmissionId(submission.id);
 		}
 	}, [submission]);
 
@@ -128,7 +130,7 @@ export default function SubmissionPage({ params }: any) {
 		}
 	};
 
-	const fetchTaskDescription = async (submissionId: string) => {
+	const fetchTaskBySubmissionId = async (submissionId: string) => {
 		try {
 			const response = await axios.get(
 				`/v1/job-service/task/submission/${submissionId}`,
@@ -138,8 +140,10 @@ export default function SubmissionPage({ params }: any) {
 					},
 				}
 			);
+			console.log(response.data, "task");
 			setTaskId(response.data.id);
 			setTaskDescription(response.data.description);
+			setCode(response.data.codeScaffold);
 		} catch (error) {
 			console.error("Error fetching task description:", error);
 		}
@@ -347,6 +351,14 @@ export default function SubmissionPage({ params }: any) {
 		);
 	}
 
+	// Get current tasks
+	const indexOfLastTask = currentPage * tasksPerPage;
+	const indexOfFirstTask = indexOfLastTask - tasksPerPage;
+	const currentTasks = tasks.slice(indexOfFirstTask, indexOfLastTask);
+
+	// Change page
+	const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+
 	const displayTask = (submission: any, isCompanyUser: any) => {
 		if (!isCompanyUser && submission.status === "TASK_OPENED") {
 			return true;
@@ -457,16 +469,36 @@ export default function SubmissionPage({ params }: any) {
 							<Divider className="mt-12 mb-10" />
 							<h2 className="text-2xl font-bold mb-4">Przydziel zadanie</h2>
 							<div className="mb-4 space-y-4">
-								{tasks.map((task: any) => (
+								{currentTasks.map((task: any) => (
 									<Card
 										key={task.id}
-										className="p-4 mb-2 cursor-pointer"
+										className="p-4 mb-2 cursor-pointer text-left"
 										isPressable
 										onPress={() => handleAssignTask(task.id)}
 									>
-										<p className="text-base">{task.description}</p>
+										<p className="text-base mb-4">{task.description}</p>
+										<p className="text-sm text-gray-500">
+											Kategoria: {task.category}
+										</p>
+										<p className="text-sm text-gray-500 -mt-6 self-end">
+											Poziom trudności: {task.difficulty}
+										</p>
 									</Card>
 								))}
+								<div className="flex justify-center space-x-4 mt-4">
+									{Array.from(
+										Array(Math.ceil(tasks.length / tasksPerPage)).keys()
+									).map((number) => (
+										<Button
+											key={number + 1}
+											onClick={() => paginate(number + 1)}
+											variant={currentPage === number + 1 ? "flat" : "bordered"}
+											className="px-4"
+										>
+											{number + 1}
+										</Button>
+									))}
+								</div>
 							</div>
 							<Divider className="mt-12 mb-10" />
 							<h2 className="text-2xl font-bold mb-4">Utwórz nowe zadanie</h2>
@@ -519,11 +551,13 @@ export default function SubmissionPage({ params }: any) {
 								<div>
 									<div className="flex flex-row space-x-4 items-start px-4 py-4">
 										<div className="flex flex-col w-full h-full justify-start items-end">
-											<CodeEditorWindow
-												code={code}
-												onChange={(_: any, data: any) => setCode(data)}
-												language={language}
-											/>
+											{code && (
+												<CodeEditorWindow
+													code={code}
+													onChange={(_: any, data: any) => setCode(data)}
+													language={language}
+												/>
+											)}
 										</div>
 										<div className="right-container flex flex-shrink-0 w-[30%] flex-col">
 											<div className="flex flex-row w-full pb-4">
