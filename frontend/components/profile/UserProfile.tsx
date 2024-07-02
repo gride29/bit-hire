@@ -393,7 +393,7 @@ const UserProfile = () => {
 				<Divider className="mt-12 mb-10" />
 				<h2 className="text-2xl font-bold ml-1.5">Ulubione Oferty Pracy</h2>
 				{favoriteJobs.length === 0 ? (
-					<p className="mt-2">Brak ulubionych ofert pracy</p>
+					<p className="mt-2 ml-1.5">Brak ulubionych ofert pracy</p>
 				) : (
 					<Table className="mt-4" aria-label="Ulubione Oferty Pracy">
 						<TableHeader>
@@ -440,7 +440,7 @@ const UserProfile = () => {
 				<Divider className="mt-12 mb-10" />
 				<h2 className="text-2xl font-bold ml-1.5">Twoje Aplikacje</h2>
 				{submissions.length === 0 ? (
-					<p className="mt-2">Brak aplikacji</p>
+					<p className="mt-2 ml-1.5">Brak aplikacji</p>
 				) : (
 					<Table className="mt-4" aria-label="Aplikacje">
 						<TableHeader>

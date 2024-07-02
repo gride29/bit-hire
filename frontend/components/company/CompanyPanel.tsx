@@ -492,12 +492,6 @@ const CompanyPanel = () => {
 													<DropdownItem key="REJECTED">
 														Odrzucona Aplikacja
 													</DropdownItem>
-													<DropdownItem key="ASSIGN_TASK">
-														Przydzielone Zadanie
-													</DropdownItem>
-													<DropdownItem key="TASK_COMPLETED">
-														Zadanie Ukończone
-													</DropdownItem>
 													<DropdownItem key="OFFERED">
 														Złożona Oferta
 													</DropdownItem>

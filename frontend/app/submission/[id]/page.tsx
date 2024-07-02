@@ -9,10 +9,11 @@ import {
 	Button,
 	Spacer,
 	Divider,
+	Input,
+	Textarea,
 } from "@nextui-org/react";
 import { getCookie } from "cookies-next";
 import { title } from "@/components/primitives";
-import { ToastContainer, toast } from "react-toastify";
 import CodeEditorWindow from "@/components/submission/CodeEditorWindow";
 import OutputWindow from "../../../components/submission/OutputWindow";
 import CustomInput from "../../../components/submission/CustomInput";
@@ -53,13 +54,33 @@ export default function SubmissionPage({ params }: any) {
 	const [outputDetails, setOutputDetails] = useState(null as any);
 	const [processing, setProcessing] = useState(null as any);
 	const [language, setLanguage] = useState(languageOptions[0]);
+	const [taskDescription, setTaskDescription] = useState("");
+	const [isCompanyUser, setIsCompanyUser] = useState(false);
+	const [tasks, setTasks] = useState([] as any);
+	const [selectedTask, setSelectedTask] = useState("");
+	const [newTaskDescription, setNewTaskDescription] = useState("");
+	const [newTaskTestCaseInput, setNewTaskTestCaseInput] = useState("");
+	const [newTaskTestCaseOutput, setNewTaskTestCaseOutput] = useState("");
+	const [taskId, setTaskId] = useState("");
 	const token = getCookie("authToken");
+	const username = getCookie("username");
 
 	useEffect(() => {
 		if (id) {
 			fetchSubmission(id);
+			checkIfCompanyUser(username as string);
 		}
 	}, [id]);
+
+	useEffect(() => {
+		if (
+			submission &&
+			(submission.status === "ASSIGN_TASK" ||
+				submission.status === "TASK_OPENED")
+		) {
+			fetchTaskDescription(submission.id);
+		}
+	}, [submission]);
 
 	const fetchSubmission = async (id: any) => {
 		try {
@@ -71,9 +92,56 @@ export default function SubmissionPage({ params }: any) {
 					},
 				}
 			);
+			console.log(response.data, "submission");
 			setSubmission(response.data);
 		} catch (error) {
 			console.error("Error fetching submission data:", error);
+		}
+	};
+
+	const checkIfCompanyUser = async (username: string) => {
+		try {
+			const response = await axios.get(`/v1/user/isCompanyUser/${username}`, {
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			});
+			setIsCompanyUser(response.data);
+			if (response.data) {
+				fetchTasks();
+			}
+		} catch (error) {
+			console.error("Error checking user type:", error);
+		}
+	};
+
+	const fetchTasks = async () => {
+		try {
+			const response = await axios.get(`/v1/job-service/task/getAll`, {
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			});
+			setTasks(response.data);
+		} catch (error) {
+			console.error("Error fetching tasks:", error);
+		}
+	};
+
+	const fetchTaskDescription = async (submissionId: string) => {
+		try {
+			const response = await axios.get(
+				`/v1/job-service/task/submission/${submissionId}`,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+			setTaskId(response.data.id);
+			setTaskDescription(response.data.description);
+		} catch (error) {
+			console.error("Error fetching task description:", error);
 		}
 	};
 
@@ -125,6 +193,7 @@ export default function SubmissionPage({ params }: any) {
 				setProcessing(false);
 			});
 	};
+
 	const checkStatus = async (token: any) => {
 		const options = {
 			method: "GET",
@@ -174,6 +243,102 @@ export default function SubmissionPage({ params }: any) {
 		}
 	};
 
+	const handleAssignTask = async (selectedTaskId: string) => {
+		try {
+			const response = await axios.get(
+				`/v1/job-service/task/${selectedTaskId}/addSubmission/${submission.id}`,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+			handleStatusChange(submission.id, "ASSIGN_TASK");
+		} catch (error: any) {
+			if (error.response.status === 400) {
+				const response = await axios.get(
+					`/v1/job-service/task/submission/${submission.id}`,
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+						},
+					}
+				);
+				const taskIdToRemove = response.data.id;
+
+				await axios.delete(
+					`/v1/job-service/task/${taskIdToRemove}/removeSubmission/${submission.id}`,
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+						},
+					}
+				);
+
+				await axios.get(
+					`/v1/job-service/task/${selectedTaskId}/addSubmission/${submission.id}`,
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+						},
+					}
+				);
+			}
+			handleStatusChange(submission.id, "ASSIGN_TASK");
+		}
+	};
+
+	const handleCreateAndAssignTask = async () => {
+		const newTask = {
+			description: newTaskDescription,
+			testCases: [
+				{
+					input: newTaskTestCaseInput,
+					expectedOutput: newTaskTestCaseOutput,
+				},
+			],
+		};
+		try {
+			const response = await axios.post(
+				`/v1/job-service/task/create`,
+				newTask,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+			const taskId = response.data.id;
+			await axios.get(
+				`/v1/job-service/task/${taskId}/addSubmission/${submission.id}`,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+			handleStatusChange(submission.id, "TASK_OPENED");
+		} catch (error) {
+			console.error("Error creating and assigning task:", error);
+		}
+	};
+
+	const handleRemoveTask = async () => {
+		try {
+			await axios.delete(
+				`/v1/job-service/task/${taskId}/removeSubmission/${submission.id}`,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+			handleStatusChange(submission.id, "UNDER_REVIEW");
+		} catch (error) {
+			console.error("Error removing task from submission:", error);
+		}
+	};
+
 	if (!submission) {
 		return (
 			<div className="flex justify-center items-center h-screen">
@@ -181,6 +346,29 @@ export default function SubmissionPage({ params }: any) {
 			</div>
 		);
 	}
+
+	const displayTask = (submission: any, isCompanyUser: any) => {
+		if (!isCompanyUser && submission.status === "TASK_OPENED") {
+			return true;
+		} else if (
+			isCompanyUser &&
+			(submission.status === "ASSIGN_TASK" ||
+				submission.status === "TASK_OPENED" ||
+				submission.status === "TASK_COMPLETED")
+		) {
+			return true;
+		} else {
+			return false;
+		}
+	};
+
+	const displayCreateTask = (submission: any, isCompanyUser: any) => {
+		if (isCompanyUser && submission.status !== "ASSIGN_TASK") {
+			return true;
+		} else {
+			return false;
+		}
+	};
 
 	const statusTranslations: { [key: string]: string } = {
 		SUBMITTED: "Złożona Aplikacja",
@@ -254,78 +442,130 @@ export default function SubmissionPage({ params }: any) {
 				>
 					Wyświetl CV
 				</Button>
-				{submission.status === "ASSIGN_TASK" && (
+				{!isCompanyUser && submission.status === "ASSIGN_TASK" && (
 					<Button
 						onClick={() => handleStatusChange(submission.id, "TASK_OPENED")}
 						className="mt-4"
 						variant="flat"
 					>
-						Otwórz Zadanie Rekrutacyjne
+						Otwórz zadanie rekrutacyjne
 					</Button>
 				)}
-				{submission.status === "TASK_OPENED" && (
+				{displayCreateTask(submission, isCompanyUser) &&
+					!displayTask(submission, isCompanyUser) && (
+						<div>
+							<Divider className="mt-12 mb-10" />
+							<h2 className="text-2xl font-bold mb-4">Przydziel zadanie</h2>
+							<div className="mb-4 space-y-4">
+								{tasks.map((task: any) => (
+									<Card
+										key={task.id}
+										className="p-4 mb-2 cursor-pointer"
+										isPressable
+										onPress={() => handleAssignTask(task.id)}
+									>
+										<p className="text-base">{task.description}</p>
+									</Card>
+								))}
+							</div>
+							<Divider className="mt-12 mb-10" />
+							<h2 className="text-2xl font-bold mb-4">Utwórz nowe zadanie</h2>
+							<Textarea
+								rows={5}
+								label="Opis zadania"
+								className="mb-4"
+								value={newTaskDescription}
+								onChange={(e) => setNewTaskDescription(e.target.value)}
+							/>
+							<Input
+								label="Przykładowe dane wejściowe"
+								className="mb-4"
+								value={newTaskTestCaseInput}
+								onChange={(e) => setNewTaskTestCaseInput(e.target.value)}
+							/>
+							<Input
+								label="Oczekiwany wynik"
+								className="mb-4"
+								value={newTaskTestCaseOutput}
+								onChange={(e) => setNewTaskTestCaseOutput(e.target.value)}
+							/>
+							<Button
+								onClick={handleCreateAndAssignTask}
+								variant="flat"
+								color="primary"
+								className="w-full"
+							>
+								Utwórz i przydziel zadanie
+							</Button>
+						</div>
+					)}
+				{displayTask(submission, isCompanyUser) && (
 					<>
 						<Divider className="mt-12 mb-10" />
 						<h2 className="text-2xl font-bold ml-1.5">Zadanie rekrutacyjne</h2>
-						<p className="px-1.5 py-4">
-							Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-							eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
-							enim ad minim veniam, quis nostrud exercitation ullamco laboris
-							nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in
-							reprehenderit in voluptate velit esse cillum dolore eu fugiat
-							nulla pariatur. Excepteur sint occaecat cupidatat non proident,
-							sunt in culpa qui officia deserunt mollit anim id est laborum.
-						</p>
-						<Card className="my-2 p-3">
-							<div>
-								<div className="flex flex-row space-x-4 items-start px-4 py-4">
-									<div className="flex flex-col w-full h-full justify-start items-end">
-										<CodeEditorWindow
-											code={code}
-											onChange={(_: any, data: any) => setCode(data)}
-											language={language}
-										/>
-									</div>
-									<div className="right-container flex flex-shrink-0 w-[30%] flex-col">
-										<div className="flex flex-row w-full pb-4">
-											<LanguagesDropdown onSelectChange={setLanguage} />
+						<p className="px-1.5 py-4">{taskDescription}</p>
+						{isCompanyUser && (
+							<Button
+								onClick={handleRemoveTask}
+								variant="flat"
+								color="danger"
+								className="mt-4"
+							>
+								Usuń przydzielone zadanie
+							</Button>
+						)}
+						{!isCompanyUser && (
+							<Card className="my-2 p-3">
+								<div>
+									<div className="flex flex-row space-x-4 items-start px-4 py-4">
+										<div className="flex flex-col w-full h-full justify-start items-end">
+											<CodeEditorWindow
+												code={code}
+												onChange={(_: any, data: any) => setCode(data)}
+												language={language}
+											/>
 										</div>
-										<h1 className="font-bold text-xl bg-clip-text bg-gradient-to-r">
-											Dane wejściowe
-										</h1>
-										<CustomInput
-											customInput={customInput}
-											setCustomInput={setCustomInput}
-										/>
-										<h1 className="font-bold text-xl bg-clip-text bg-gradient-to-r mt-4 mb-2">
-											Wynik
-										</h1>
-										<div className="flex flex-col items-end">
-											<OutputWindow outputDetails={outputDetails} />
-											<Button
-												onClick={() => handleCompile()}
-												disabled={!code}
-												variant="flat"
-												color="success"
-												className="mt-4 w-full cursor-pointer"
-											>
-												{processing ? "Procesowanie..." : "Wykonaj"}
-											</Button>
-											<Button
-												onClick={() => handleCompile()}
-												disabled={!code}
-												variant="flat"
-												color="warning"
-												className="mt-4 w-full cursor-pointer"
-											>
-												{"Prześlij zadanie"}
-											</Button>
+										<div className="right-container flex flex-shrink-0 w-[30%] flex-col">
+											<div className="flex flex-row w-full pb-4">
+												<LanguagesDropdown onSelectChange={setLanguage} />
+											</div>
+											<h1 className="font-bold text-xl bg-clip-text bg-gradient-to-r">
+												Dane wejściowe
+											</h1>
+											<CustomInput
+												customInput={customInput}
+												setCustomInput={setCustomInput}
+											/>
+											<h1 className="font-bold text-xl bg-clip-text bg-gradient-to-r mt-4 mb-2">
+												Wynik
+											</h1>
+											<div className="flex flex-col items-end">
+												<OutputWindow outputDetails={outputDetails} />
+												<Button
+													onClick={() => handleCompile()}
+													disabled={!code}
+													variant="flat"
+													color="success"
+													className="mt-4 w-full cursor-pointer"
+												>
+													{processing ? "Procesowanie..." : "Wykonaj"}
+												</Button>
+												<Button
+													onClick={() => handleCompile()}
+													disabled={!code}
+													variant="flat"
+													color="warning"
+													className="mt-4 w-full cursor-pointer"
+												>
+													{"Prześlij zadanie"}
+												</Button>
+											</div>
+											<OutputDetails outputDetails={outputDetails} />
 										</div>
-										<OutputDetails outputDetails={outputDetails} />
 									</div>
 								</div>
-							</div>
-						</Card>
+							</Card>
+						)}
 					</>
 				)}
 			</CardBody>
