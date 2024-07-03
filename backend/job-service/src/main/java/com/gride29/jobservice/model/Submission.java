@@ -30,4 +30,10 @@ public class Submission extends BaseEntity {
     private Job job;
 
     private SubmissionStatus status;
+
+    @Column(columnDefinition = "TEXT")
+    private String userCode;
+
+    private Integer testCasesPassed;
+    private Integer totalTestCases;
 }

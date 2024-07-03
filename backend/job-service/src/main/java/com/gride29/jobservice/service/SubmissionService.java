@@ -11,6 +11,7 @@ import com.gride29.jobservice.repository.JobRepository;
 import com.gride29.jobservice.repository.SubmissionRepository;
 import com.gride29.jobservice.request.submission.SubmissionCreateRequest;
 import com.gride29.jobservice.request.submission.SubmissionKafkaRequest;
+import com.gride29.jobservice.request.submission.SubmissionUpdateResultRequest;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.modelmapper.ModelMapper;
@@ -111,5 +112,13 @@ public class SubmissionService {
     public void deleteSubmissionById(String id) {
         submissionRepository.deleteById(id);
     }
-}
 
+    public SubmissionDto updateSubmissionWithResult(SubmissionUpdateResultRequest request) {
+        Submission submission = submissionRepository.findById(request.getId()).orElseThrow(() -> new RuntimeException("Submission not found"));
+        submission.setUserCode(request.getUserCode());
+        submission.setTestCasesPassed(request.getTestCasesPassed());
+        submission.setTotalTestCases(request.getTotalTestCases());
+        Submission updatedSubmission = submissionRepository.save(submission);
+        return modelMapper.map(updatedSubmission, SubmissionDto.class);
+    }
+}

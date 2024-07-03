@@ -37,9 +37,11 @@ import {
 	handleEvaluate,
 } from "@/components/submission/util/evaluationHandler";
 import Timer from "@/components/submission/Timer";
+import { useRouter } from "next/navigation";
 
 export default function SubmissionPage({ params }: any) {
 	const { id } = params;
+	const router = useRouter();
 	const [submission, setSubmission] = useState(null as any);
 	const [code, setCode] = useState(null as any);
 	const [customInput, setCustomInput] = useState("");
@@ -61,11 +63,10 @@ export default function SubmissionPage({ params }: any) {
 	const [taskId, setTaskId] = useState("");
 	const [currentPage, setCurrentPage] = useState(1);
 	const [tasksPerPage] = useState(5);
-	const token = getCookie("authToken");
-	const username = getCookie("username");
-
 	const [resultsModalVisible, setResultsModalVisible] = useState(false);
 	const [evaluationResults, setEvaluationResults] = useState([] as any);
+	const token = getCookie("authToken");
+	const username = getCookie("username");
 
 	useEffect(() => {
 		if (id) {
@@ -78,7 +79,8 @@ export default function SubmissionPage({ params }: any) {
 		if (
 			submission &&
 			(submission.status === "ASSIGN_TASK" ||
-				submission.status === "TASK_OPENED")
+				submission.status === "TASK_OPENED" ||
+				submission.status === "TASK_COMPLETED")
 		) {
 			fetchTaskBySubmissionId(submission.id);
 		}
@@ -289,7 +291,8 @@ export default function SubmissionPage({ params }: any) {
 			language,
 			testCases,
 			functionName,
-			setEvaluationProcessing
+			setEvaluationProcessing,
+			id
 		);
 		setEvaluationResults(results);
 		setResultsModalVisible(true);
@@ -297,6 +300,8 @@ export default function SubmissionPage({ params }: any) {
 
 	const handleCloseResultsModal = () => {
 		setResultsModalVisible(false);
+		handleStatusChange(submission.id, "TASK_COMPLETED");
+		router.push("/profile");
 	};
 
 	if (!submission) {
@@ -589,7 +594,11 @@ export default function SubmissionPage({ params }: any) {
 					</>
 				)}
 			</CardBody>
-			<Modal isOpen={resultsModalVisible} onClose={handleCloseResultsModal}>
+			<Modal
+				isOpen={resultsModalVisible}
+				onClose={handleCloseResultsModal}
+				hideCloseButton
+			>
 				<ModalContent>
 					<ModalHeader>Wyniki testów</ModalHeader>
 					<ModalBody>
@@ -598,10 +607,8 @@ export default function SubmissionPage({ params }: any) {
 						</p>
 						<Divider className="" />
 						{evaluationResults.map((result: any, index: any) => (
-							<div className="flex flex-row space-x-1">
-								<p key={index} className="text-sm font-mono">
-									Wynik testu {index + 1}:
-								</p>
+							<div key={index} className="flex flex-row space-x-1">
+								<p className="text-sm font-mono">Wynik testu {index + 1}:</p>
 								{result.isCorrect ? (
 									<p className="text-sm font-mono text-green-500">Sukces</p>
 								) : (

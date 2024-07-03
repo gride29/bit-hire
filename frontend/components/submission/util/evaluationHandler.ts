@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getCookie } from "cookies-next";
 
 export const handleCompile = (
 	code: any,
@@ -80,7 +81,8 @@ export const handleEvaluate = async (
 	language: any,
 	testCases: any,
 	functionName: string,
-	setEvaluationProcessing: any
+	setEvaluationProcessing: any,
+	submissionId: any
 ) => {
 	if (!testCases && !functionName) return;
 	setEvaluationProcessing(true);
@@ -113,6 +115,7 @@ export const handleEvaluate = async (
 			testCases
 		);
 		setEvaluationProcessing(false);
+		await saveEvaluationResults(submissionId, code, results);
 		console.log(results);
 		return results;
 	} catch (error) {
@@ -172,5 +175,40 @@ export const checkBatchStatus = async (
 		console.log("Error during batch status check:", error);
 		setEvaluationProcessing(false);
 		return testCasesLocal.map(() => ({ status: "ERROR", isCorrect: false }));
+	}
+};
+
+const saveEvaluationResults = async (
+	submissionId: any,
+	code: string,
+	results: any
+) => {
+	try {
+		const token = getCookie("authToken");
+		if (!token) {
+			throw new Error("No authentication token found");
+		}
+
+		const correctCount = results.filter(
+			(result: any) => result.isCorrect
+		).length;
+		const totalCount = results.length;
+
+		await axios.post(
+			"/v1/job-service/submission/updateResult",
+			{
+				id: submissionId,
+				userCode: code,
+				testCasesPassed: correctCount,
+				totalTestCases: totalCount,
+			},
+			{
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			}
+		);
+	} catch (error) {
+		console.log("Error saving evaluation results:", error);
 	}
 };

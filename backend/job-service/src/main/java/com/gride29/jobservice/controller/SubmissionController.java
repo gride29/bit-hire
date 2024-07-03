@@ -2,6 +2,7 @@ package com.gride29.jobservice.controller;
 
 import com.gride29.jobservice.dto.SubmissionDto;
 import com.gride29.jobservice.request.submission.SubmissionCreateRequest;
+import com.gride29.jobservice.request.submission.SubmissionUpdateResultRequest;
 import com.gride29.jobservice.service.SubmissionService;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -56,5 +57,10 @@ public class SubmissionController {
     public ResponseEntity<Void> deleteSubmissionById(@PathVariable String id) {
         submissionService.deleteSubmissionById(id);
         return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/updateResult")
+    public ResponseEntity<SubmissionDto>  updateSubmissionWithResult(@RequestBody SubmissionUpdateResultRequest request) {
+        return ResponseEntity.ok(submissionService.updateSubmissionWithResult(request));
     }
 }

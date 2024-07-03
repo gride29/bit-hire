@@ -20,4 +20,7 @@ public class SubmissionDto {
     private String jobId;
     private String status;
     private String creationTimestamp;
+    private String userCode;
+    private Integer testCasesPassed;
+    private Integer totalTestCases;
 }
