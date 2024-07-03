@@ -1,0 +1,176 @@
+import axios from "axios";
+
+export const handleCompile = (
+	code: any,
+	language: any,
+	testCases: any,
+	functionName: string,
+	setProcessing: any,
+	setOutputDetails: any
+) => {
+	if (!testCases && !functionName) return;
+	setProcessing(true);
+	const formData = {
+		language_id: language.id,
+		source_code: btoa(
+			`${code}\nconsole.log(${functionName}(${testCases[0].input}));`
+		),
+	};
+	const options = {
+		method: "POST",
+		url: process.env.NEXT_PUBLIC_RAPID_API_URL,
+		params: { base64_encoded: "true", fields: "*" },
+		headers: {
+			"content-type": "application/json",
+			"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
+			"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
+		},
+		data: formData,
+	};
+	axios
+		.request(options)
+		.then(function (response) {
+			const token = response.data.token;
+			console.log(token);
+			checkStatus(token, setProcessing, setOutputDetails);
+		})
+		.catch((err) => {
+			let error = err.response ? err.response.data : err;
+			console.log(error);
+			setProcessing(false);
+		});
+};
+
+export const checkStatus = async (
+	token: any,
+	setProcessing: any,
+	setOutputDetails: any
+) => {
+	const options = {
+		method: "GET",
+		url: `${process.env.NEXT_PUBLIC_RAPID_API_URL}/${token}`,
+		params: { base64_encoded: "true", fields: "*" },
+		headers: {
+			"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
+			"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
+		},
+	};
+	try {
+		let response = await axios.request(options);
+		console.log(response.data, "status");
+		let statusId = response.data.status?.id;
+
+		if (statusId === 1 || statusId === 2) {
+			setTimeout(() => {
+				checkStatus(token, setProcessing, setOutputDetails);
+			}, 2000);
+			return;
+		} else {
+			setProcessing(false);
+			setOutputDetails(response.data);
+			return;
+		}
+	} catch (err) {
+		setProcessing(false);
+	}
+};
+
+export const handleEvaluate = async (
+	code: string,
+	language: any,
+	testCases: any,
+	functionName: string,
+	setEvaluationProcessing: any
+) => {
+	if (!testCases && !functionName) return;
+	setEvaluationProcessing(true);
+	const submissions = testCases.map((testCase: any) => ({
+		language_id: language.id,
+		source_code: btoa(
+			`${code}\nconsole.log(${functionName}(${testCase.input}));`
+		),
+	}));
+
+	const options = {
+		method: "POST",
+		url: `${process.env.NEXT_PUBLIC_RAPID_API_URL}/batch?base64_encoded=true`,
+		headers: {
+			"content-type": "application/json",
+			"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
+			"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
+		},
+		data: {
+			submissions,
+		},
+	};
+
+	try {
+		const response = await axios.request(options);
+		const tokens = response.data.map((submission: any) => submission.token);
+		const results = await checkBatchStatus(
+			tokens,
+			setEvaluationProcessing,
+			testCases
+		);
+		setEvaluationProcessing(false);
+		console.log(results);
+		return results;
+	} catch (error) {
+		console.log("Error during batched submission:", error);
+		setEvaluationProcessing(false);
+	}
+};
+
+export const checkBatchStatus = async (
+	tokens: any,
+	setEvaluationProcessing: any,
+	testCasesLocal: any
+) => {
+	const options = {
+		method: "GET",
+		url: `${process.env.NEXT_PUBLIC_RAPID_API_URL}/batch`,
+		params: {
+			tokens: tokens.join(","),
+			base64_encoded: "true",
+			fields: "stdout,status_id",
+		},
+		headers: {
+			"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
+			"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
+		},
+	};
+
+	try {
+		let allCompleted = false;
+		let response;
+		while (!allCompleted) {
+			response = await axios.request(options);
+			allCompleted = response.data.submissions.every(
+				(submission: any) =>
+					submission.status_id !== 1 && submission.status_id !== 2
+			);
+			if (!allCompleted) {
+				await new Promise((resolve) => setTimeout(resolve, 2000));
+			}
+		}
+
+		const results = response?.data.submissions.map(
+			(submission: any, index: any) => {
+				const output = submission.stdout ? atob(submission.stdout) : "";
+				const isCorrect =
+					output.trim() === testCasesLocal[index].expectedOutput.trim();
+				return {
+					statusId: submission.status_id,
+					isCorrect,
+					output,
+					expectedOutput: testCasesLocal[index].expectedOutput,
+				};
+			}
+		);
+		return results;
+	} catch (error) {
+		console.log("Error during batch status check:", error);
+		setEvaluationProcessing(false);
+		return testCasesLocal.map(() => ({ status: "ERROR", isCorrect: false }));
+	}
+};

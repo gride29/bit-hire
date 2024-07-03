@@ -13,6 +13,11 @@ import {
 	Textarea,
 	Select,
 	SelectItem,
+	Modal,
+	ModalHeader,
+	ModalBody,
+	ModalFooter,
+	ModalContent,
 } from "@nextui-org/react";
 import { getCookie } from "cookies-next";
 import { title } from "@/components/primitives";
@@ -27,14 +32,20 @@ import {
 	difficulties,
 } from "@/components/submission/util/taskOptions";
 import { statusTranslations } from "@/components/submission/util/statusTranslations";
+import {
+	handleCompile,
+	handleEvaluate,
+} from "@/components/submission/util/evaluationHandler";
+import Timer from "@/components/submission/Timer";
 
 export default function SubmissionPage({ params }: any) {
 	const { id } = params;
 	const [submission, setSubmission] = useState(null as any);
-	const [code, setCode] = useState(null);
+	const [code, setCode] = useState(null as any);
 	const [customInput, setCustomInput] = useState("");
 	const [outputDetails, setOutputDetails] = useState(null as any);
 	const [processing, setProcessing] = useState(null as any);
+	const [evaluationProcessing, setEvaluationProcessing] = useState(null as any);
 	const [language, setLanguage] = useState(languageOptions[0]);
 	const [taskDescription, setTaskDescription] = useState("");
 	const [isCompanyUser, setIsCompanyUser] = useState(false);
@@ -52,6 +63,9 @@ export default function SubmissionPage({ params }: any) {
 	const [tasksPerPage] = useState(5);
 	const token = getCookie("authToken");
 	const username = getCookie("username");
+
+	const [resultsModalVisible, setResultsModalVisible] = useState(false);
+	const [evaluationResults, setEvaluationResults] = useState([] as any);
 
 	useEffect(() => {
 		if (id) {
@@ -150,155 +164,6 @@ export default function SubmissionPage({ params }: any) {
 			window.open(url, "_blank");
 		} catch (error) {
 			console.error("Error downloading CV:", error);
-		}
-	};
-
-	const handleCompile = () => {
-		if (!testCases && !functionName) return;
-		setProcessing(true);
-		const formData = {
-			language_id: language.id,
-			source_code: btoa(
-				`${code}\nconsole.log(${functionName}(${testCases[0].input}));`
-			),
-		};
-		const options = {
-			method: "POST",
-			url: process.env.NEXT_PUBLIC_RAPID_API_URL,
-			params: { base64_encoded: "true", fields: "*" },
-			headers: {
-				"content-type": "application/json",
-				"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
-				"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
-			},
-			data: formData,
-		};
-		axios
-			.request(options)
-			.then(function (response) {
-				const token = response.data.token;
-				console.log(token);
-				checkStatus(token);
-			})
-			.catch((err) => {
-				let error = err.response ? err.response.data : err;
-				console.log(error);
-				setProcessing(false);
-			});
-	};
-
-	const checkStatus = async (token: any) => {
-		const options = {
-			method: "GET",
-			url: `${process.env.NEXT_PUBLIC_RAPID_API_URL}/${token}`,
-			params: { base64_encoded: "true", fields: "*" },
-			headers: {
-				"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
-				"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
-			},
-		};
-		try {
-			let response = await axios.request(options);
-			console.log(response.data, "status");
-			let statusId = response.data.status?.id;
-
-			if (statusId === 1 || statusId === 2) {
-				setTimeout(() => {
-					checkStatus(token);
-				}, 2000);
-				return;
-			} else {
-				setProcessing(false);
-				setOutputDetails(response.data);
-				// showSuccessToast(`Compiled Successfully!`);
-				return;
-			}
-		} catch (err) {
-			setProcessing(false);
-			// showErrorToast();
-		}
-	};
-
-	const handleEvaluate = async () => {
-		if (!testCases && !functionName) return;
-
-		const submissions = testCases.map((testCase: any) => ({
-			language_id: language.id,
-			source_code: btoa(
-				`${code}\nconsole.log(${functionName}(${testCase.input}));`
-			),
-		}));
-
-		const options = {
-			method: "POST",
-			url: `${process.env.NEXT_PUBLIC_RAPID_API_URL}/batch?base64_encoded=true`,
-			headers: {
-				"content-type": "application/json",
-				"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
-				"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
-			},
-			data: {
-				submissions,
-			},
-		};
-
-		try {
-			const response = await axios.request(options);
-			const tokens = response.data.map((submission: any) => submission.token);
-			const results = await checkBatchStatus(tokens, testCases);
-			console.log(results);
-			//setOutputDetails(results);
-		} catch (error) {
-			console.log("Error during batched submission:", error);
-		}
-	};
-
-	const checkBatchStatus = async (tokens: any, testCasesLocal: any) => {
-		const options = {
-			method: "GET",
-			url: `${process.env.NEXT_PUBLIC_RAPID_API_URL}/batch`,
-			params: {
-				tokens: tokens.join(","),
-				base64_encoded: "true",
-				fields: "stdout,status_id",
-			},
-			headers: {
-				"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
-				"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
-			},
-		};
-
-		try {
-			let allCompleted = false;
-			let response;
-			while (!allCompleted) {
-				response = await axios.request(options);
-				allCompleted = response.data.submissions.every(
-					(submission: any) =>
-						submission.status_id !== 1 && submission.status_id !== 2
-				);
-				if (!allCompleted) {
-					await new Promise((resolve) => setTimeout(resolve, 2000));
-				}
-			}
-
-			const results = response?.data.submissions.map(
-				(submission: any, index: any) => {
-					const output = submission.stdout ? atob(submission.stdout) : "";
-					const isCorrect =
-						output.trim() === testCasesLocal[index].expectedOutput.trim();
-					return {
-						statusId: submission.status_id,
-						isCorrect,
-						output,
-						expectedOutput: testCasesLocal[index].expectedOutput,
-					};
-				}
-			);
-			return results;
-		} catch (error) {
-			console.log("Error during batch status check:", error);
-			return testCasesLocal.map(() => ({ status: "ERROR", isCorrect: false }));
 		}
 	};
 
@@ -418,6 +283,22 @@ export default function SubmissionPage({ params }: any) {
 		}
 	};
 
+	const handleEvaluation = async () => {
+		const results = await handleEvaluate(
+			code,
+			language,
+			testCases,
+			functionName,
+			setEvaluationProcessing
+		);
+		setEvaluationResults(results);
+		setResultsModalVisible(true);
+	};
+
+	const handleCloseResultsModal = () => {
+		setResultsModalVisible(false);
+	};
+
 	if (!submission) {
 		return (
 			<div className="flex justify-center items-center h-screen">
@@ -454,6 +335,11 @@ export default function SubmissionPage({ params }: any) {
 			return false;
 		}
 	};
+
+	const correctCount = evaluationResults.filter(
+		(result: any) => result.isCorrect
+	).length;
+	const totalCount = evaluationResults.length;
 
 	return (
 		<Card className="p-6 mt-4 mb-20 shadow-lg rounded-lg">
@@ -656,19 +542,25 @@ export default function SubmissionPage({ params }: any) {
 												<LanguagesDropdown onSelectChange={setLanguage} />
 											</div>
 											<h1 className="font-bold text-xl bg-clip-text bg-gradient-to-r">
-												Dane wejściowe
+												Pozostały czas
 											</h1>
-											<CustomInput
-												customInput={customInput}
-												setCustomInput={setCustomInput}
-											/>
+											<Timer />
 											<h1 className="font-bold text-xl bg-clip-text bg-gradient-to-r mt-4 mb-2">
 												Wynik
 											</h1>
 											<div className="flex flex-col items-end">
 												<OutputWindow outputDetails={outputDetails} />
 												<Button
-													onClick={() => handleCompile()}
+													onClick={() =>
+														handleCompile(
+															code as any,
+															language,
+															testCases,
+															functionName,
+															setProcessing,
+															setOutputDetails
+														)
+													}
 													disabled={!code}
 													variant="flat"
 													color="success"
@@ -677,13 +569,15 @@ export default function SubmissionPage({ params }: any) {
 													{processing ? "Procesowanie..." : "Wykonaj"}
 												</Button>
 												<Button
-													onClick={() => handleEvaluate()}
+													onClick={handleEvaluation}
 													disabled={!code}
 													variant="flat"
 													color="warning"
 													className="mt-4 w-full cursor-pointer"
 												>
-													{"Prześlij zadanie"}
+													{evaluationProcessing
+														? "Procesowanie..."
+														: "Prześlij zadanie"}
 												</Button>
 											</div>
 											<OutputDetails outputDetails={outputDetails} />
@@ -695,6 +589,38 @@ export default function SubmissionPage({ params }: any) {
 					</>
 				)}
 			</CardBody>
+			<Modal isOpen={resultsModalVisible} onClose={handleCloseResultsModal}>
+				<ModalContent>
+					<ModalHeader>Wyniki testów</ModalHeader>
+					<ModalBody>
+						<p className="text-md font-bold">
+							Pomyślnie wykonane testy: {correctCount} / {totalCount}
+						</p>
+						<Divider className="" />
+						{evaluationResults.map((result: any, index: any) => (
+							<div className="flex flex-row space-x-1">
+								<p key={index} className="text-sm font-mono">
+									Wynik testu {index + 1}:
+								</p>
+								{result.isCorrect ? (
+									<p className="text-sm font-mono text-green-500">Sukces</p>
+								) : (
+									<p className="text-sm font-mono text-red-500">Błąd</p>
+								)}
+							</div>
+						))}
+					</ModalBody>
+					<ModalFooter>
+						<Button
+							onClick={handleCloseResultsModal}
+							variant="flat"
+							color="primary"
+						>
+							Zamknij
+						</Button>
+					</ModalFooter>
+				</ModalContent>
+			</Modal>
 		</Card>
 	);
 }

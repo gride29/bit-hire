@@ -36,7 +36,7 @@ const OutputWindow = ({ outputDetails }: any) => {
 
 	return (
 		<>
-			<Card className="w-full h-56 rounded-md  font-normal text-sm overflow-y-auto">
+			<Card className="w-full h-52 rounded-md font-normal text-sm overflow-y-auto">
 				<CardBody>{outputDetails ? <>{getOutput()}</> : null}</CardBody>
 			</Card>
 		</>
