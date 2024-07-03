@@ -30,6 +30,7 @@ import { getCookie } from "cookies-next";
 import { useRouter } from "next/navigation";
 import { FaTrash, FaEdit } from "react-icons/fa";
 import { title } from "@/components/primitives";
+import { statusTranslations } from "@/components/submission/util/statusTranslations";
 
 const CompanyPanel = () => {
 	const [userData, setUserData] = useState(null as any);
@@ -236,18 +237,6 @@ const CompanyPanel = () => {
 	if (!userData) {
 		return <h1>Ładowanie...</h1>;
 	}
-
-	const statusTranslations: { [key: string]: string } = {
-		SUBMITTED: "Złożona Aplikacja",
-		UNDER_REVIEW: "W Trakcie Rozpatrywania",
-		REJECTED: "Odrzucona Aplikacja",
-		ASSIGN_TASK: "Przydzielone Zadanie",
-		TASK_OPENED: "Otwarte Zadanie",
-		TASK_COMPLETED: "Zadanie Ukończone",
-		OFFERED: "Złożona Oferta",
-		HIRED: "Zatrudniony Kandydat",
-		CLOSED: "Zamknięta Rekrutacja",
-	};
 
 	return (
 		<>

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Select, SelectItem } from "@nextui-org/react";
-import { languageOptions } from "./languageOptions";
+import { languageOptions } from "./util/languageOptions";
 
 const LanguagesDropdown = ({ onSelectChange }: any) => {
 	const [selectedLanguage, setSelectedLanguage] = useState(

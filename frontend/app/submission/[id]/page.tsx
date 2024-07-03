@@ -21,19 +21,12 @@ import OutputWindow from "../../../components/submission/OutputWindow";
 import CustomInput from "../../../components/submission/CustomInput";
 import OutputDetails from "@/components/submission/OutputDetails";
 import LanguagesDropdown from "@/components/submission/LanguagesDropdown";
-import { languageOptions } from "@/components/submission/languageOptions";
-
-const categories = [
-	"Array",
-	"String",
-	"Linked List",
-	"Dynamic Programming",
-	"Greedy",
-	"Graph",
-	"Backtracking",
-];
-
-const difficulties = ["Łatwy", "Średni", "Trudny"];
+import { languageOptions } from "@/components/submission/util/languageOptions";
+import {
+	categories,
+	difficulties,
+} from "@/components/submission/util/taskOptions";
+import { statusTranslations } from "@/components/submission/util/statusTranslations";
 
 export default function SubmissionPage({ params }: any) {
 	const { id } = params;
@@ -46,7 +39,6 @@ export default function SubmissionPage({ params }: any) {
 	const [taskDescription, setTaskDescription] = useState("");
 	const [isCompanyUser, setIsCompanyUser] = useState(false);
 	const [tasks, setTasks] = useState([] as any);
-	const [selectedTask, setSelectedTask] = useState("");
 	const [newTaskDescription, setNewTaskDescription] = useState("");
 	const [newTaskCategory, setNewTaskCategory] = useState(categories[0]);
 	const [newTaskDifficulty, setNewTaskDifficulty] = useState(difficulties[0]);
@@ -86,7 +78,6 @@ export default function SubmissionPage({ params }: any) {
 					},
 				}
 			);
-			console.log(response.data, "submission");
 			setSubmission(response.data);
 		} catch (error) {
 			console.error("Error fetching submission data:", error);
@@ -346,12 +337,10 @@ export default function SubmissionPage({ params }: any) {
 		);
 	}
 
-	// Get current tasks
 	const indexOfLastTask = currentPage * tasksPerPage;
 	const indexOfFirstTask = indexOfLastTask - tasksPerPage;
 	const currentTasks = tasks.slice(indexOfFirstTask, indexOfLastTask);
 
-	// Change page
 	const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
 	const displayTask = (submission: any, isCompanyUser: any) => {
@@ -375,18 +364,6 @@ export default function SubmissionPage({ params }: any) {
 		} else {
 			return false;
 		}
-	};
-
-	const statusTranslations: { [key: string]: string } = {
-		SUBMITTED: "Złożona Aplikacja",
-		UNDER_REVIEW: "W Trakcie Rozpatrywania",
-		REJECTED: "Odrzucona Aplikacja",
-		ASSIGN_TASK: "Przydzielone Zadanie",
-		TASK_OPENED: "Otwarte Zadanie",
-		TASK_COMPLETED: "Zadanie Ukończone",
-		OFFERED: "Złożona Oferta",
-		HIRED: "Zatrudniony Kandydat",
-		CLOSED: "Zamknięta Rekrutacja",
 	};
 
 	return (
