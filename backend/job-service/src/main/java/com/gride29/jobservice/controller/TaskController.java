@@ -84,4 +84,10 @@ public class TaskController {
         TaskDto taskDto = taskService.updateTaskCodeScaffoldAndDifficulty(request);
         return ResponseEntity.ok(taskDto);
     }
+
+    @PutMapping("/updateFunctionName")
+    public ResponseEntity<TaskDto> updateTaskFunctionName(@RequestBody TaskUpdateRequest request) {
+        TaskDto taskDto = taskService.updateTaskFunctionName(request);
+        return ResponseEntity.ok(taskDto);
+    }
 }

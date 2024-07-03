@@ -45,6 +45,8 @@ export default function SubmissionPage({ params }: any) {
 	const [newTaskCodeScaffold, setNewTaskCodeScaffold] = useState("");
 	const [newTaskTestCaseInput, setNewTaskTestCaseInput] = useState("");
 	const [newTaskTestCaseOutput, setNewTaskTestCaseOutput] = useState("");
+	const [testCases, setTestCases] = useState(null as any);
+	const [functionName, setFunctionName] = useState("");
 	const [taskId, setTaskId] = useState("");
 	const [currentPage, setCurrentPage] = useState(1);
 	const [tasksPerPage] = useState(5);
@@ -127,6 +129,8 @@ export default function SubmissionPage({ params }: any) {
 			setTaskId(response.data.id);
 			setTaskDescription(response.data.description);
 			setCode(response.data.codeScaffold);
+			setTestCases(response.data.testCases);
+			setFunctionName(response.data.functionName);
 		} catch (error) {
 			console.error("Error fetching task description:", error);
 		}
@@ -150,11 +154,13 @@ export default function SubmissionPage({ params }: any) {
 	};
 
 	const handleCompile = () => {
+		if (!testCases && !functionName) return;
 		setProcessing(true);
 		const formData = {
 			language_id: language.id,
-			source_code: btoa(code as any),
-			stdin: btoa(customInput),
+			source_code: btoa(
+				`${code}\nconsole.log(${functionName}(${testCases[0].input}));`
+			),
 		};
 		const options = {
 			method: "POST",
@@ -210,6 +216,89 @@ export default function SubmissionPage({ params }: any) {
 		} catch (err) {
 			setProcessing(false);
 			// showErrorToast();
+		}
+	};
+
+	const handleEvaluate = async () => {
+		if (!testCases && !functionName) return;
+
+		const submissions = testCases.map((testCase: any) => ({
+			language_id: language.id,
+			source_code: btoa(
+				`${code}\nconsole.log(${functionName}(${testCase.input}));`
+			),
+		}));
+
+		const options = {
+			method: "POST",
+			url: `${process.env.NEXT_PUBLIC_RAPID_API_URL}/batch?base64_encoded=true`,
+			headers: {
+				"content-type": "application/json",
+				"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
+				"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
+			},
+			data: {
+				submissions,
+			},
+		};
+
+		try {
+			const response = await axios.request(options);
+			const tokens = response.data.map((submission: any) => submission.token);
+			const results = await checkBatchStatus(tokens, testCases);
+			console.log(results);
+			//setOutputDetails(results);
+		} catch (error) {
+			console.log("Error during batched submission:", error);
+		}
+	};
+
+	const checkBatchStatus = async (tokens: any, testCasesLocal: any) => {
+		const options = {
+			method: "GET",
+			url: `${process.env.NEXT_PUBLIC_RAPID_API_URL}/batch`,
+			params: {
+				tokens: tokens.join(","),
+				base64_encoded: "true",
+				fields: "stdout,status_id",
+			},
+			headers: {
+				"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
+				"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
+			},
+		};
+
+		try {
+			let allCompleted = false;
+			let response;
+			while (!allCompleted) {
+				response = await axios.request(options);
+				allCompleted = response.data.submissions.every(
+					(submission: any) =>
+						submission.status_id !== 1 && submission.status_id !== 2
+				);
+				if (!allCompleted) {
+					await new Promise((resolve) => setTimeout(resolve, 2000));
+				}
+			}
+
+			const results = response?.data.submissions.map(
+				(submission: any, index: any) => {
+					const output = submission.stdout ? atob(submission.stdout) : "";
+					const isCorrect =
+						output.trim() === testCasesLocal[index].expectedOutput.trim();
+					return {
+						statusId: submission.status_id,
+						isCorrect,
+						output,
+						expectedOutput: testCasesLocal[index].expectedOutput,
+					};
+				}
+			);
+			return results;
+		} catch (error) {
+			console.log("Error during batch status check:", error);
+			return testCasesLocal.map(() => ({ status: "ERROR", isCorrect: false }));
 		}
 	};
 
@@ -588,7 +677,7 @@ export default function SubmissionPage({ params }: any) {
 													{processing ? "Procesowanie..." : "Wykonaj"}
 												</Button>
 												<Button
-													onClick={() => handleCompile()}
+													onClick={() => handleEvaluate()}
 													disabled={!code}
 													variant="flat"
 													color="warning"

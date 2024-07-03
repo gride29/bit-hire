@@ -116,4 +116,14 @@ public class TaskService {
         task = taskRepository.save(task);
         return modelMapper.map(task, TaskDto.class);
     }
+
+    public TaskDto updateTaskFunctionName(TaskUpdateRequest taskUpdateRequest) {
+        Task task = taskRepository.findById(taskUpdateRequest.getId())
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+
+        task.setFunctionName(taskUpdateRequest.getFunctionName());
+
+        task = taskRepository.save(task);
+        return modelMapper.map(task, TaskDto.class);
+    }
 }

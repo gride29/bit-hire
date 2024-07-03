@@ -11,5 +11,6 @@ public class TaskUpdateRequest {
     private String category;
     private String difficulty;
     private String codeScaffold;
+    private String functionName;
     private List<TestCaseRequest> testCases;
 }

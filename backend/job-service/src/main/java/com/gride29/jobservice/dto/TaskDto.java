@@ -11,5 +11,6 @@ public class TaskDto {
     private String category;
     private String difficulty;
     private String codeScaffold;
+    private String functionName;
     private List<TestCaseDto> testCases;
 }
