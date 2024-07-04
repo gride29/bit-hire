@@ -36,4 +36,5 @@ public class Submission extends BaseEntity {
 
     private Integer testCasesPassed;
     private Integer totalTestCases;
+    private Integer timeUsed;
 }

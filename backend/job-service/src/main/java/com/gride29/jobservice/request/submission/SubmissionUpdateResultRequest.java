@@ -11,4 +11,5 @@ public class SubmissionUpdateResultRequest {
     private String userCode;
     private Integer testCasesPassed;
     private Integer totalTestCases;
+    private Integer timeUsed;
 }

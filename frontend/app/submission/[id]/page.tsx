@@ -23,7 +23,6 @@ import { getCookie } from "cookies-next";
 import { title } from "@/components/primitives";
 import CodeEditorWindow from "@/components/submission/CodeEditorWindow";
 import OutputWindow from "../../../components/submission/OutputWindow";
-import CustomInput from "../../../components/submission/CustomInput";
 import OutputDetails from "@/components/submission/OutputDetails";
 import LanguagesDropdown from "@/components/submission/LanguagesDropdown";
 import { languageOptions } from "@/components/submission/util/languageOptions";
@@ -65,6 +64,7 @@ export default function SubmissionPage({ params }: any) {
 	const [tasksPerPage] = useState(5);
 	const [resultsModalVisible, setResultsModalVisible] = useState(false);
 	const [evaluationResults, setEvaluationResults] = useState([] as any);
+	const [timeLeft, setTimeLeft] = useState(3600);
 	const token = getCookie("authToken");
 	const username = getCookie("username");
 
@@ -186,6 +186,21 @@ export default function SubmissionPage({ params }: any) {
 		}
 	};
 
+	const handleStartTimer = async () => {
+		try {
+			const response = await axios.get(`/v1/job-service/timer/start`, {
+				params: {
+					submissionId: id,
+				},
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			});
+		} catch (error) {
+			console.error("Error fetching submission data:", error);
+		}
+	};
+
 	const handleAssignTask = async (selectedTaskId: string) => {
 		try {
 			const response = await axios.get(
@@ -292,7 +307,8 @@ export default function SubmissionPage({ params }: any) {
 			testCases,
 			functionName,
 			setEvaluationProcessing,
-			id
+			id,
+			timeLeft
 		);
 		setEvaluationResults(results);
 		setResultsModalVisible(true);
@@ -302,6 +318,15 @@ export default function SubmissionPage({ params }: any) {
 		setResultsModalVisible(false);
 		handleStatusChange(submission.id, "TASK_COMPLETED");
 		router.push("/profile");
+	};
+
+	const handleStartTask = () => {
+		handleStatusChange(id, "TASK_OPENED");
+		handleStartTimer();
+	};
+
+	const updateTimeLeft = (newTimeLeft: number) => {
+		setTimeLeft(newTimeLeft);
 	};
 
 	if (!submission) {
@@ -345,6 +370,14 @@ export default function SubmissionPage({ params }: any) {
 		(result: any) => result.isCorrect
 	).length;
 	const totalCount = evaluationResults.length;
+
+	const formatTime = (seconds: any) => {
+		const minutes = Math.floor(seconds / 60);
+		const remainingSeconds = seconds % 60;
+		return `${minutes.toString().padStart(2, "0")}:${remainingSeconds
+			.toString()
+			.padStart(2, "0")}`;
+	};
 
 	return (
 		<Card className="p-6 mt-4 mb-20 shadow-lg rounded-lg">
@@ -408,7 +441,7 @@ export default function SubmissionPage({ params }: any) {
 				</Button>
 				{!isCompanyUser && submission.status === "ASSIGN_TASK" && (
 					<Button
-						onClick={() => handleStatusChange(submission.id, "TASK_OPENED")}
+						onClick={() => handleStartTask()}
 						className="mt-4"
 						variant="flat"
 					>
@@ -519,6 +552,28 @@ export default function SubmissionPage({ params }: any) {
 						<Divider className="mt-12 mb-10" />
 						<h2 className="text-2xl font-bold ml-1.5">Zadanie rekrutacyjne</h2>
 						<p className="px-1.5 py-4">{taskDescription}</p>
+						{isCompanyUser && submission.status === "TASK_COMPLETED" && (
+							<>
+								<Divider className="mt-12 mb-10" />
+								<h2 className="text-2xl font-bold ml-1.5">
+									Rozwiązanie kandydata
+								</h2>
+								<div className="p-4 rounded-lg shadow-sm">
+									<p className="font-bold text-lg mt-1 mb-2">Przesłany kod:</p>
+									<Card>
+										<CardBody>
+											<pre className="p-1 text-sm">{submission.userCode}</pre>
+										</CardBody>
+									</Card>
+									<p className="font-bold text-lg mt-6">Przypadki testowe:</p>
+									<p className="text-base">
+										{submission.testCasesPassed} / {submission.totalTestCases}
+									</p>
+									<p className="font-bold text-lg mt-6">Wykorzystany czas:</p>
+									<p className="text-base">{formatTime(submission.timeUsed)}</p>
+								</div>
+							</>
+						)}
 						{isCompanyUser && (
 							<Button
 								onClick={handleRemoveTask}
@@ -549,7 +604,7 @@ export default function SubmissionPage({ params }: any) {
 											<h1 className="font-bold text-xl bg-clip-text bg-gradient-to-r">
 												Pozostały czas
 											</h1>
-											<Timer />
+											<Timer submissionId={id} onTimeUpdate={updateTimeLeft} />
 											<h1 className="font-bold text-xl bg-clip-text bg-gradient-to-r mt-4 mb-2">
 												Wynik
 											</h1>

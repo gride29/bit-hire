@@ -118,6 +118,7 @@ public class SubmissionService {
         submission.setUserCode(request.getUserCode());
         submission.setTestCasesPassed(request.getTestCasesPassed());
         submission.setTotalTestCases(request.getTotalTestCases());
+        submission.setTimeUsed(request.getTimeUsed());
         Submission updatedSubmission = submissionRepository.save(submission);
         return modelMapper.map(updatedSubmission, SubmissionDto.class);
     }

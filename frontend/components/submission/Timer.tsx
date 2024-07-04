@@ -1,16 +1,45 @@
+"use client";
+
 import { Card, CardBody } from "@nextui-org/react";
 import { useState, useEffect } from "react";
+import axios from "axios";
+import { getCookie } from "cookies-next";
 
-const Timer = () => {
+const Timer = ({ submissionId, onTimeUpdate }: any) => {
 	const [seconds, setSeconds] = useState(3600);
+	const token = getCookie("authToken");
+
+	useEffect(() => {
+		const fetchTimer = async () => {
+			try {
+				const response = await axios.get(
+					`/v1/job-service/timer/${submissionId}`,
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+						},
+					}
+				);
+				setSeconds(response.data);
+			} catch (error) {
+				console.error("Error fetching timer:", error);
+			}
+		};
+
+		fetchTimer();
+	}, [submissionId, token]);
 
 	useEffect(() => {
 		const interval = setInterval(() => {
-			setSeconds((prevSeconds) => (prevSeconds > 0 ? prevSeconds - 1 : 0));
+			setSeconds((prevSeconds) => {
+				const newSeconds = prevSeconds > 0 ? prevSeconds - 1 : 0;
+				onTimeUpdate(newSeconds);
+				return newSeconds;
+			});
 		}, 1000);
 
 		return () => clearInterval(interval);
-	}, []);
+	}, [onTimeUpdate]);
 
 	return (
 		<Card className="mt-4 p-4 mb-1">

@@ -21,4 +21,5 @@ public class SubmissionDto {
     private String userCode;
     private Integer testCasesPassed;
     private Integer totalTestCases;
+    private Integer timeUsed;
 }

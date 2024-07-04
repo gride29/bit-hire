@@ -82,7 +82,8 @@ export const handleEvaluate = async (
 	testCases: any,
 	functionName: string,
 	setEvaluationProcessing: any,
-	submissionId: any
+	submissionId: any,
+	timeLeft: number
 ) => {
 	if (!testCases && !functionName) return;
 	setEvaluationProcessing(true);
@@ -115,7 +116,7 @@ export const handleEvaluate = async (
 			testCases
 		);
 		setEvaluationProcessing(false);
-		await saveEvaluationResults(submissionId, code, results);
+		await saveEvaluationResults(submissionId, code, results, timeLeft);
 		console.log(results);
 		return results;
 	} catch (error) {
@@ -181,7 +182,8 @@ export const checkBatchStatus = async (
 const saveEvaluationResults = async (
 	submissionId: any,
 	code: string,
-	results: any
+	results: any,
+	timeLeft: number
 ) => {
 	try {
 		const token = getCookie("authToken");
@@ -201,6 +203,7 @@ const saveEvaluationResults = async (
 				userCode: code,
 				testCasesPassed: correctCount,
 				totalTestCases: totalCount,
+				timeUsed: 3600 - timeLeft,
 			},
 			{
 				headers: {
