@@ -114,7 +114,11 @@ const ApplyPage = ({ params }: any) => {
 						<p>Dziękujemy za przesłanie aplikacji.</p>
 					</ModalBody>
 					<ModalFooter>
-						<Button onClick={handleCloseModal} variant="flat" color="primary">
+						<Button
+							onClick={handleCloseModal}
+							variant="bordered"
+							color="primary"
+						>
 							Zamknij
 						</Button>
 					</ModalFooter>

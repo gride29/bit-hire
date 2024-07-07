@@ -1,8 +1,11 @@
 package com.gride29.notificationservice.service;
 
 import com.gride29.notificationservice.model.Notification;
+import com.gride29.notificationservice.model.SubmissionNotification;
 import com.gride29.notificationservice.repository.NotificationRepository;
+import com.gride29.notificationservice.repository.SubmissionNotificationRepository;
 import com.gride29.notificationservice.request.SendNotificationRequest;
+import com.gride29.notificationservice.request.SendSubmissionNotificationRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -13,6 +16,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class NotificationService {
     private final NotificationRepository notificationRepository;
+    private final SubmissionNotificationRepository submissionNotificationRepository;
 
     public void save(SendNotificationRequest request) {
         var notification = Notification.builder()
@@ -22,6 +26,16 @@ public class NotificationService {
                 .message(request.getMessage())
                 .build();
         notificationRepository.save(notification);
+    }
+
+    public void saveSubmissionNotification(SendSubmissionNotificationRequest request) {
+        SubmissionNotification notification = SubmissionNotification.builder()
+                .submissionId(request.getSubmissionId())
+                .jobId(request.getJobId())
+                .userId(request.getUserId())
+                .message(request.getMessage())
+                .build();
+        submissionNotificationRepository.save(notification);
     }
 
     public List<Notification> getAllByUserId(String id) {

@@ -9,6 +9,7 @@ import com.gride29.jobservice.model.Job;
 import com.gride29.jobservice.model.Submission;
 import com.gride29.jobservice.repository.JobRepository;
 import com.gride29.jobservice.repository.SubmissionRepository;
+import com.gride29.jobservice.request.notification.SendSubmissionNotificationRequest;
 import com.gride29.jobservice.request.submission.SubmissionCreateRequest;
 import com.gride29.jobservice.request.submission.SubmissionKafkaRequest;
 import com.gride29.jobservice.request.submission.SubmissionUpdateResultRequest;
@@ -30,8 +31,11 @@ public class SubmissionService {
     private final JobRepository jobRepository;
     private final FileStorageClient fileStorageClient;
     private final KafkaTemplate<String, SubmissionKafkaRequest> kafkaTemplate;
+    private final KafkaTemplate<String, SendSubmissionNotificationRequest> kafkaNotificationTemplate;
     @Qualifier("submissionTopic")
     private final NewTopic submissionTopic;
+    @Qualifier("notificationTopic")
+    private final NewTopic notificationTopic;
     private final ModelMapper modelMapper;
 
     public SubmissionDto createSubmission(SubmissionCreateRequest request, MultipartFile file) {
@@ -67,7 +71,16 @@ public class SubmissionService {
                 .userId(savedSubmission.getUserId())
                 .build();
 
+        SendSubmissionNotificationRequest notification = SendSubmissionNotificationRequest.builder()
+                .message("You have received new submission for job offer that you own")
+                .submissionId(savedSubmission.getId())
+                .jobId(job.getId())
+                .userId(savedSubmission.getUserId())
+                .build();
+
         kafkaTemplate.send(submissionTopic.name(), kafkaMessage);
+
+        kafkaNotificationTemplate.send(notificationTopic.name(), notification);
 
         return modelMapper.map(savedSubmission, SubmissionDto.class);
     }
