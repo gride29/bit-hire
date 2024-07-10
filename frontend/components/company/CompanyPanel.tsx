@@ -149,14 +149,15 @@ const CompanyPanel = () => {
 
 	const handleDeleteSubmission = async (submissionId: string) => {
 		try {
-			await axios.delete(
-				`/v1/user/${userData.id}/submissions/${submissionId}`,
+			const response = await axios.delete(
+				`/v1/job-service/submission/deleteSubmissionById/${submissionId}`,
 				{
 					headers: {
 						Authorization: `Bearer ${token}`,
 					},
 				}
 			);
+			console.log(response);
 			setSubmissions((prevSubmissions) =>
 				prevSubmissions.filter((submission) => submission.id !== submissionId)
 			);

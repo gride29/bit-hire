@@ -18,6 +18,7 @@ public class SubmissionDto {
     private String cvFileId;
     private String userId;
     private String jobId;
+    private String jobPosition;
     private String userCode;
     private Integer testCasesPassed;
     private Integer totalTestCases;

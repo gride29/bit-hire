@@ -1,5 +1,6 @@
 package com.gride29.notificationservice.listeners;
 
+import com.gride29.notificationservice.email.exc.EmailException;
 import com.gride29.notificationservice.request.SendNotificationRequest;
 import com.gride29.notificationservice.request.SendSubmissionNotificationRequest;
 import com.gride29.notificationservice.service.NotificationService;
@@ -28,6 +29,11 @@ public class NotificationListener {
     public void consume(final SendSubmissionNotificationRequest request) {
         log.info("Consumed message: {}", request.toString());
         notificationService.saveSubmissionNotification(request);
+        try {
+            notificationService.sendSubmissionNotificationEmail(request);
+        } catch (EmailException e) {
+            log.error("Failed to send email notification", e);
+        }
     }
 
     @Bean

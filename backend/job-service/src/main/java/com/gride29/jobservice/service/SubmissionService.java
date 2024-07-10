@@ -2,7 +2,9 @@ package com.gride29.jobservice.service;
 
 
 import com.gride29.jobservice.client.FileStorageClient;
+import com.gride29.jobservice.client.UserServiceClient;
 import com.gride29.jobservice.dto.SubmissionDto;
+import com.gride29.jobservice.dto.UserDto;
 import com.gride29.jobservice.enums.SubmissionStatus;
 import com.gride29.jobservice.exc.NotFoundException;
 import com.gride29.jobservice.model.Job;
@@ -36,6 +38,7 @@ public class SubmissionService {
     private final NewTopic submissionTopic;
     @Qualifier("notificationTopic")
     private final NewTopic notificationTopic;
+    private final UserServiceClient userServiceClient;
     private final ModelMapper modelMapper;
 
     public SubmissionDto createSubmission(SubmissionCreateRequest request, MultipartFile file) {
@@ -65,6 +68,9 @@ public class SubmissionService {
 
         Submission savedSubmission = submissionRepository.save(submission);
 
+        UserDto user = Optional.ofNullable(userServiceClient.getUserById(job.getUserId()).getBody())
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
         SubmissionKafkaRequest kafkaMessage = SubmissionKafkaRequest.builder()
                 .submissionId(savedSubmission.getId())
                 .jobId(job.getId())
@@ -72,10 +78,16 @@ public class SubmissionService {
                 .build();
 
         SendSubmissionNotificationRequest notification = SendSubmissionNotificationRequest.builder()
-                .message("You have received new submission for job offer that you own")
+                .message("New submission for job " + job.getPosition() + " has been created.")
                 .submissionId(savedSubmission.getId())
                 .jobId(job.getId())
                 .userId(savedSubmission.getUserId())
+                .recruiterEmail(user.getEmail())
+                .recruiterName(user.getUsername())
+                .jobName(job.getPosition())
+                .candidateName(savedSubmission.getName() + " " + savedSubmission.getSurname())
+                .candidateEmail(savedSubmission.getEmail())
+                .candidatePhone(savedSubmission.getPhoneNumber())
                 .build();
 
         kafkaTemplate.send(submissionTopic.name(), kafkaMessage);

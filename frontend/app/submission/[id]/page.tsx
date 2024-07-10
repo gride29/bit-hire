@@ -141,7 +141,6 @@ export default function SubmissionPage({ params }: any) {
 					},
 				}
 			);
-			console.log(response.data, "task");
 			setTaskId(response.data.id);
 			setTaskDescription(response.data.description);
 			setCode(response.data.codeScaffold);
@@ -203,7 +202,7 @@ export default function SubmissionPage({ params }: any) {
 
 	const handleAssignTask = async (selectedTaskId: string) => {
 		try {
-			const response = await axios.get(
+			await axios.get(
 				`/v1/job-service/task/${selectedTaskId}/addSubmission/${submission.id}`,
 				{
 					headers: {
@@ -211,6 +210,24 @@ export default function SubmissionPage({ params }: any) {
 					},
 				}
 			);
+
+			const notificationData = {
+				jobName: submission.jobPosition,
+				submissionId: submission.id,
+				candidateName: submission.name + " " + submission.surname,
+				candidateEmail: submission.email,
+			};
+
+			await axios.post(
+				`/v1/notification/sendTaskAssignmentEmail`,
+				notificationData,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+
 			handleStatusChange(submission.id, "ASSIGN_TASK");
 		} catch (error: any) {
 			if (error.response.status === 400) {
@@ -222,6 +239,7 @@ export default function SubmissionPage({ params }: any) {
 						},
 					}
 				);
+
 				const taskIdToRemove = response.data.id;
 
 				await axios.delete(
@@ -278,7 +296,7 @@ export default function SubmissionPage({ params }: any) {
 					},
 				}
 			);
-			handleStatusChange(submission.id, "TASK_OPENED");
+			handleStatusChange(submission.id, "ASSIGN_TASK");
 		} catch (error) {
 			console.error("Error creating and assigning task:", error);
 		}
