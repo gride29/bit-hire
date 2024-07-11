@@ -1,4 +1,4 @@
-name: Build and Deploy Eureka Server to GKE
+name: Build and Deploy Microservices to GKE
 
 on:
   push:
@@ -26,14 +26,23 @@ jobs:
     - name: Configure Docker for Artifact Registry
       run: gcloud auth configure-docker europe-central2-docker.pkg.dev
 
-    - name: Build Docker image
+    - name: Build Eureka Server Docker image
       run: |
         cd backend/eureka-server
         docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:$GITHUB_SHA .
-
-    - name: Push Docker image to Artifact Registry
+        
+    - name: Push Eureka Server Docker image to Artifact Registry
       run: |
         docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:$GITHUB_SHA
+
+    - name: Build Gateway Docker image
+      run: |
+        cd backend/gateway
+        docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/gateway:$GITHUB_SHA .
+
+    - name: Push Gateway Docker image to Artifact Registry
+      run: |
+        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/gateway:$GITHUB_SHA
 
   deploy:
     runs-on: ubuntu-latest
@@ -62,12 +71,16 @@ jobs:
 
     - name: Replace project ID in Kubernetes deployment YAML
       run: |
-        sed -i 's/my_project_id/${{ secrets.GCP_PROJECT_ID }}/g' backend/eureka-server/eureka-server-deployment.yml
+        sed -i 's/my_project_id/${{ secrets.GCP_PROJECT_ID }}/g' backend/kubernetes_deployment.yml
 
-    - name: Apply Eureka Server Deployment
+    - name: Apply Kubernetes Deployment
       run: |
-        kubectl apply -f backend/eureka-server/eureka-server-deployment.yml
+        kubectl apply -f backend/kubernetes_deployment.yml
 
     - name: Update Eureka Server Image
       run: |
         kubectl set image deployment/eureka-server eureka-server=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:$GITHUB_SHA
+
+    - name: Update Gateway Image
+      run: |
+        kubectl set image deployment/gateway gateway=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/gateway:$GITHUB_SHA
