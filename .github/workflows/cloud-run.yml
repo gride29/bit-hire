@@ -60,6 +60,14 @@ jobs:
     - name: Get GKE credentials
       run: gcloud container clusters get-credentials bit-hire-cluster --region europe-central2 --project ${{ secrets.GCP_PROJECT_ID }}
 
-    - name: Deploy to GKE
+    - name: Replace project ID in Kubernetes deployment YAML
+      run: |
+        sed -i 's/my_project_id/${{ secrets.GCP_PROJECT_ID }}/g' backend/eureka-server/eureka-server-deployment.yml
+
+    - name: Apply Eureka Server Deployment
+      run: |
+        kubectl apply -f backend/eureka-server/eureka-server-deployment.yml
+
+    - name: Update Eureka Server Image
       run: |
         kubectl set image deployment/eureka-server eureka-server=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:$GITHUB_SHA
