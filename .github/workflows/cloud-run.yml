@@ -26,12 +26,11 @@ jobs:
     - name: Build Docker image
       run: |
         cd backend/eureka-server
-        ./mvnw package -DskipTests
-        docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/YOUR_REPO/eureka-server:$GITHUB_SHA .
+        docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:$GITHUB_SHA .
 
     - name: Push Docker image to Artifact Registry
       run: |
-        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/YOUR_REPO/eureka-server:$GITHUB_SHA
+        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:$GITHUB_SHA
 
   deploy:
     runs-on: ubuntu-latest
