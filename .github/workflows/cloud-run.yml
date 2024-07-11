@@ -54,7 +54,7 @@ jobs:
         project_id: ${{ secrets.GCP_PROJECT_ID }}
 
     - name: Get GKE credentials
-      run: gcloud container clusters get-credentials bit-hire-cluster --zone europe-central2-a --project ${{ secrets.GCP_PROJECT_ID }}
+      run: gcloud container clusters get-credentials bit-hire-cluster --region europe-central2 --project ${{ secrets.GCP_PROJECT_ID }}
 
     - name: Deploy to GKE
       run: |
