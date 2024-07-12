@@ -1,3 +1,4 @@
+# Eureka Server Deployment and Service
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -33,6 +34,8 @@ spec:
       port: 8761
       targetPort: 8761
   type: LoadBalancer
+
+# Gateway Deployment and Service
 ---
 apiVersion: apps/v1
 kind: Deployment
