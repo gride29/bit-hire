@@ -16,6 +16,13 @@ spec:
       securityContext:
         fsGroup: 999
         runAsUser: 999
+      initContainers:
+        - name: init-postgres
+          image: busybox
+          command: ["sh", "-c", "mkdir -p /var/lib/postgresql/data/pgdata && chown -R 999:999 /var/lib/postgresql/data"]
+          volumeMounts:
+            - mountPath: /var/lib/postgresql/data
+              name: postgres-data
       containers:
         - name: postgres
           image: postgres:latest
