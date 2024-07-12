@@ -429,11 +429,15 @@ spec:
       labels:
         app: auth-service
     spec:
+      initContainers:
+        - name: init-auth-service
+          image: busybox
+          command: ["sh", "-c", "printenv"]
       containers:
         - name: auth-service
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/auth-service:latest
           ports:
-            - containerPort: 8080
+            - containerPort: 8081  # Change container port to avoid conflict
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
@@ -456,6 +460,6 @@ spec:
     app: auth-service
   ports:
     - protocol: TCP
-      port: 8080
-      targetPort: 8080
+      port: 0  # Use a random port
+      targetPort: 8081  # Match the container port
   type: LoadBalancer
