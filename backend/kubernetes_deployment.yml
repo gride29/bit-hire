@@ -29,8 +29,11 @@ spec:
           ports:
             - containerPort: 5432
           volumeMounts:
-            - mountPath: /var/lib/postgresql/data
+            - mountPath: /var/lib/postgresql/data/pgdata
               name: postgres-data
+          env:
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
       volumes:
         - name: postgres-data
           persistentVolumeClaim:
@@ -85,7 +88,7 @@ spec:
             - name: ALLOW_ANONYMOUS_LOGIN
               value: "yes"
           volumeMounts:
-            - mountPath: /bitnami
+            - mountPath: /bitnami/zookeeper
               name: zookeeper-data
       volumes:
         - name: zookeeper-data
@@ -153,7 +156,7 @@ spec:
             - name: KAFKA_ZOOKEEPER_CONNECT
               value: zookeeper:2181
           volumeMounts:
-            - mountPath: /bitnami
+            - mountPath: /bitnami/kafka
               name: kafka-data
       volumes:
         - name: kafka-data
