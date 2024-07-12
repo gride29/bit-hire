@@ -437,6 +437,8 @@ spec:
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+            - name: SPRING_CONFIG_IMPORT
+              value: configserver:http://config-server:8888/
           resources:
             requests:
               cpu: "100m"
