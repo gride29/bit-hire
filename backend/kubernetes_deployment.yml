@@ -30,7 +30,7 @@ spec:
     app: eureka-server
   ports:
     - protocol: TCP
-      port: 80
+      port: 8761
       targetPort: 8761
   type: LoadBalancer
 ---
@@ -66,6 +66,6 @@ spec:
     app: gateway
   ports:
     - protocol: TCP
-      port: 80
+      port: 8080
       targetPort: 8080
   type: LoadBalancer
