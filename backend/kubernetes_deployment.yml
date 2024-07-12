@@ -429,20 +429,16 @@ spec:
       labels:
         app: auth-service
     spec:
-      initContainers:
-        - name: init-auth-service
-          image: busybox
-          command: ["sh", "-c", "printenv"]
       containers:
         - name: auth-service
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/auth-service:latest
           ports:
-            - containerPort: 8081 
+            - containerPort: 8081
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
             - name: SPRING_CONFIG_IMPORT
-              value: configserver:http://config-server:8888/
+              value: configserver:http://config-server.default.svc.cluster.local:8888/
           resources:
             requests:
               cpu: "100m"
