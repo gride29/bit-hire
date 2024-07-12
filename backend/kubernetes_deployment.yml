@@ -19,10 +19,17 @@ spec:
       initContainers:
         - name: init-postgres
           image: busybox
-          command: ["sh", "-c", "mkdir -p /var/lib/postgresql/data/pgdata && chown -R 999:999 /var/lib/postgresql/data"]
+          command: ["sh", "-c", "mkdir -p /var/lib/postgresql/data/pgdata && chown -R 999:999 /var/lib/postgresql/data/pgdata"]
           volumeMounts:
             - mountPath: /var/lib/postgresql/data
               name: postgres-data
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "100m"
+              memory: "128Mi"
       containers:
         - name: postgres
           image: postgres:latest
@@ -38,8 +45,15 @@ spec:
           ports:
             - containerPort: 5432
           volumeMounts:
-            - mountPath: /var/lib/postgresql/data/pgdata
+            - mountPath: /var/lib/postgresql/data
               name: postgres-data
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
       volumes:
         - name: postgres-data
           persistentVolumeClaim:
@@ -97,6 +111,13 @@ spec:
             - mountPath: /bitnami/zookeeper
               name: zookeeper-data
               subPath: zookeeper
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
       volumes:
         - name: zookeeper-data
           persistentVolumeClaim:
@@ -167,6 +188,13 @@ spec:
             - mountPath: /bitnami/kafka
               name: kafka-data
               subPath: kafka
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
       volumes:
         - name: kafka-data
           persistentVolumeClaim:
@@ -227,6 +255,13 @@ spec:
               value: kafka:9093
             - name: KAFKA_CLUSTERS_0_ZOOKEEPER
               value: zookeeper:2181
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "100m"
+              memory: "128Mi"
 ---
 apiVersion: v1
 kind: Service
@@ -264,6 +299,13 @@ spec:
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
 ---
 apiVersion: v1
 kind: Service
@@ -302,6 +344,13 @@ spec:
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
 ---
 apiVersion: v1
 kind: Service
@@ -343,6 +392,13 @@ spec:
                 secretKeyRef:
                   name: bithire-config-server-token
                   key: BIT_HIRE_CONFIG_SERVER_TOKEN
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
 ---
 apiVersion: v1
 kind: Service
