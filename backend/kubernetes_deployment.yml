@@ -26,14 +26,13 @@ spec:
               value: "55"
             - name: POSTGRES_DB
               value: "microservice"
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
           ports:
             - containerPort: 5432
           volumeMounts:
             - mountPath: /var/lib/postgresql/data/pgdata
               name: postgres-data
-          env:
-            - name: PGDATA
-              value: /var/lib/postgresql/data/pgdata
       volumes:
         - name: postgres-data
           persistentVolumeClaim:
@@ -90,6 +89,7 @@ spec:
           volumeMounts:
             - mountPath: /bitnami/zookeeper
               name: zookeeper-data
+              subPath: zookeeper
       volumes:
         - name: zookeeper-data
           persistentVolumeClaim:
@@ -140,6 +140,7 @@ spec:
           image: bitnami/kafka:2-debian-10
           ports:
             - containerPort: 9092
+            - containerPort: 9093
           env:
             - name: KAFKA_CFG_ZOOKEEPER_CONNECT
               value: zookeeper:2181
@@ -158,6 +159,7 @@ spec:
           volumeMounts:
             - mountPath: /bitnami/kafka
               name: kafka-data
+              subPath: kafka
       volumes:
         - name: kafka-data
           persistentVolumeClaim:
@@ -169,9 +171,15 @@ metadata:
   name: kafka
 spec:
   ports:
-    - port: 9092
+    - name: inside
+      port: 9093
+      targetPort: 9093
+    - name: outside
+      port: 9092
+      targetPort: 9092
   selector:
     app: kafka
+  type: LoadBalancer
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
