@@ -72,3 +72,44 @@ spec:
       port: 8080
       targetPort: 8080
   type: LoadBalancer
+
+# Config Server Deployment and Service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: config-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: config-server
+  template:
+    metadata:
+      labels:
+        app: config-server
+    spec:
+      containers:
+        - name: config-server
+          image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/config-server:latest
+          ports:
+            - containerPort: 8888
+          env:
+            - name: BIT_HIRE_CONFIG_SERVER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bithire-config-server-token
+                  key: BIT_HIRE_CONFIG_SERVER_TOKEN
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: config-server
+spec:
+  selector:
+    app: config-server
+  ports:
+    - protocol: TCP
+      port: 8888
+      targetPort: 8888
+  type: LoadBalancer
