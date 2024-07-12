@@ -26,6 +26,7 @@ kind: Service
 metadata:
   name: eureka-server
 spec:
+  type: LoadBalancer
   ports:
     - port: 80
       targetPort: 8761
@@ -60,6 +61,7 @@ kind: Service
 metadata:
   name: gateway
 spec:
+  type: LoadBalancer
   ports:
     - port: 80
       targetPort: 8080
