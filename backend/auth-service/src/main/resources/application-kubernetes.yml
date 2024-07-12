@@ -1,0 +1,17 @@
+server:
+  port: 0
+
+application-title: Auth Service
+
+spring:
+  application:
+    name: auth-service
+  config:
+    import: configserver:http://config-server:8888/
+
+logging:
+  level:
+    org:
+      springframework:
+        web: DEBUG
+        security: DEBUG
