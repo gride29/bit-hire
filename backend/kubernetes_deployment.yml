@@ -13,6 +13,9 @@ spec:
       labels:
         app: postgres
     spec:
+      securityContext:
+        fsGroup: 999
+        runAsUser: 999
       containers:
         - name: postgres
           image: postgres:latest
@@ -70,6 +73,9 @@ spec:
       labels:
         app: zookeeper
     spec:
+      securityContext:
+        fsGroup: 1001
+        runAsUser: 1001
       containers:
         - name: zookeeper
           image: bitnami/zookeeper:3
@@ -123,6 +129,9 @@ spec:
       labels:
         app: kafka
     spec:
+      securityContext:
+        fsGroup: 1001
+        runAsUser: 1001
       containers:
         - name: kafka
           image: bitnami/kafka:2-debian-10
@@ -207,7 +216,7 @@ metadata:
   name: kafka-ui
 spec:
   ports:
-    - port: 8080
+    - port: 9090
       targetPort: 8080
   selector:
     app: kafka-ui
