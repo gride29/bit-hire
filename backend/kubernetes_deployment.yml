@@ -434,6 +434,9 @@ spec:
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/auth-service:latest
           ports:
             - containerPort: 8080
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: kubernetes
           resources:
             requests:
               cpu: "100m"
