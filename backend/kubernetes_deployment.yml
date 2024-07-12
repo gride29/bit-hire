@@ -26,12 +26,13 @@ kind: Service
 metadata:
   name: eureka-server
 spec:
-  type: LoadBalancer
-  ports:
-    - port: 80
-      targetPort: 8761
   selector:
     app: eureka-server
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8761
+  type: LoadBalancer
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -61,9 +62,10 @@ kind: Service
 metadata:
   name: gateway
 spec:
-  type: LoadBalancer
-  ports:
-    - port: 80
-      targetPort: 8080
   selector:
     app: gateway
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: LoadBalancer
