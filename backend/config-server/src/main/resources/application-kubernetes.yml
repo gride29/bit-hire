@@ -10,7 +10,7 @@ spring:
           uri: https://github.com/gride29/bit-hire
           username: gride29
           password: ${BIT_HIRE_CONFIG_SERVER_TOKEN}
-          search-paths: backend/config
+          search-paths: backend/config/kubernetes
           default-label: master
 
 server:
