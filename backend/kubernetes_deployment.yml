@@ -397,8 +397,6 @@ spec:
                 secretKeyRef:
                   name: bithire-config-server-token
                   key: BIT_HIRE_CONFIG_SERVER_TOKEN
-            - name: SPRING_PROFILES_ACTIVE
-              value: kubernetes
           resources:
             requests:
               cpu: "100m"

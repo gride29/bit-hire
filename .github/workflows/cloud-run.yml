@@ -91,6 +91,10 @@ jobs:
       run: |
         sed -i 's/my_project_id/${{ secrets.GCP_PROJECT_ID }}/g' backend/kubernetes_deployment.yml
 
+    - name: Replace path in application.properties
+      run: |
+        sed -i 's#backend/config#backend/config/kubernetes#g' backend/config-server/src/main/resources/application.properties
+
     - name: Apply Kubernetes Deployment
       run: |
         kubectl apply -f backend/kubernetes_deployment.yml
