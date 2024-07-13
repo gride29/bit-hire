@@ -48,9 +48,14 @@ jobs:
       run: |
         sed -i 's#backend/config#backend/config/kubernetes#g' backend/config-server/src/main/resources/application.properties
   
-    - name: Replace localhost in application.properties for auth-service
+    - name: Replace localhost in application.properties for auth-service and user-service
       run: |
         sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/auth-service/src/main/resources/application.properties
+        sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/user-service/src/main/resources/application.properties
+
+    - name: Replace Kafka bootstrap servers in application.properties for user-service
+      run: |
+        sed -i 's/spring.kafka.consumer.bootstrap-servers=localhost:9092/spring.kafka.consumer.bootstrap-servers=kafka:9092/' backend/user-service/src/main/resources/application.properties
 
     - name: Build Config Server Docker image
       run: |
