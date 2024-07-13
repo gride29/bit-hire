@@ -82,6 +82,15 @@ jobs:
       run: |
         docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/auth-service:$GITHUB_SHA
 
+    - name: Build User Service Docker image
+      run: |
+        cd backend/user-service
+        docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/user-service:$GITHUB_SHA .
+
+    - name: Push User Service Docker image to Artifact Registry
+      run: |
+        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/user-service:$GITHUB_SHA
+
   deploy:
     runs-on: ubuntu-latest
     needs: build-and-push
@@ -130,3 +139,7 @@ jobs:
     - name: Update Auth Service Image
       run: |
         kubectl set image deployment/auth-service auth-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/auth-service:$GITHUB_SHA
+
+    - name: Update User Service Image
+      run: |
+        kubectl set image deployment/user-service user-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/user-service:$GITHUB_SHA
