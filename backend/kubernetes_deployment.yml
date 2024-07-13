@@ -440,8 +440,6 @@ spec:
           ports:
             - containerPort: 8081
           env:
-            - name: SPRING_PROFILES_ACTIVE
-              value: kubernetes
             - name: SPRING_CONFIG_IMPORT
               value: configserver:http://config-server:8888/
           resources:

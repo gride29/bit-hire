@@ -95,6 +95,10 @@ jobs:
       run: |
         sed -i 's#backend/config#backend/config/kubernetes#g' backend/config-server/src/main/resources/application.properties
 
+    - name: Replace localhost in application.properties for auth-service
+      run: |
+        sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/auth-service/src/main/resources/application.properties
+
     - name: Apply Kubernetes Deployment
       run: |
         kubectl apply -f backend/kubernetes_deployment.yml
