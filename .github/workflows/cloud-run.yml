@@ -55,6 +55,8 @@ jobs:
     
     - name: Set active Kubernetes profile in application.properties for auth-service and user-service
       run: |
+        echo '' >> backend/auth-service/src/main/resources/application.properties
+        echo '' >> backend/user-service/src/main/resources/application.properties
         echo 'spring.profiles.active=kubernetes' >> backend/auth-service/src/main/resources/application.properties
         echo 'spring.profiles.active=kubernetes' >> backend/user-service/src/main/resources/application.properties    
 
