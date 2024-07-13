@@ -19,7 +19,12 @@ spec:
       initContainers:
         - name: init-postgres
           image: busybox
-          command: ["sh", "-c", "mkdir -p /var/lib/postgresql/data/pgdata && chown -R 999:999 /var/lib/postgresql/data/pgdata"]
+          command:
+            [
+              "sh",
+              "-c",
+              "mkdir -p /var/lib/postgresql/data/pgdata && chown -R 999:999 /var/lib/postgresql/data/pgdata",
+            ]
           volumeMounts:
             - mountPath: /var/lib/postgresql/data
               name: postgres-data
@@ -392,6 +397,8 @@ spec:
                 secretKeyRef:
                   name: bithire-config-server-token
                   key: BIT_HIRE_CONFIG_SERVER_TOKEN
+            - name: SPRING_PROFILES_ACTIVE
+              value: kubernetes
           resources:
             requests:
               cpu: "100m"
@@ -438,7 +445,7 @@ spec:
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
             - name: SPRING_CONFIG_IMPORT
-              value: configserver:http://config-server.default.svc.cluster.local:8888/
+              value: configserver:http://config-server:8888/
           resources:
             requests:
               cpu: "100m"
