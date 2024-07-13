@@ -1,0 +1,21 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database: postgresql
+  datasource:
+    url: jdbc:postgresql://postgres:5432/microservice
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:55}
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    service-url:
+      default-zone: ${EUREKA_URI:http://eureka-server:8761/eureka}
+
+application:
+  description: BitHire Application
+  license: API Licence
+  version: 1.0

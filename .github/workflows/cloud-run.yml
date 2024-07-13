@@ -44,7 +44,7 @@ jobs:
       run: |
         docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/gateway:$GITHUB_SHA
 
-    - name: Replace path in application.properties
+    - name: Replace path in application.properties for config-server
       run: |
         sed -i 's#backend/config#backend/config/kubernetes#g' backend/config-server/src/main/resources/application.properties
   
