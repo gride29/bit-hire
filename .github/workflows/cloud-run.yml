@@ -44,6 +44,14 @@ jobs:
       run: |
         docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/gateway:$GITHUB_SHA
 
+    - name: Replace path in application.properties
+      run: |
+        sed -i 's#backend/config#backend/config/kubernetes#g' backend/config-server/src/main/resources/application.properties
+  
+    - name: Replace localhost in application.properties for auth-service
+      run: |
+        sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/auth-service/src/main/resources/application.properties
+
     - name: Build Config Server Docker image
       run: |
         cd backend/config-server
@@ -90,14 +98,6 @@ jobs:
     - name: Replace project ID in Kubernetes deployment YAML
       run: |
         sed -i 's/my_project_id/${{ secrets.GCP_PROJECT_ID }}/g' backend/kubernetes_deployment.yml
-
-    - name: Replace path in application.properties
-      run: |
-        sed -i 's#backend/config#backend/config/kubernetes#g' backend/config-server/src/main/resources/application.properties
-
-    - name: Replace localhost in application.properties for auth-service
-      run: |
-        sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/auth-service/src/main/resources/application.properties
 
     - name: Apply Kubernetes Deployment
       run: |
