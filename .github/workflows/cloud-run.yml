@@ -52,6 +52,11 @@ jobs:
       run: |
         sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/auth-service/src/main/resources/application.properties
         sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/user-service/src/main/resources/application.properties
+    
+    - name: Set active Kubernetes profile in application.properties for auth-service and user-service
+      run: |
+        echo 'spring.profiles.active=kubernetes' >> backend/auth-service/src/main/resources/application.properties
+        echo 'spring.profiles.active=kubernetes' >> backend/user-service/src/main/resources/application.properties    
 
     - name: Replace Kafka bootstrap servers in application.properties for user-service
       run: |
