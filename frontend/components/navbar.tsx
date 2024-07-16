@@ -29,7 +29,7 @@ import {
 	DropdownMenu,
 	DropdownItem,
 	DropdownSection,
-} from "@nextui-org/react";
+} from "@nextui-org/dropdown";
 
 import { FaArrowDown, FaUser } from "react-icons/fa";
 import { BiNetworkChart } from "react-icons/bi";
