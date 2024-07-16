@@ -26,6 +26,19 @@ jobs:
     - name: Configure Docker for Artifact Registry
       run: gcloud auth configure-docker europe-central2-docker.pkg.dev
 
+    - name: Replace localhost:8080 with gateway:8080 in next.config.js
+      run: |
+        sed -i 's#http://localhost:8080#http://gateway:8080#g' frontend/next.config.js
+
+    - name: Build Frontend Docker image
+      run: |
+        cd frontend
+        docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/frontend:$GITHUB_SHA .
+
+    - name: Push Frontend Docker image to Artifact Registry
+      run: |
+        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/frontend:$GITHUB_SHA
+
     - name: Build Eureka Server Docker image
       run: |
         cd backend/eureka-server
@@ -193,3 +206,7 @@ jobs:
     - name: Update File Storage Image
       run: |
         kubectl set image deployment/file-storage file-storage=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/file-storage:$GITHUB_SHA
+
+    - name: Update Frontend Image
+      run: |
+        kubectl set image deployment/frontend frontend=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/frontend:$GITHUB_SHA
