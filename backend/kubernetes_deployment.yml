@@ -1,10 +1,11 @@
-# Postgres Deployment and Service
+# Postgres StatefulSet and Service
 ---
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: postgres
 spec:
+  serviceName: "postgres"
   replicas: 1
   selector:
     matchLabels:
@@ -60,10 +61,14 @@ spec:
             limits:
               cpu: "200m"
               memory: "256Mi"
-      volumes:
-        - name: postgres-data
-          persistentVolumeClaim:
-            claimName: postgres-pvc
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+      spec:
+        accessModes: [ "ReadWriteOnce" ]
+        resources:
+          requests:
+            storage: 5Gi
 ---
 apiVersion: v1
 kind: Service
@@ -74,17 +79,7 @@ spec:
     - port: 5432
   selector:
     app: postgres
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: postgres-pvc
-spec:
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 5Gi
+  clusterIP: None
 
 # Zookeeper Deployment and Service
 ---
@@ -509,4 +504,61 @@ spec:
     - protocol: TCP
       port: 8082
       targetPort: 8082
+  type: LoadBalancer
+
+# Job Service Deployment and Service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: job-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: job-service
+  template:
+    metadata:
+      labels:
+        app: job-service
+    spec:
+      containers:
+        - name: job-service
+          image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/job-service:latest
+          ports:
+            - containerPort: 8083
+          env:
+            - name: SPRING_CONFIG_IMPORT
+              value: configserver:http://config-server:8888/
+            - name: SPRING_PROFILES_ACTIVE
+              value: kubernetes
+            - name: JEDIS_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: jedis-secret
+                  key: JEDIS_HOST
+            - name: JEDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: jedis-secret
+                  key: JEDIS_PASSWORD
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: job-service
+spec:
+  selector:
+    app: job-service
+  ports:
+    - protocol: TCP
+      port: 8083
+      targetPort: 8083
   type: LoadBalancer
