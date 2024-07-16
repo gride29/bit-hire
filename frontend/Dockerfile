@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install the dependencies using npm ci
-RUN npm ci
+RUN npm install
 
 # Copy the rest of the application code
 COPY . .
