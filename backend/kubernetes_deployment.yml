@@ -1,11 +1,10 @@
-# Postgres StatefulSet and Service
+# Postgres Deployment and Service
 ---
 apiVersion: apps/v1
-kind: StatefulSet
+kind: Deployment
 metadata:
   name: postgres
 spec:
-  serviceName: "postgres"
   replicas: 1
   selector:
     matchLabels:
@@ -61,14 +60,10 @@ spec:
             limits:
               cpu: "200m"
               memory: "256Mi"
-  volumeClaimTemplates:
-    - metadata:
-        name: postgres-data
-      spec:
-        accessModes: [ "ReadWriteOnce" ]
-        resources:
-          requests:
-            storage: 5Gi
+      volumes:
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: postgres-pvc
 ---
 apiVersion: v1
 kind: Service
@@ -79,7 +74,17 @@ spec:
     - port: 5432
   selector:
     app: postgres
-  clusterIP: None
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
 
 # Zookeeper Deployment and Service
 ---
