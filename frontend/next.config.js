@@ -14,7 +14,6 @@ const nextConfig = {
 		config.resolve.alias["@"] = path.resolve(__dirname);
 		return config;
 	},
-	output: "standalone",
 };
 
 module.exports = nextConfig;
