@@ -13,6 +13,9 @@ RUN npm ci
 # Copy the rest of your app's source code from your host to your image filesystem.
 COPY . .
 
+# List the contents of the /app directory before building the app
+RUN echo "Contents of /app before npm run build:" && ls -la /app && ls -la
+
 # Build the Next.js application
 RUN npm run build
 
