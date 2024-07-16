@@ -20,17 +20,15 @@
 			}
 		],
 		"paths": {
-			"@/*": ["./*"]
-		}
+			"@/*": ["./*"],
+			"@/components/*": ["components/*"],
+			"@/constants/*": ["constants/*"],
+			"@/lib/*": ["lib/*"],
+			"@/schema/*": ["schema/*"],
+			"@/types/*": ["types/*"]
+		},
+		"baseUrl": "."
 	},
 	"include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-	"exclude": ["node_modules"],
-	"baseUrl": ".",
-	"paths": {
-		"@/components/*": ["components/*"],
-		"@/constants/*": ["constants/*"],
-		"@/lib/*": ["lib/*"],
-		"@/schema/*": ["schema/*"],
-		"@/types/*": ["types/*"]
-	}
+	"exclude": ["node_modules"]
 }
