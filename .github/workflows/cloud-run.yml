@@ -76,7 +76,6 @@ jobs:
         echo '' >> backend/job-service/src/main/resources/application.properties
         echo '' >> backend/notification-service/src/main/resources/application.properties
         echo '' >> backend/file-storage/src/main/resources/application.properties
-
         echo 'spring.profiles.active=kubernetes' >> backend/auth-service/src/main/resources/application.properties
         echo 'spring.profiles.active=kubernetes' >> backend/user-service/src/main/resources/application.properties    
         echo 'spring.profiles.active=kubernetes' >> backend/job-service/src/main/resources/application.properties 
