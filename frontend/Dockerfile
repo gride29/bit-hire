@@ -1,23 +1,34 @@
-# Use the official Node.js 16 Alpine image as the base
-FROM node:20-alpine
+# Stage 1: Building the app
+FROM node:20-alpine AS builder
 
-# Set the working directory in the container
+# Set the working directory in the Docker container
 WORKDIR /app
 
-# Copy the package.json and package-lock.json files
+# Copy the package.json and package-lock.json (or yarn.lock) files
 COPY package*.json ./
 
-# Install the dependencies
-RUN npm ci 
+# Install dependencies
+RUN npm ci
 
-# Copy the rest of the application code
+# Copy the rest of your app's source code from your host to your image filesystem.
 COPY . .
 
-# Build the Next.js app
+# Build the Next.js application
 RUN npm run build
 
-# Expose the desired port
+# Stage 2: Run the app in production mode
+FROM node:20-alpine AS runner
+WORKDIR /app
+
+# Copy the build output from the builder stage
+COPY --from=builder /app/next.config.js ./
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
+
+# Expose the port Next.js runs on
 EXPOSE 3000
 
-# Set the command to start the app
+# Command to run the app
 CMD ["npm", "start"]

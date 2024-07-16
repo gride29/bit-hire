@@ -39,7 +39,7 @@ import { useAuth } from "@/components/auth/AuthContext";
 import { useRouter } from "next/navigation";
 import { getCookie } from "cookies-next";
 
-export const Navbar = () => {
+export default function Navbar() {
 	const [isMenuOpen, setIsMenuOpen] = React.useState(false);
 	const { authToken, logout, isCompanyUser }: any = useAuth();
 	const router = useRouter();
@@ -298,4 +298,4 @@ export const Navbar = () => {
 			</NavbarMenu>
 		</NextUINavbar>
 	);
-};
+}
