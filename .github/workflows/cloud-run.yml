@@ -48,21 +48,25 @@ jobs:
       run: |
         sed -i 's#backend/config#backend/config/kubernetes#g' backend/config-server/src/main/resources/application.properties
   
-    - name: Replace localhost in application.properties for auth-service and user-service
+    - name: Replace localhost in application.properties for auth-service / user-service / job-service
       run: |
         sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/auth-service/src/main/resources/application.properties
         sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/user-service/src/main/resources/application.properties
+        sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/job-service/src/main/resources/application.properties
     
-    - name: Set active Kubernetes profile in application.properties for auth-service and user-service
+    - name: Set active Kubernetes profile in application.properties for auth-service / user-service / job-service
       run: |
         echo '' >> backend/auth-service/src/main/resources/application.properties
         echo '' >> backend/user-service/src/main/resources/application.properties
+        echo '' >> backend/job-service/src/main/resources/application.properties
         echo 'spring.profiles.active=kubernetes' >> backend/auth-service/src/main/resources/application.properties
         echo 'spring.profiles.active=kubernetes' >> backend/user-service/src/main/resources/application.properties    
+        echo 'spring.profiles.active=kubernetes' >> backend/job-service/src/main/resources/application.properties    
 
-    - name: Replace Kafka bootstrap servers in application.properties for user-service
+    - name: Replace Kafka bootstrap servers in application.properties for user-service and job-service
       run: |
         sed -i 's/spring.kafka.consumer.bootstrap-servers=localhost:9092/spring.kafka.consumer.bootstrap-servers=kafka:9092/' backend/user-service/src/main/resources/application.properties
+        sed -i 's/spring.kafka.producer.bootstrap-servers=localhost:9092/spring.kafka.producer.bootstrap-servers=kafka:9092/' backend/job-service/src/main/resources/application.properties
 
     - name: Build Config Server Docker image
       run: |
