@@ -10,8 +10,8 @@ const nextConfig = {
 			},
 		];
 	},
-	webpack: (config, { isServer }) => {
-		config.resolve.alias["@"] = path.join(__dirname, "src");
+	webpack: (config) => {
+		config.resolve.alias["@"] = path.resolve(__dirname);
 		return config;
 	},
 	output: "standalone",

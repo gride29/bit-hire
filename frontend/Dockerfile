@@ -17,7 +17,7 @@ COPY . .
 RUN echo "Contents of /app before npm run build:" && ls -la /app && ls -la
 
 # Build the Next.js application
-RUN npm run build
+RUN npm install --production=false && npm run build && npm ci
 
 # Stage 2: Run the app in production mode
 FROM node:20-alpine AS runner
