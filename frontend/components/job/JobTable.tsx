@@ -15,6 +15,7 @@ import {
 	ModalBody,
 	ModalFooter,
 	ModalContent,
+	Spinner,
 } from "@nextui-org/react";
 import { FaHeart } from "react-icons/fa";
 import { useRouter } from "next/navigation";
@@ -307,7 +308,7 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 						</TableColumn>
 					))}
 				</TableHeader>
-				<TableBody emptyContent={"Brak ofert"} items={items}>
+				<TableBody emptyContent={<Spinner size="lg" />} items={items}>
 					{items.map((item) => (
 						<TableRow
 							key={item.id}

@@ -10,6 +10,7 @@ import {
 	Checkbox,
 	Button,
 	Slider,
+	Spinner,
 } from "@nextui-org/react";
 import axios from "axios";
 import { getCookie } from "cookies-next";
@@ -211,7 +212,11 @@ const JobPostOfferForm = () => {
 	};
 
 	if (isLoading) {
-		return <div>Loading...</div>;
+		return (
+			<div>
+				<Spinner size="lg" />
+			</div>
+		);
 	}
 
 	return (

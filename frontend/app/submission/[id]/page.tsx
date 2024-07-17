@@ -18,6 +18,7 @@ import {
 	ModalBody,
 	ModalFooter,
 	ModalContent,
+	Spinner,
 } from "@nextui-org/react";
 import { getCookie } from "cookies-next";
 import { title } from "@/components/primitives";
@@ -350,7 +351,7 @@ export default function SubmissionPage({ params }: any) {
 	if (!submission) {
 		return (
 			<div className="flex justify-center items-center h-screen">
-				Ładowanie...
+				<Spinner size="lg" />
 			</div>
 		);
 	}

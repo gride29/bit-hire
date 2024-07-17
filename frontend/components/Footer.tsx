@@ -11,9 +11,9 @@ export default function Footer() {
 				<Divider />
 				<div className="flex justify-between items-center py-10">
 					<div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4">
-						<Link href="/terms">Polityka prywatności</Link>
-						<Link href="/careers">Regulamin</Link>
-						<Link href="/contact">Kontakt</Link>
+						<Link href="/">Polityka prywatności</Link>
+						<Link href="/">Regulamin</Link>
+						<Link href="/">Kontakt</Link>
 					</div>
 					<NextLink href="https://github.com/gride29">
 						<div className="flex items-center space-x-2 cursor-pointer">

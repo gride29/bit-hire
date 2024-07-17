@@ -16,6 +16,7 @@ import {
 	TableRow,
 	TableCell,
 	Divider,
+	Spinner,
 } from "@nextui-org/react";
 import axios from "axios";
 import { getCookie } from "cookies-next";
@@ -27,6 +28,8 @@ const UserProfile = () => {
 	const [favoriteJobs, setFavoriteJobs] = useState([] as any[]);
 	const [submissions, setSubmissions] = useState([] as any[]);
 	const [isEditing, setIsEditing] = useState(false);
+	const [isLoadingFavoriteJobs, setIsLoadingFavoriteJobs] = useState(true);
+	const [isLoadingSubmissions, setIsLoadingSubmissions] = useState(true);
 	const token = getCookie("authToken");
 	const username = getCookie("username");
 	const router = useRouter();
@@ -51,8 +54,8 @@ const UserProfile = () => {
 					}
 				);
 				setUserData(userData.data);
-				fetchFavoriteJobs(userData.data.id);
-				fetchUserSubmissions(userData.data.id);
+				await fetchFavoriteJobs(userData.data.id);
+				await fetchUserSubmissions(userData.data.id);
 			} catch (error) {
 				console.error("Error fetching user data:", error);
 			}
@@ -65,15 +68,18 @@ const UserProfile = () => {
 
 	const fetchFavoriteJobs = async (userId: string) => {
 		try {
+			setIsLoadingFavoriteJobs(true);
 			const response = await axios.get(`/v1/user/${userId}/favorites`, {
 				headers: {
 					Authorization: `Bearer ${token}`,
 				},
 			});
 			const favoriteJobIds = response.data;
-			fetchAllJobs(favoriteJobIds);
+			await fetchAllJobs(favoriteJobIds);
 		} catch (error) {
 			console.error("Error fetching favorite jobs:", error);
+		} finally {
+			setIsLoadingFavoriteJobs(false);
 		}
 	};
 
@@ -92,6 +98,7 @@ const UserProfile = () => {
 
 	const fetchUserSubmissions = async (userId: string) => {
 		try {
+			setIsLoadingSubmissions(true);
 			const response = await axios.get(
 				`/v1/user/getUserSubmissions/${userId}`,
 				{
@@ -123,6 +130,8 @@ const UserProfile = () => {
 		} catch (error) {
 			console.log(error);
 			console.error("Error fetching user submissions:", error);
+		} finally {
+			setIsLoadingSubmissions(false);
 		}
 	};
 
@@ -217,7 +226,11 @@ const UserProfile = () => {
 	};
 
 	if (!userData) {
-		return <h1>Ładowanie...</h1>;
+		return (
+			<div className="flex items-center justify-center min-h-screen">
+				<Spinner size="lg" />
+			</div>
+		);
 	}
 
 	return (
@@ -392,7 +405,9 @@ const UserProfile = () => {
 				)}
 				<Divider className="mt-12 mb-10" />
 				<h2 className="text-2xl font-bold ml-1.5">Ulubione Oferty Pracy</h2>
-				{favoriteJobs.length === 0 ? (
+				{isLoadingFavoriteJobs ? (
+					<Spinner size="lg" />
+				) : favoriteJobs.length === 0 ? (
 					<p className="mt-2 ml-1.5">Brak ulubionych ofert pracy</p>
 				) : (
 					<Table className="mt-4" aria-label="Ulubione Oferty Pracy">
@@ -439,7 +454,9 @@ const UserProfile = () => {
 				)}
 				<Divider className="mt-12 mb-10" />
 				<h2 className="text-2xl font-bold ml-1.5">Twoje Aplikacje</h2>
-				{submissions.length === 0 ? (
+				{isLoadingSubmissions ? (
+					<Spinner size="lg" />
+				) : submissions.length === 0 ? (
 					<p className="mt-2 ml-1.5">Brak aplikacji</p>
 				) : (
 					<Table className="mt-4" aria-label="Aplikacje">

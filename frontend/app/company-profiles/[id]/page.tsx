@@ -14,6 +14,7 @@ import {
 	TableCell,
 	TableHeader,
 	TableRow,
+	Spinner,
 } from "@nextui-org/react";
 import { useRouter } from "next/navigation";
 
@@ -54,7 +55,11 @@ export default function CompanyProfilePage({ params }: any) {
 	}, [id]);
 
 	if (!company) {
-		return <div>Loading...</div>;
+		return (
+			<div>
+				<Spinner size="lg" />
+			</div>
+		);
 	}
 
 	const handleRowClick = (jobId: string) => {

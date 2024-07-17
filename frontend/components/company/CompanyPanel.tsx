@@ -24,6 +24,7 @@ import {
 	DropdownMenu,
 	DropdownItem,
 	DropdownTrigger,
+	Spinner,
 } from "@nextui-org/react";
 import axios from "axios";
 import { getCookie } from "cookies-next";
@@ -53,6 +54,8 @@ const CompanyPanel = () => {
 	});
 	const [isEditModalVisible, setIsEditModalVisible] = useState(false);
 	const [selectedStatus, setSelectedStatus] = useState("");
+	const [isLoadingPublishedJobs, setIsLoadingPublishedJobs] = useState(true);
+	const [isLoadingSubmissions, setIsLoadingSubmissions] = useState(true);
 	const token = getCookie("authToken");
 	const username = getCookie("username");
 	const router = useRouter();
@@ -77,8 +80,8 @@ const CompanyPanel = () => {
 					}
 				);
 				setUserData(userData.data);
-				fetchPublishedJobs(userData.data.id);
-				fetchJobSubmissions(userData.data.id);
+				await fetchPublishedJobs(userData.data.id);
+				await fetchJobSubmissions(userData.data.id);
 			} catch (error) {
 				console.error("Error fetching user data:", error);
 			}
@@ -91,6 +94,7 @@ const CompanyPanel = () => {
 
 	const fetchPublishedJobs = async (userId: string) => {
 		try {
+			setIsLoadingPublishedJobs(true);
 			const response = await axios.get(
 				`/v1/job-service/job/getJobsByUserId/${userId}`,
 				{
@@ -102,11 +106,14 @@ const CompanyPanel = () => {
 			setPublishedJobs(response.data);
 		} catch (error) {
 			console.error("Error fetching published jobs:", error);
+		} finally {
+			setIsLoadingPublishedJobs(false);
 		}
 	};
 
 	const fetchJobSubmissions = async (userId: string) => {
 		try {
+			setIsLoadingSubmissions(true);
 			const response = await axios.get(
 				`/v1/job-service/submission/getSubmissionsByCompanyId/${userId}`,
 				{
@@ -144,6 +151,8 @@ const CompanyPanel = () => {
 		} catch (error) {
 			console.log(error);
 			console.error("Error fetching job submissions:", error);
+		} finally {
+			setIsLoadingSubmissions(false);
 		}
 	};
 
@@ -236,7 +245,11 @@ const CompanyPanel = () => {
 	};
 
 	if (!userData) {
-		return <h1>Ładowanie...</h1>;
+		return (
+			<div className="flex items-center justify-center min-h-screen">
+				<Spinner size="lg" />
+			</div>
+		);
 	}
 
 	return (
@@ -372,7 +385,9 @@ const CompanyPanel = () => {
 					<h2 className="text-2xl font-bold ml-1.5">
 						Opublikowane Oferty Pracy
 					</h2>
-					{publishedJobs.length === 0 ? (
+					{isLoadingPublishedJobs ? (
+						<Spinner size="lg" />
+					) : publishedJobs.length === 0 ? (
 						<p className="mt-2">Brak opublikowanych ofert pracy</p>
 					) : (
 						<Table className="mt-4" aria-label="Opublikowane Oferty Pracy">
@@ -433,7 +448,9 @@ const CompanyPanel = () => {
 					)}
 					<Divider className="mt-12 mb-10" />
 					<h2 className="text-2xl font-bold ml-1.5">Aplikacje Kandydatów</h2>
-					{submissions.length === 0 ? (
+					{isLoadingSubmissions ? (
+						<Spinner size="lg" />
+					) : submissions.length === 0 ? (
 						<p className="mt-2">Brak aplikacji</p>
 					) : (
 						<Table className="mt-4" aria-label="Aplikacje Kandydatów">

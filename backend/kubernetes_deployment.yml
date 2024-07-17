@@ -658,6 +658,13 @@ spec:
             limits:
               cpu: "200m"
               memory: "256Mi"
+          volumeMounts:
+            - name: file-storage-volume
+              mountPath: "/opt/app/file-storage/src/main/resources/attachments"
+      volumes:
+        - name: file-storage-volume
+          persistentVolumeClaim:
+            claimName: file-storage-pvc
 ---
 apiVersion: v1
 kind: Service

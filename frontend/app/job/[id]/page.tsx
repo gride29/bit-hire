@@ -11,6 +11,7 @@ import {
 	CardBody,
 	CardFooter,
 	Spacer,
+	Spinner,
 } from "@nextui-org/react";
 
 const fetchJobById = async (id: any) => {
@@ -43,7 +44,11 @@ export default function JobPage({ params }: any) {
 	}, [id]);
 
 	if (!job) {
-		return <div>Loading...</div>;
+		return (
+			<div>
+				<Spinner size="lg" />
+			</div>
+		);
 	}
 
 	return (
