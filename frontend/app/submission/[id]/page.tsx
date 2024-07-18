@@ -155,7 +155,7 @@ export default function SubmissionPage({ params }: any) {
 	const handleDownloadCV = async (cvFileId: any) => {
 		try {
 			const response = await axios.get(
-				`/v1/file-storage/download/34fd8e0d-720c-43df-953a-a7dc2bd7da92`,
+				`/v1/file-storage/download/${cvFileId}`,
 				{
 					responseType: "blob",
 				}
