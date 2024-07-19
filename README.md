@@ -1,43 +1,97 @@
-# BitHire
+# 🚀 BitHire
 
-A job board application tailored for IT experts, based on Next.js and Spring Boot.
+A scalable job board application tailored for IT experts, with automated LeetCode-style recruitment tasks, built using Next.js and Spring Boot.
 
-## Backend Setup
+<img src="./demo/landing_page.png" alt="Landing Page" style="border-radius: 10px;">
+
+## ✨ Features
+
+- **Browse Job Offers**: View available job listings.
+- **Job Search and Sorting**: Search for jobs and sort results based on different criteria.
+- **Employer Profiles**: View profiles of employers and companies.
+- **Job Applications**: Apply for job offers directly through the platform.
+- **User Profile Panel**: Manage your profile with sections for favorite job offers and submitted applications.
+- **Recruiter Panel**: Manage published job offers and view candidate applications.
+- **Recruitment Tasks**: Assign coding tasks (like LeetCode) to applicants, powered by Judge0 for remote code compilation and execution.
+- **Salary Analysis**: Analyze salaries for similar job positions.
+- **Job Posting**: Recruiters can publish job offers directly from their accounts.
+- **Dark Mode / Light Mode**: Switch between dark and light themes for better user experience.
+
+## 🛠 Technologies
+
+- **Eureka Server**: Service discovery for microservices
+- **Config Server**: Centralized configuration management
+- **API Gateway**: Unified entry point for API requests
+- **Kafka**: Message broker for asynchronous communication
+- **Kubernetes**: Container orchestration for deployment and scaling
+- **JWT**: JSON Web Tokens for secure authentication
+- **OpenApi**: API documentation and client generation
+- **Docker**: Containerization for consistent environments
+- **OpenFeign**: Declarative REST client
+- **Lombok**: Simplify Java code with annotations
+- **Log4j2**: Logging framework for Java applications
+
+## 🌟 Additional Features
+
+- **Redis Cache**: Hosted on Upstash, used for fetching used time in recruitment task.
+- **Judge0**: Handles remote code compilation and execution for recruitment tasks. Batch submissions against multiple test cases.
+- **File Storage**: Separate microservice deployed in a container with persistent storage.
+- **Kafka-UI**: Containerized Kafka UI for browsing Kafka contents.
+
+## 🚢 Deployment
+
+- **GKE Deployment**: The application is deployed on Google Kubernetes Engine (GKE) using `cloud-run.yml` and `kubernetes_deployment.yml`. This setup ensures high scalability, availability, and automated management of containerized applications.
+- **Persistent Storage**: Ensures that data remains intact even if the container restarts or scales up/down.
+- **Load Balancing**: Distributes incoming network traffic across multiple servers to ensure no single server bears too much load.
+- **Automated Scaling**: Automatically adjusts the number of running containers based on the current load and performance metrics.
+- **Monitoring & Logging**: Integrated solutions for tracking application performance, resource usage, and logging errors for quick troubleshooting.
+
+# 🌐 Project Setup
+
+## 📦 Backend Setup
 
 1. Navigate to the backend directory:
 
-   `cd backend`
+   ```sh
+   cd backend
+   ```
 
-2. Start Docker containers
+2. Start Docker containers:
 
-   `docker compose up`
+   ```sh
+   docker compose up
+   ```
 
-3. Launch the Eureka Server
+3. Start the services using IntelliJ IDEA in the following order:
 
-4. Start the Gateway
+- **eureka-server**
+- **config-server**
+- **gateway**
 
-5. Run the Config Server
+4. Start the remaining services:
 
-6. Initialize other services
+- **auth-service**
+- **user-service**
+- **job-service**
+- **notification-service**
+- **file-storage**
 
-Launch the following services one by one:
-
-- auth-service
-- user-service
-- job-service
-- notification-service
-- file-storage-service
-
-## Frontend Setup
+## 🖥 Frontend Setup
 
 1. Navigate to the frontend directory:
 
-   `cd frontend`
+   ```sh
+   cd frontend
+   ```
 
-2. Install dependencies
+2. Install dependencies:
 
-   `npm install`
+   ```sh
+   npm install
+   ```
 
-3. Run the development server
+3. Run the development server:
 
-   `npm run dev`
+   ```sh
+   npm run dev
+   ```
