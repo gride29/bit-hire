@@ -1,6 +1,6 @@
 # 🚀 BitHire
 
-A scalable job board application tailored for IT experts, with automated LeetCode-style recruitment tasks, built using Next.js and Spring Boot.
+A scalable job board application tailored for IT experts, with automated LeetCode style recruitment tasks, built using Next.js and Spring Boot.
 
 <img src="./demo/landing_page.png" alt="Landing Page" style="border-radius: 10px;">
 
