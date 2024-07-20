@@ -1,38 +1,45 @@
 package com.gride29.authservice.integration;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gride29.authservice.dto.RegisterDto;
 import com.gride29.authservice.dto.TokenDto;
 import com.gride29.authservice.request.LoginRequest;
 import com.gride29.authservice.request.RegisterRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.web.server.LocalServerPort;
-import org.springframework.http.*;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class AuthIntegrationTest {
 
-    @LocalServerPort
-    private int port;
+    @Autowired
+    private WebApplicationContext context;
+
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     private String baseUrl;
 
-    @Autowired
-    private RestTemplate restTemplate;
-
     @BeforeEach
     public void setUp() {
-        baseUrl = "http://localhost:" + port + "/v1/auth";
+        this.mockMvc = MockMvcBuilders.webAppContextSetup(this.context).build();
+        baseUrl = "/v1/auth";
     }
 
     @Test
-    public void testRegister() {
+    public void testRegister() throws Exception {
         String uniqueUsername = "newuser" + System.currentTimeMillis();
 
         RegisterRequest request = new RegisterRequest();
@@ -40,31 +47,23 @@ public class AuthIntegrationTest {
         request.setPassword("newpass12345");
         request.setEmail(uniqueUsername + "@example.com");
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
-        HttpEntity<RegisterRequest> entity = new HttpEntity<>(request, headers);
-
-        ResponseEntity<RegisterDto> response = restTemplate.exchange(baseUrl + "/register", HttpMethod.POST, entity, RegisterDto.class);
-
-        assertNotNull(response.getBody());
-        assertEquals(uniqueUsername, response.getBody().getUsername());
+        mockMvc.perform(post(baseUrl + "/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value(uniqueUsername));
     }
 
     @Test
-    public void testLogin() {
+    public void testLogin() throws Exception {
         LoginRequest request = new LoginRequest();
         request.setUsername("microsoft_account");
         request.setPassword("microsoft12345");
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
-        HttpEntity<LoginRequest> entity = new HttpEntity<>(request, headers);
-
-        ResponseEntity<TokenDto> response = restTemplate.exchange(baseUrl + "/login", HttpMethod.POST, entity, TokenDto.class);
-
-        assertNotNull(response.getBody());
-        assertNotNull(response.getBody().getToken());
+        mockMvc.perform(post(baseUrl + "/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty());
     }
 }
