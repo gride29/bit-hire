@@ -1,6 +1,5 @@
 package com.gride29.authservice.service;
 
-
 import com.gride29.authservice.client.UserServiceClient;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -18,7 +17,9 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         var user = userServiceClient.getUserByUsername(username).getBody();
-        assert user != null;
+        if (user == null) {
+            throw new UsernameNotFoundException("User not found with username: " + username);
+        }
         return new CustomUserDetails(user);
     }
 }
