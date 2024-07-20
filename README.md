@@ -4,6 +4,10 @@ A scalable job board application tailored for IT experts, with automated LeetCod
 
 <img src="./demo/landing_page.png" alt="Landing Page" style="border-radius: 10px;">
 
+## 🏛️ Architecture
+
+<img src="./demo/architecture_diagram.svg" alt="Architecture Diagram" style="border-radius: 10px;">
+
 ## ✨ Features
 
 - **Browse Job Offers**: View available job listings.
@@ -95,3 +99,76 @@ A scalable job board application tailored for IT experts, with automated LeetCod
    ```sh
    npm run dev
    ```
+
+## 📸 Screenshots
+
+<details>
+  <summary style="margin-bottom: 10px;">Click to expand</summary>
+  
+  <img src="./demo/screenshot_bithire_1.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_2.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_3.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_4.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_5.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_6.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_7.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_8.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_9.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_10.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_11.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_12.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_13.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_14.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_15.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_16.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+  <hr>
+
+  <img src="./demo/screenshot_bithire_17.png" alt="Screenshot of BitHire application" style="border-radius: 10px;">
+
+</details>
