@@ -60,7 +60,7 @@ public class JobController {
     }
 
     @PutMapping("/update/job-owner")
-        // @PreAuthorize("hasRole('ADMIN')")
+    // @PreAuthorize("hasRole('ADMIN')")
     ResponseEntity<JobDto> updateJobOwner(@Valid @RequestBody JobOwnerUpdateRequest request) {
         return ResponseEntity.ok(modelMapper.map(jobService.updateJobOwner(request), JobDto.class));
     }
