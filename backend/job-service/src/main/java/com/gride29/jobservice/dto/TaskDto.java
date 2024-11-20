@@ -13,4 +13,5 @@ public class TaskDto {
     private String codeScaffold;
     private String functionName;
     private List<TestCaseDto> testCases;
+    private String author;
 }

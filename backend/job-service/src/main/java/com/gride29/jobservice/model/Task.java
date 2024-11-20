@@ -30,6 +30,8 @@ public class Task extends BaseEntity {
     })
     private List<TestCase> testCases;
 
+    private String author;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "submission_task",

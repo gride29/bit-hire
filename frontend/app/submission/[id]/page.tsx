@@ -38,6 +38,7 @@ import {
 } from "@/components/submission/util/evaluationHandler";
 import Timer from "@/components/submission/Timer";
 import { useRouter } from "next/navigation";
+import { FaTrash } from "react-icons/fa";
 
 export default function SubmissionPage({ params }: any) {
 	const { id } = params;
@@ -56,9 +57,11 @@ export default function SubmissionPage({ params }: any) {
 	const [newTaskCategory, setNewTaskCategory] = useState(categories[0]);
 	const [newTaskDifficulty, setNewTaskDifficulty] = useState(difficulties[0]);
 	const [newTaskCodeScaffold, setNewTaskCodeScaffold] = useState("");
-	const [newTaskTestCaseInput, setNewTaskTestCaseInput] = useState("");
-	const [newTaskTestCaseOutput, setNewTaskTestCaseOutput] = useState("");
-	const [testCases, setTestCases] = useState(null as any);
+	const [newTaskFunctionName, setNewTaskFunctionName] = useState("");
+	const [testCases, setTestCases] = useState([] as any);
+	const [newTestCases, setNewTestCases] = useState([] as any);
+	const [newTestCaseInput, setNewTestCaseInput] = useState("");
+	const [newTestCaseOutput, setNewTestCaseOutput] = useState("");
 	const [functionName, setFunctionName] = useState("");
 	const [taskId, setTaskId] = useState("");
 	const [currentPage, setCurrentPage] = useState(1);
@@ -265,19 +268,33 @@ export default function SubmissionPage({ params }: any) {
 		}
 	};
 
-	const handleCreateAndAssignTask = async () => {
+	const handleCreateTask = async () => {
+		if (
+			!newTaskDescription ||
+			!newTaskCategory ||
+			!newTaskDifficulty ||
+			!newTestCases.length ||
+			!newTaskCodeScaffold ||
+			!newTaskFunctionName
+		) {
+			alert(
+				"Wypełnij wszystkie pola i dodaj co najmniej jeden przypadek testowy przed utworzeniem zadania."
+			);
+			return;
+		}
+
 		const newTask = {
 			description: newTaskDescription,
 			category: newTaskCategory,
 			difficulty: newTaskDifficulty,
 			codeScaffold: newTaskCodeScaffold,
-			testCases: [
-				{
-					input: newTaskTestCaseInput,
-					expectedOutput: newTaskTestCaseOutput,
-				},
-			],
+			functionName: newTaskFunctionName,
+			testCases: newTestCases, // Use the test cases from the newTestCases array
+			author: username,
 		};
+
+		console.log("Task to be created:", newTask);
+
 		try {
 			const response = await axios.post(
 				`/v1/job-service/task/create`,
@@ -288,22 +305,54 @@ export default function SubmissionPage({ params }: any) {
 					},
 				}
 			);
-			const taskId = response.data.id;
-			await axios.get(
-				`/v1/job-service/task/${taskId}/addSubmission/${submission.id}`,
-				{
-					headers: {
-						Authorization: `Bearer ${token}`,
-					},
-				}
-			);
-			handleStatusChange(submission.id, "ASSIGN_TASK");
+
+			const createdTask = response.data;
+
+			// Update the state to include the newly created task
+			setTasks((prevTasks: any) => [createdTask, ...prevTasks]);
+
+			// Clear the form inputs
+			setNewTaskDescription("");
+			setNewTaskCategory(categories[0]);
+			setNewTaskDifficulty(difficulties[0]);
+			setNewTaskCodeScaffold("");
+			setNewTaskFunctionName("");
+			setNewTestCases([]);
+
+			alert("Zadanie zostało pomyślnie utworzone.");
 		} catch (error) {
-			console.error("Error creating and assigning task:", error);
+			console.error("Error creating task:", error);
+			alert("Wystąpił błąd podczas tworzenia zadania.");
 		}
 	};
 
-	const handleRemoveTask = async () => {
+	const handleDeleteTask = async (taskId: string) => {
+		try {
+			const task = tasks.find((t: any) => t.id === taskId);
+			if (task.author !== username) {
+				alert(
+					"Nie możesz usunąć tego zadania, ponieważ nie jesteś jego autorem."
+				);
+				return;
+			}
+
+			await axios.delete(`/v1/job-service/task/deleteTaskById/${taskId}`, {
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			});
+
+			alert("Zadanie zostało pomyślnie usunięte.");
+			setTasks((prevTasks: any) =>
+				prevTasks.filter((t: any) => t.id !== taskId)
+			);
+		} catch (error) {
+			console.error("Error deleting task:", error);
+			alert("Wystąpił błąd podczas usuwania zadania.");
+		}
+	};
+
+	const handleRemoveTaskSubmission = async () => {
 		try {
 			await axios.delete(
 				`/v1/job-service/task/${taskId}/removeSubmission/${submission.id}`,
@@ -398,6 +447,21 @@ export default function SubmissionPage({ params }: any) {
 			.padStart(2, "0")}`;
 	};
 
+	const handleAddTestCase = () => {
+		if (newTestCaseInput.trim() && newTestCaseOutput.trim()) {
+			setNewTestCases([
+				...newTestCases,
+				{ input: newTestCaseInput, expectedOutput: newTestCaseOutput },
+			]);
+			setNewTestCaseInput("");
+			setNewTestCaseOutput("");
+		}
+	};
+
+	const handleRemoveTestCase = (index: any) => {
+		setNewTestCases(newTestCases.filter((_: any, i: any) => i !== index));
+	};
+
 	return (
 		<Card className="p-6 mt-4 mb-20 shadow-lg rounded-lg">
 			<CardHeader className="flex flex-col items-start ml-2 my-2">
@@ -476,7 +540,7 @@ export default function SubmissionPage({ params }: any) {
 								{currentTasks.map((task: any) => (
 									<Card
 										key={task.id}
-										className="p-4 mb-2 cursor-pointer text-left"
+										className="p-4 mb-2 text-left cursor-pointer relative w-full"
 										isPressable
 										onPress={() => handleAssignTask(task.id)}
 									>
@@ -484,9 +548,24 @@ export default function SubmissionPage({ params }: any) {
 										<p className="text-sm text-gray-500">
 											Kategoria: {task.category}
 										</p>
-										<p className="text-sm text-gray-500 -mt-6 self-end">
+										<p className="text-sm text-gray-500">
 											Poziom trudności: {task.difficulty}
 										</p>
+										{task.author === username && (
+											<div className="absolute bottom-2 right-2 flex items-center">
+												<Button
+													variant="flat"
+													color="danger"
+													className="flex items-center"
+													onClick={(e) => {
+														e.stopPropagation(); // Prevent the assign action when clicking delete
+														handleDeleteTask(task.id);
+													}}
+												>
+													Usuń
+												</Button>
+											</div>
+										)}
 									</Card>
 								))}
 								<div className="flex justify-center space-x-4 mt-4">
@@ -539,30 +618,83 @@ export default function SubmissionPage({ params }: any) {
 							</Select>
 							<Textarea
 								rows={5}
-								label="Początkowy kod"
+								label="Początkowy kod (np. function maxArea(height) { // Implementacja })"
 								className="mb-4"
 								value={newTaskCodeScaffold}
 								onChange={(e) => setNewTaskCodeScaffold(e.target.value)}
 							/>
 							<Input
-								label="Przykładowe dane wejściowe"
+								label="Nazwa wywoływanej funkcji (np. maxArea)"
 								className="mb-4"
-								value={newTaskTestCaseInput}
-								onChange={(e) => setNewTaskTestCaseInput(e.target.value)}
+								value={newTaskFunctionName}
+								onChange={(e) => setNewTaskFunctionName(e.target.value)}
 							/>
-							<Input
-								label="Oczekiwany wynik"
-								className="mb-4"
-								value={newTaskTestCaseOutput}
-								onChange={(e) => setNewTaskTestCaseOutput(e.target.value)}
-							/>
+							<div className="mb-4">
+								<h3 className="text-lg font-bold mb-2">
+									Dodaj przypadek testowy
+								</h3>
+								<Input
+									label="Dane wejściowe (np. [['A','B'],['C','D']])"
+									className="mb-4"
+									value={newTestCaseInput}
+									onChange={(e) => setNewTestCaseInput(e.target.value)}
+								/>
+								<Input
+									label="Oczekiwany wynik (np. ABCCED)"
+									className="mb-4"
+									value={newTestCaseOutput}
+									onChange={(e) => setNewTestCaseOutput(e.target.value)}
+								/>
+								<Button
+									variant="flat"
+									className="mb-4 w-full"
+									onClick={handleAddTestCase}
+								>
+									Dodaj przypadek testowy
+								</Button>
+								<div>
+									<h4 className="text-md font-bold mt-4">
+										Lista przypadków testowych
+									</h4>
+									{Array.isArray(newTestCases) && newTestCases.length > 0 ? (
+										newTestCases.map((testCase, index) => (
+											<div
+												key={index}
+												className="flex items-center justify-between border p-2 my-2 rounded-lg"
+											>
+												<div>
+													<p className="text-sm">
+														<span className="font-bold">Dane wejściowe:</span>{" "}
+														<code>{testCase.input}</code>
+													</p>
+													<p className="text-sm">
+														<span className="font-bold">Oczekiwany wynik:</span>{" "}
+														<code>{testCase.expectedOutput}</code>
+													</p>
+												</div>
+												<Button
+													variant="flat"
+													color="danger"
+													onClick={() => handleRemoveTestCase(index)}
+												>
+													Usuń
+												</Button>
+											</div>
+										))
+									) : (
+										<p className="text-sm text-gray-500 mt-2">
+											Brak przypadków testowych
+										</p>
+									)}
+								</div>
+							</div>
 							<Button
-								onClick={handleCreateAndAssignTask}
+								onClick={handleCreateTask}
 								variant="flat"
 								color="primary"
 								className="w-full"
 							>
-								Utwórz i przydziel zadanie
+								Utwórz zadanie
 							</Button>
 						</div>
 					)}
@@ -595,7 +727,7 @@ export default function SubmissionPage({ params }: any) {
 						)}
 						{isCompanyUser && (
 							<Button
-								onClick={handleRemoveTask}
+								onClick={handleRemoveTaskSubmission}
 								variant="flat"
 								color="danger"
 								className="mt-4"

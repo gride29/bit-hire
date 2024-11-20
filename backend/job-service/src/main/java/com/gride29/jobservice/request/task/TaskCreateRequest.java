@@ -11,4 +11,5 @@ public class TaskCreateRequest {
     private String codeScaffold;
     private String functionName;
     private List<TestCaseRequest> testCases;
+    private String author;
 }

@@ -58,7 +58,6 @@ export default function Navbar() {
 	return (
 		<NextUINavbar
 			maxWidth="xl"
-			shouldHideOnScroll
 			isMenuOpen={isMenuOpen}
 			onMenuOpenChange={setIsMenuOpen}
 		>
