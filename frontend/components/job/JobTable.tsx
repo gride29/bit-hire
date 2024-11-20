@@ -78,15 +78,32 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 	}, []);
 
 	const handleSort = (key: string) => {
-		setSortKey(key);
-		setSortOrder((prevOrder) => (prevOrder === "asc" ? "desc" : "asc"));
+		if (sortKey === key) {
+			setSortOrder((prevOrder) => (prevOrder === "asc" ? "desc" : "asc"));
+		} else {
+			setSortKey(key);
+			setSortOrder("asc");
+		}
 	};
 
 	const sortedJobs = useMemo(() => {
 		let sorted = [...jobs];
 		if (sortKey) {
 			sorted.sort((a, b) => {
-				if (sortKey === "salary") {
+				const aValue = a[sortKey] || ""; // Fallback to empty string
+				const bValue = b[sortKey] || ""; // Fallback to empty string
+
+				if (sortKey === "technologies") {
+					const aTech = Array.isArray(aValue) ? aValue.join(", ") : aValue;
+					const bTech = Array.isArray(bValue) ? bValue.join(", ") : bValue;
+					return sortOrder === "asc"
+						? aTech.localeCompare(bTech)
+						: bTech.localeCompare(aTech);
+				} else if (typeof aValue === "string" && typeof bValue === "string") {
+					return sortOrder === "asc"
+						? aValue.localeCompare(bValue)
+						: bValue.localeCompare(aValue);
+				} else if (sortKey === "salary") {
 					const aSalary = parseInt(a.salary.replace(/\D/g, ""), 10);
 					const bSalary = parseInt(b.salary.replace(/\D/g, ""), 10);
 					return sortOrder === "asc" ? aSalary - bSalary : bSalary - aSalary;
@@ -94,14 +111,6 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 					const aDate = new Date(a.creationDate).getTime();
 					const bDate = new Date(b.creationDate).getTime();
 					return sortOrder === "asc" ? aDate - bDate : bDate - aDate;
-				} else if (
-					sortKey === "position" ||
-					sortKey === "companyName" ||
-					sortKey === "categoryName"
-				) {
-					return sortOrder === "asc"
-						? a[sortKey].localeCompare(b[sortKey])
-						: b[sortKey].localeCompare(a[sortKey]);
 				}
 				return 0;
 			});
@@ -269,33 +278,13 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 
 	return (
 		<div className="w-full">
-			{enableSorting && (
-				<div className="flex justify-center mt-8 flex-col space-y-2 sm:flex-row sm:space-x-4 sm:space-y-0 sm:items-center">
-					<Button variant="flat" onClick={() => handleSort("position")}>
-						Nazwa Oferty
-						<TiSortAlphabetically className="ml-1" />
-					</Button>
-					<Button variant="flat" onClick={() => handleSort("companyName")}>
-						Nazwa Firmy
-						<TiSortAlphabetically className="ml-1" />
-					</Button>
-					<Button variant="flat" onClick={() => handleSort("creationDate")}>
-						Data Publikacji
-						<BiSortAlt2 className="ml-1" />
-					</Button>
-					<Button variant="flat" onClick={() => handleSort("salary")}>
-						Wynagrodzenie
-						<BiSortAlt2 className="ml-1" />
-					</Button>
-				</div>
-			)}
 			<Table
 				aria-label="Tabela ofert pracy"
 				isHeaderSticky
 				bottomContent={bottomContent}
 				bottomContentPlacement="outside"
 				selectionMode="none"
-				className="py-8"
+				className="py-10"
 			>
 				<TableHeader columns={headerColumns}>
 					{headerColumns.map((column) => (
@@ -303,8 +292,54 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 							key={column.uid}
 							align={column.uid === "actions" ? "center" : "start"}
 							className={column.uid === "actions" ? "w-20" : ""}
+							onClick={() => {
+								if (
+									[
+										"position",
+										"companyName",
+										"location",
+										"categoryName",
+										"workMode",
+										"technologies",
+										"creationDate",
+										"salary",
+									].includes(column.uid)
+								) {
+									handleSort(column.uid);
+								}
+							}}
 						>
-							<p className="xs:text-xs md:text-sm">{column.name}</p>
+							<div className="flex items-center cursor-pointer">
+								<p className="xs:text-xs md:text-sm">{column.name}</p>
+								{[
+									"position",
+									"companyName",
+									"location",
+									"categoryName",
+									"workMode",
+									"technologies",
+								].includes(column.uid) ? (
+									<TiSortAlphabetically
+										className={`ml-1 ${
+											sortKey === column.uid
+												? sortOrder === "asc"
+													? ""
+													: "rotate-180"
+												: "opacity-50"
+										}`}
+									/>
+								) : ["creationDate", "salary"].includes(column.uid) ? (
+									<BiSortAlt2
+										className={`ml-1 ${
+											sortKey === column.uid
+												? sortOrder === "asc"
+													? ""
+													: "rotate-180"
+												: "opacity-50"
+										}`}
+									/>
+								) : null}
+							</div>
 						</TableColumn>
 					))}
 				</TableHeader>

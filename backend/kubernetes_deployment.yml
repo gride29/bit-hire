@@ -537,16 +537,6 @@ spec:
               value: configserver:http://config-server:8888/
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
-            - name: JEDIS_HOST
-              valueFrom:
-                secretKeyRef:
-                  name: jedis-secret
-                  key: JEDIS_HOST
-            - name: JEDIS_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: jedis-secret
-                  key: JEDIS_PASSWORD
           resources:
             requests:
               cpu: "100m"

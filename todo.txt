@@ -1,0 +1,4 @@
+- dodac mozliwosc edycji zadan
+- uporzadkowac kwestie architektury (odwolania pomiedzy mikroserwisami, usuniecie redisa, poprawa diagramu)
+- rozwazyc czy kafka jest potrzebna w projekcie
+- poprawa GUI

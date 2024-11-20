@@ -6,7 +6,7 @@ A scalable job board application tailored for IT experts, with automated LeetCod
 
 ## 🏛️ Architecture
 
-<img src="./demo/architecture_diagram.svg" alt="Architecture Diagram" style="border-radius: 10px;">
+<img src="./demo/architecture_diagram_fixed.svg" alt="Architecture Diagram" style="border-radius: 10px;">
 
 ## ✨ Features
 

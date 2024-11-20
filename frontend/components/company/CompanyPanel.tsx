@@ -240,7 +240,11 @@ const CompanyPanel = () => {
 		}
 	};
 
-	const handleRowClick = (id: string) => {
+	const handleJobRowClick = (id: string) => {
+		router.push(`/job/${id}`);
+	};
+
+	const handleSubmissionRowClick = (id: string) => {
 		router.push(`/submission/${id}`);
 	};
 
@@ -406,7 +410,7 @@ const CompanyPanel = () => {
 									<TableRow
 										key={job.id}
 										className="cursor-pointer"
-										onClick={() => handleRowClick(job.id)}
+										onClick={() => handleJobRowClick(job.id)}
 									>
 										<TableCell>{job.position}</TableCell>
 										<TableCell>{job.companyName}</TableCell>
@@ -470,7 +474,7 @@ const CompanyPanel = () => {
 									<TableRow
 										key={submission.id}
 										className="cursor-pointer"
-										onClick={() => handleRowClick(submission.id)}
+										onClick={() => handleSubmissionRowClick(submission.id)}
 									>
 										<TableCell>{submission.jobTitle}</TableCell>
 										<TableCell>{submission.companyName}</TableCell>

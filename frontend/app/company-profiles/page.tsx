@@ -11,10 +11,13 @@ export default function CompanyProfilesPage() {
 		const fetchCompanies = async () => {
 			try {
 				const response = await axios.get("/v1/user/getAllCompanyUsers");
+
+				console.log("Company data:", response.data);
+
 				const companyDetailsList = response.data.map((user: any) => ({
 					id: user.id,
 					...user.companyDetails,
-					logo: user.userDetails.profilePicture,
+					logo: user.userDetails?.profilePicture || "default_logo.png", // Use a default value if profilePicture is undefined
 				}));
 				setCompanies(companyDetailsList);
 			} catch (error) {

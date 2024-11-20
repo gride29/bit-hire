@@ -25,12 +25,5 @@ WORKDIR /opt/app
 # Copy the JAR file from the build stage
 COPY --from=build /app/target/job-service-0.0.1-SNAPSHOT.jar .
 
-# Set the environment variable for the Redis cache
-ARG JEDIS_HOST
-ENV JEDIS_HOST=$JEDIS_HOST
-
-ARG JEDIS_PASSWORD
-ENV JEDIS_PASSWORD=$JEDIS_PASSWORD
-
 # Set the command to run the Spring Boot application
 CMD ["java", "-jar", "job-service-0.0.1-SNAPSHOT.jar"]
