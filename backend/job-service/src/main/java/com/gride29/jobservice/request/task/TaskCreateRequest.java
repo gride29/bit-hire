@@ -12,4 +12,5 @@ public class TaskCreateRequest {
     private String functionName;
     private List<TestCaseRequest> testCases;
     private String author;
+    private String language;
 }

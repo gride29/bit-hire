@@ -14,4 +14,5 @@ public class TaskDto {
     private String functionName;
     private List<TestCaseDto> testCases;
     private String author;
+    private String language;
 }

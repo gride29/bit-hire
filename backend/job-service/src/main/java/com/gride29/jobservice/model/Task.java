@@ -39,4 +39,6 @@ public class Task extends BaseEntity {
             inverseJoinColumns = @JoinColumn(name = "submission_id")
     )
     private List<Submission> submissions;
+
+    private String language;
 }

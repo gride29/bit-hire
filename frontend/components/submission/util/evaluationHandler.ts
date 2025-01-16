@@ -1,8 +1,53 @@
 import axios from "axios";
 import { getCookie } from "cookies-next";
 
+const getLanguageOutputStatement = (
+	language: any,
+	code: string,
+	functionName: string,
+	input: string
+) => {
+	switch (language.id) {
+		case 62: // Java
+			return `class Solution {
+    					${code}
+					}
+
+					class Main {
+						public static void main(String[] args) {
+        					Solution solution = new Solution();
+        					int[] input = {${input.slice(1, -1)}};
+        					System.out.println(solution.${functionName}(input));
+    					}
+					}`;
+		case 71: // Python
+			return `${code}\nprint(${functionName}(${input}))`;
+		case 63: // JavaScript
+			return `${code}\nconsole.log(${functionName}(${input}))`;
+		case 54: // C++
+			return `#include <iostream>
+					#include <vector>
+					#include <algorithm>
+					using namespace std;
+
+					class Solution {
+					public:
+						${code}
+					};
+
+					int main() {
+						Solution solution;
+						vector<int> input{${input.slice(1, -1)}};
+						cout << solution.${functionName}(input) << endl;
+						return 0;
+					}`;
+		default:
+			return `${code}\nconsole.log(${functionName}(${input}))`;
+	}
+};
+
 export const handleCompile = (
-	code: any,
+	code: string,
 	language: any,
 	testCases: any,
 	functionName: string,
@@ -11,12 +56,19 @@ export const handleCompile = (
 ) => {
 	if (!testCases && !functionName) return;
 	setProcessing(true);
+
 	const formData = {
 		language_id: language.id,
 		source_code: btoa(
-			`${code}\nconsole.log(${functionName}(${testCases[0].input}));`
+			getLanguageOutputStatement(
+				language,
+				code,
+				functionName,
+				testCases[0].input
+			)
 		),
 	};
+
 	const options = {
 		method: "POST",
 		url: process.env.NEXT_PUBLIC_RAPID_API_URL,
@@ -28,6 +80,7 @@ export const handleCompile = (
 		},
 		data: formData,
 	};
+
 	axios
 		.request(options)
 		.then(function (response) {
@@ -87,10 +140,11 @@ export const handleEvaluate = async (
 ) => {
 	if (!testCases && !functionName) return;
 	setEvaluationProcessing(true);
+
 	const submissions = testCases.map((testCase: any) => ({
 		language_id: language.id,
 		source_code: btoa(
-			`${code}\nconsole.log(${functionName}(${testCase.input}));`
+			getLanguageOutputStatement(language, code, functionName, testCase.input)
 		),
 	}));
 

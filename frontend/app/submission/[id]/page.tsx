@@ -69,6 +69,7 @@ export default function SubmissionPage({ params }: any) {
 	const [resultsModalVisible, setResultsModalVisible] = useState(false);
 	const [evaluationResults, setEvaluationResults] = useState([] as any);
 	const [timeLeft, setTimeLeft] = useState(3600);
+	const [newTaskLanguage, setNewTaskLanguage] = useState(languageOptions[0]);
 	const token = getCookie("authToken");
 	const username = getCookie("username");
 
@@ -150,6 +151,10 @@ export default function SubmissionPage({ params }: any) {
 			setCode(response.data.codeScaffold);
 			setTestCases(response.data.testCases);
 			setFunctionName(response.data.functionName);
+			const taskLanguage = languageOptions.find(
+				(lang) => lang.id === parseInt(response.data.language)
+			);
+			setLanguage(taskLanguage || languageOptions[0]);
 		} catch (error) {
 			console.error("Error fetching task description:", error);
 		}
@@ -289,8 +294,9 @@ export default function SubmissionPage({ params }: any) {
 			difficulty: newTaskDifficulty,
 			codeScaffold: newTaskCodeScaffold,
 			functionName: newTaskFunctionName,
-			testCases: newTestCases, // Use the test cases from the newTestCases array
+			testCases: newTestCases,
 			author: username,
+			language: newTaskLanguage.id,
 		};
 
 		console.log("Task to be created:", newTask);
@@ -545,12 +551,18 @@ export default function SubmissionPage({ params }: any) {
 										onPress={() => handleAssignTask(task.id)}
 									>
 										<p className="text-base mb-4">{task.description}</p>
-										<p className="text-sm text-gray-500">
-											Kategoria: {task.category}
-										</p>
-										<p className="text-sm text-gray-500">
-											Poziom trudności: {task.difficulty}
-										</p>
+										<div className="text-sm text-gray-500">
+											<p>Kategoria: {task.category}</p>
+											<p>Poziom trudności: {task.difficulty}</p>
+											{task.language && (
+												<p>
+													Język programowania:{" "}
+													{languageOptions.find(
+														(lang) => lang.id === parseInt(task.language)
+													)?.label || task.language}
+												</p>
+											)}
+										</div>
 										{task.author === username && (
 											<div className="absolute bottom-2 right-2 flex items-center">
 												<Button
@@ -558,7 +570,7 @@ export default function SubmissionPage({ params }: any) {
 													color="danger"
 													className="flex items-center"
 													onClick={(e) => {
-														e.stopPropagation(); // Prevent the assign action when clicking delete
+														e.stopPropagation();
 														handleDeleteTask(task.id);
 													}}
 												>
@@ -593,6 +605,24 @@ export default function SubmissionPage({ params }: any) {
 								onChange={(e) => setNewTaskDescription(e.target.value)}
 							/>
 							<Select
+								label="Język programowania"
+								className="mb-4"
+								value={newTaskLanguage.id}
+								onChange={(e) =>
+									setNewTaskLanguage(
+										languageOptions.find(
+											(lang) => lang.id === parseInt(e.target.value)
+										) || languageOptions[0]
+									)
+								}
+							>
+								{languageOptions.map((lang) => (
+									<SelectItem key={lang.id} value={lang.id}>
+										{lang.label}
+									</SelectItem>
+								))}
+							</Select>
+							<Select
 								label="Kategoria zadania"
 								className="mb-4"
 								value={newTaskCategory}
@@ -618,7 +648,7 @@ export default function SubmissionPage({ params }: any) {
 							</Select>
 							<Textarea
 								rows={5}
-								label="Początkowy kod (np. function maxArea(height) { // Implementacja })"
+								label="Początkowy kod funkcji (np. function maxArea(height) { // Implementacja })"
 								className="mb-4"
 								value={newTaskCodeScaffold}
 								onChange={(e) => setNewTaskCodeScaffold(e.target.value)}
@@ -740,7 +770,7 @@ export default function SubmissionPage({ params }: any) {
 								<div>
 									<div className="flex flex-row space-x-4 items-start px-4 py-4">
 										<div className="flex flex-col w-full h-full justify-start items-end">
-											{code && (
+											{code !== null && (
 												<CodeEditorWindow
 													code={code}
 													onChange={(_: any, data: any) => setCode(data)}
@@ -749,9 +779,12 @@ export default function SubmissionPage({ params }: any) {
 											)}
 										</div>
 										<div className="right-container flex flex-shrink-0 w-[30%] flex-col">
-											<div className="flex flex-row w-full pb-4">
-												<LanguagesDropdown onSelectChange={setLanguage} />
-											</div>
+											<h1 className="font-bold text-xl bg-clip-text bg-gradient-to-r">
+												Język programowania
+											</h1>
+											<p className="text-base mb-4">
+												{language?.label || "Nie określono"}
+											</p>
 											<h1 className="font-bold text-xl bg-clip-text bg-gradient-to-r">
 												Pozostały czas
 											</h1>

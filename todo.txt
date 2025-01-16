@@ -1,4 +1,3 @@
-- dodac mozliwosc edycji zadan
-- uporzadkowac kwestie architektury (odwolania pomiedzy mikroserwisami, usuniecie redisa, poprawa diagramu)
-- rozwazyc czy kafka jest potrzebna w projekcie
-- poprawa GUI
+- zrobic sortowanie / paginacje w GUI 
+- jezyk programowania w GUI zapisywany do bazy danych i przesylany pozniej do platformy Judge0
+- ustalic jak sie skaluje aplikacja (dokladny opisow mechanizmow w Google Cloud)

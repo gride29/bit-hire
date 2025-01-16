@@ -1,0 +1,122 @@
+Dany jest `n` długości `height` tablicy liczb całkowitych. Są `n` pionowe linie narysowane wzdłuż osi x, gdzie dwa punkty końcowe `i-tej` linii to `(i, 0)` i `(i, height[i])`. Znajdź dwie linie, które razem z osią x tworzą pojemnik, który może zawierać najwięcej wody. Zwróć maksymalną ilość wody, jaką może przechować pojemnik. Przykład: Dla `height = [1,8,6,2,5,4,8,3,7]`, wynik to `49`.
+
+maxArea
+
+[1,8,6,2,5,4,8,3,7]
+
+49
+
+// JavaScript
+
+function maxArea(height) {
+    let maxWater = 0;
+    let left = 0;
+    let right = height.length - 1;
+    
+    while (left < right) {
+        // Calculate width between lines
+        const width = right - left;
+        // Height is limited by the shorter line
+        const h = Math.min(height[left], height[right]);
+        // Calculate area
+        const area = width * h;
+        // Update maximum if current area is larger
+        maxWater = Math.max(maxWater, area);
+        
+        // Move pointers based on which line is shorter
+        if (height[left] < height[right]) {
+            left++;
+        } else {
+            right--;
+        }
+    }
+    
+    return maxWater;
+}
+
+// Java
+
+class Solution {
+    public static int maxArea(int[] height) {
+        int maxWater = 0;
+        int left = 0;
+        int right = height.length - 1;
+        
+        while (left < right) {
+            // Calculate width between lines
+            int width = right - left;
+            // Height is limited by the shorter line
+            int h = Math.min(height[left], height[right]);
+            // Calculate area
+            int area = width * h;
+            // Update maximum if current area is larger
+            maxWater = Math.max(maxWater, area);
+            
+            // Move pointers based on which line is shorter
+            if (height[left] < height[right]) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        
+        return maxWater;
+    }
+}
+
+// Python
+
+def maxArea(height):
+    maxWater = 0
+    left = 0
+    right = len(height) - 1
+    
+    while left < right:
+        # Calculate width between lines
+        width = right - left
+        # Height is limited by the shorter line
+        h = min(height[left], height[right])
+        # Calculate area
+        area = width * h
+        # Update maximum if current area is larger
+        maxWater = max(maxWater, area)
+        
+        # Move pointers based on which line is shorter
+        if height[left] < height[right]:
+            left += 1
+        else:
+            right -= 1
+    
+    return maxWater
+
+
+// C++
+
+class Solution {
+public:
+    int maxArea(vector<int>& height) {
+        int maxWater = 0;
+        int left = 0;
+        int right = height.size() - 1;
+        
+        while (left < right) {
+            // Calculate width between lines
+            int width = right - left;
+            // Height is limited by the shorter line
+            int h = min(height[left], height[right]);
+            // Calculate area
+            int area = width * h;
+            // Update maximum if current area is larger
+            maxWater = max(maxWater, area);
+            
+            // Move pointers based on which line is shorter
+            if (height[left] < height[right]) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        
+        return maxWater;
+    }
+};
