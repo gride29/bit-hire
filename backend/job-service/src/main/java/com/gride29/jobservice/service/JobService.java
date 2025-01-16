@@ -8,11 +8,16 @@ import com.gride29.jobservice.model.Category;
 import com.gride29.jobservice.model.Job;
 import com.gride29.jobservice.repository.JobRepository;
 import com.gride29.jobservice.request.job.JobCreateRequest;
+import com.gride29.jobservice.request.job.JobFilterRequest;
 import com.gride29.jobservice.request.job.JobOwnerUpdateRequest;
 import com.gride29.jobservice.request.job.JobUpdateRequest;
 import com.gride29.jobservice.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -50,7 +55,27 @@ public class JobService {
                 .build());
     }
 
-    public List<JobDto> getAll() {
+    public Page<JobDto> getAll(int page, int size, String sortBy, String sortDir) {
+        // Default sort by creation_timestamp if not specified
+        String field = (sortBy != null && !sortBy.isEmpty()) ? sortBy : "creationTimestamp";
+        
+        // Default to descending order if not specified
+        Sort.Direction direction = (sortDir != null && sortDir.equalsIgnoreCase("asc")) 
+            ? Sort.Direction.ASC 
+            : Sort.Direction.DESC;
+        
+        Sort sort = Sort.by(direction, field);
+        Pageable pageable = PageRequest.of(page, size, sort);
+        
+        return jobRepository.findAll(pageable).map(this::convertToJobDto);
+    }
+
+    // Overloaded method to maintain backward compatibility
+    public Page<JobDto> getAll(int page, int size) {
+        return getAll(page, size, null, null);
+    }
+
+    public List<JobDto> getAllWithoutPagination() {
         return jobRepository.findAll().stream()
                 .map(this::convertToJobDto)
                 .collect(Collectors.toList());
@@ -196,5 +221,47 @@ public class JobService {
         } else {
             return salaries.get(size / 2);
         }
+    }
+
+    public Page<JobDto> getFilteredJobs(JobFilterRequest request) {
+        Pageable pageable = PageRequest.of(
+            request.getPage() != null ? request.getPage() : 0,
+            request.getSize() != null ? request.getSize() : 10
+        );
+
+        // If there's a search term, search across all relevant fields
+        if (request.getSearchTerm() != null && !request.getSearchTerm().isEmpty()) {
+            return jobRepository
+                .searchAcrossAllFields(request.getSearchTerm(), pageable)
+                .map(job -> modelMapper.map(job, JobDto.class));
+        }
+
+        // If there's a location filter
+        if (request.getLocation() != null && !request.getLocation().isEmpty()) {
+            return jobRepository
+                .findByLocationIgnoreCase(request.getLocation(), pageable)
+                .map(job -> modelMapper.map(job, JobDto.class));
+        }
+
+        // If there's a category filter
+        if (request.getCategoryName() != null && !request.getCategoryName().isEmpty()) {
+            return jobRepository
+                .findByCategoryNameIgnoreCase(request.getCategoryName(), pageable)
+                .map(job -> modelMapper.map(job, JobDto.class));
+        }
+
+        // If there are technologies to filter by
+        if (request.getTechnologies() != null && !request.getTechnologies().isEmpty()) {
+            // For simplicity, we'll just use the first technology in the list
+            // You might want to implement a more sophisticated filtering mechanism
+            return jobRepository
+                .findByTechnologiesContainingIgnoreCase(request.getTechnologies().get(0), pageable)
+                .map(job -> modelMapper.map(job, JobDto.class));
+        }
+
+        // If no filters are applied, return all jobs
+        return jobRepository
+            .findAll(pageable)
+            .map(job -> modelMapper.map(job, JobDto.class));
     }
 }

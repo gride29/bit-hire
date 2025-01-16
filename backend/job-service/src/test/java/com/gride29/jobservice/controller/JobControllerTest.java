@@ -74,7 +74,7 @@ public class JobControllerTest {
         jobDto.setPosition("Software Engineer");
         jobDtos.add(jobDto);
 
-        when(jobService.getAll()).thenReturn(jobDtos);
+        when(jobService.getAllWithoutPagination()).thenReturn(jobDtos);
 
         ResponseEntity<List<JobDto>> response = jobController.getAll();
 

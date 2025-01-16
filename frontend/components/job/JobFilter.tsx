@@ -1,60 +1,61 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button, Slider } from "@nextui-org/react";
+import axios from "axios";
 
-const filterCategories = {
-	Kategorie: [
-		"Backend",
-		"Frontend",
-		"Fullstack",
-		"DevOps",
-		"Data Science",
-		"Machine Learning",
-		"Business Intelligence",
-		"Mobile Development",
-	],
-	Lokalizacja: [
-		"Warszawa",
-		"Kraków",
-		"Wrocław",
-		"Poznań",
-		"Gdańsk",
-		"Łódź",
-		"Szczecin",
-		"Bydgoszcz",
-		"Lublin",
-		"Katowice",
-	],
-	Technologie: [
-		"Java",
-		"Spring Boot",
-		"AWS",
-		"React",
-		"Node.js",
-		"Python",
-		"Django",
-		"Angular",
-		"Vue.js",
-		"TensorFlow",
-		"SQL",
-	],
-	"Tryb pracy": ["Zdalny", "Hybrydowy", "Stacjonarny"],
-};
+interface FilterOptions {
+	locations: string[];
+	technologies: string[];
+	categories: string[];
+}
 
-const formatSalary = (value: number) => {
-	return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-};
+export default function JobFilter({
+	onSelect,
+}: {
+	onSelect: (filter: string, category: string) => void;
+}) {
+	const [filterOptions, setFilterOptions] = useState<FilterOptions>({
+		locations: [],
+		technologies: [],
+		categories: [],
+	});
 
-export default function JobFilter({ onSelect }: any) {
 	const [salaryRange, setSalaryRange] = useState<[number, number]>([
 		12000, 18000,
 	]);
+
+	useEffect(() => {
+		const fetchFilters = async () => {
+			try {
+				const response = await axios.get("/v1/job-service/job/filters");
+				setFilterOptions(response.data);
+			} catch (error) {
+				console.error("Error fetching filters:", error);
+			}
+		};
+
+		fetchFilters();
+	}, []);
+
+	const filterCategories = {
+		Kategorie: filterOptions.categories,
+		Lokalizacja: filterOptions.locations,
+		Technologie: filterOptions.technologies,
+		"Tryb pracy": ["Zdalny", "Hybrydowy", "Stacjonarny"],
+	};
+
+	const formatSalary = (value: number) => {
+		return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+	};
 
 	const handleSalaryChange = (value: [number, number]) => {
 		setSalaryRange(value);
 	};
 
 	const handleSalaryChangeEnd = (value: [number, number]) => {
-		onSelect(`${formatSalary(value[0])} - ${formatSalary(value[1])} PLN`);
+		onSelect(
+			`${formatSalary(value[0])} - ${formatSalary(value[1])} PLN`,
+			"salary"
+		);
 	};
 
 	return (
@@ -64,7 +65,7 @@ export default function JobFilter({ onSelect }: any) {
 					<h4>{category}</h4>
 					<div className="flex flex-wrap gap-2">
 						{filters.map((filter) => (
-							<Button key={filter} onClick={() => onSelect(filter)}>
+							<Button key={filter} onClick={() => onSelect(filter, category)}>
 								{filter}
 							</Button>
 						))}

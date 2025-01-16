@@ -1,49 +1,40 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Input, Button } from "@nextui-org/react";
 import { FaSearch, FaTimes, FaFilter } from "react-icons/fa";
 import JobFilter from "./JobFilter";
 
-const SearchIcon = ({ fill, size }: { fill?: string; size?: number }) => (
-	<FaSearch fill={fill} size={size} />
-);
-
-const ClearIcon = ({ onClick }: { onClick: () => void }) => (
-	<FaTimes onClick={onClick} className="cursor-pointer mr-1" />
-);
-
-export default function JobSearch({ onSearch }: any) {
-	const [searchText, setSearchText] = useState("");
+export default function JobSearch({
+	onSearch,
+}: {
+	onSearch: (searchText: string) => void;
+}) {
+	const [inputText, setInputText] = useState<string>("");
+	const [currentFilter, setCurrentFilter] = useState<string>("");
 	const [filtersVisible, setFiltersVisible] = useState(false);
 
-	const handleFilterSelect = (filter: any) => {
-		const isSalaryRange = filter.includes("PLN");
-
-		setSearchText((prevText) => {
-			let updatedText = prevText;
-
-			if (isSalaryRange) {
-				updatedText = "";
-			}
-
-			updatedText = `${updatedText} ${filter}`.trim();
-			onSearch(updatedText);
-			return updatedText;
-		});
+	const handleFilterSelect = (filter: string, category: string) => {
+		// Always replace the current filter with the new one
+		setCurrentFilter(filter);
+		setInputText(filter);
+		onSearch(filter);
 	};
 
-	const handleChange = (e: any) => {
-		setSearchText(e.target.value);
-		onSearch(e.target.value);
+	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		setInputText(e.target.value);
 	};
 
 	const handleClear = () => {
-		setSearchText("");
+		setInputText("");
+		setCurrentFilter("");
 		onSearch("");
 	};
 
-	useEffect(() => {
-		onSearch(searchText);
-	}, [searchText, onSearch]);
+	const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+		if (e.key === "Enter") {
+			setCurrentFilter(""); // Clear filter when manually searching
+			onSearch(inputText.trim());
+		}
+	};
 
 	return (
 		<div className="w-full pt-10">
@@ -53,10 +44,11 @@ export default function JobSearch({ onSearch }: any) {
 					radius="lg"
 					placeholder="Wyszukaj oferty pracy..."
 					startContent={<SearchIcon />}
-					endContent={searchText && <ClearIcon onClick={handleClear} />}
+					endContent={inputText && <ClearIcon onClick={handleClear} />}
 					className="flex-1"
-					value={searchText}
+					value={inputText}
 					onChange={handleChange}
+					onKeyPress={handleKeyPress}
 				/>
 				<Button
 					className="ml-4 flex items-center"
@@ -75,3 +67,11 @@ export default function JobSearch({ onSearch }: any) {
 		</div>
 	);
 }
+
+const SearchIcon = ({ fill, size }: { fill?: string; size?: number }) => (
+	<FaSearch fill={fill} size={size} />
+);
+
+const ClearIcon = ({ onClick }: { onClick: () => void }) => (
+	<FaTimes onClick={onClick} className="cursor-pointer mr-1" />
+);

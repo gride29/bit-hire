@@ -24,6 +24,7 @@ export default function Home() {
 
 	const handleSearch = (text: any) => {
 		setSearchText(text);
+		console.log(text, "tst");
 	};
 
 	return (

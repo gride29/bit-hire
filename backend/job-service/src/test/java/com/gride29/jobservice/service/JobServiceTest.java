@@ -3,7 +3,6 @@ package com.gride29.jobservice.service;
 import com.gride29.jobservice.client.UserServiceClient;
 import com.gride29.jobservice.dto.JobDto;
 import com.gride29.jobservice.dto.UserDto;
-import com.gride29.jobservice.exc.NotFoundException;
 import com.gride29.jobservice.model.Category;
 import com.gride29.jobservice.model.Job;
 import com.gride29.jobservice.repository.JobRepository;
@@ -79,7 +78,7 @@ public class JobServiceTest {
         when(jobRepository.findAll()).thenReturn(jobs);
         when(modelMapper.map(any(Job.class), eq(JobDto.class))).thenReturn(jobDto);
 
-        List<JobDto> result = jobService.getAll();
+        List<JobDto> result = jobService.getAllWithoutPagination();
 
         assertEquals(1, result.size());
         assertEquals("Company ABC", result.get(0).getCompanyName());

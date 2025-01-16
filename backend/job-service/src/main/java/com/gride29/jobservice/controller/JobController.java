@@ -4,9 +4,11 @@ import com.gride29.jobservice.dto.JobDto;
 import com.gride29.jobservice.request.job.JobCreateRequest;
 import com.gride29.jobservice.request.job.JobOwnerUpdateRequest;
 import com.gride29.jobservice.request.job.JobUpdateRequest;
+import com.gride29.jobservice.request.job.JobFilterRequest;
 import com.gride29.jobservice.service.JobService;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -32,8 +34,13 @@ public class JobController {
     }
 
     @GetMapping("/getAll")
-    public ResponseEntity<List<JobDto>> getAll() {
-        return ResponseEntity.ok(jobService.getAll());
+    public ResponseEntity<Page<JobDto>> getAllJobs(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size,
+        @RequestParam(required = false) String sortBy,
+        @RequestParam(required = false) String sortDir
+    ) {
+        return ResponseEntity.ok(jobService.getAll(page, size, sortBy, sortDir));
     }
 
     @GetMapping("/getJobById/{id}")
@@ -90,5 +97,15 @@ public class JobController {
         } else {
             return ResponseEntity.ok(report);
         }
+    }
+
+    @GetMapping("/filter")
+    public ResponseEntity<Page<JobDto>> filterJobs(JobFilterRequest request) {
+        return ResponseEntity.ok(jobService.getFilteredJobs(request));
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<List<JobDto>> getAllWithoutPagination() {
+        return ResponseEntity.ok(jobService.getAllWithoutPagination());
     }
 }
