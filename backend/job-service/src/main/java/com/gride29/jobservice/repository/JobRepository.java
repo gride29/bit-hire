@@ -58,4 +58,12 @@ public interface JobRepository extends JpaRepository<Job, String> {
            "OR LOWER(j.category.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) " +
            "OR EXISTS (SELECT t FROM j.technologies t WHERE LOWER(t) LIKE LOWER(CONCAT('%', :searchTerm, '%')))")
     Page<Job> searchAcrossAllFields(@Param("searchTerm") String searchTerm, Pageable pageable);
+
+    @Query(value = "SELECT j.* FROM jobs j WHERE " +
+           "(:minSalary IS NULL OR CAST(REGEXP_REPLACE(SPLIT_PART(j.salary, '-', 1), '[^0-9]', '', 'g') AS INTEGER) >= :minSalary) AND " +
+           "(:maxSalary IS NULL OR CAST(REGEXP_REPLACE(SPLIT_PART(j.salary, '-', 2), '[^0-9]', '', 'g') AS INTEGER) <= :maxSalary)",
+           nativeQuery = true)
+    Page<Job> findBySalaryRange(@Param("minSalary") Integer minSalary, 
+                               @Param("maxSalary") Integer maxSalary, 
+                               Pageable pageable);
 }

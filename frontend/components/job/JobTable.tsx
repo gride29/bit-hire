@@ -52,14 +52,32 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 	const fetchJobs = async (pageNumber: number) => {
 		setLoading(true);
 		try {
-			const response = await axios.get("/v1/job-service/job/getAll", {
-				params: {
-					page: pageNumber - 1,
-					size: rowsPerPage,
-					sortBy: sortKey,
-					sortDir: sortOrder,
-				},
-			});
+			let response;
+
+			// If there's a search text or salary range, use filter endpoint
+			if (searchText || salaryRange) {
+				response = await axios.get("/v1/job-service/job/filter", {
+					params: {
+						page: pageNumber - 1,
+						size: rowsPerPage,
+						sortBy: sortKey,
+						sortDir: sortOrder,
+						searchTerm: searchText,
+						salaryMin: salaryRange?.min,
+						salaryMax: salaryRange?.max,
+					},
+				});
+			} else {
+				// Otherwise use getAll endpoint with sorting
+				response = await axios.get("/v1/job-service/job/getAll", {
+					params: {
+						page: pageNumber - 1,
+						size: rowsPerPage,
+						sortBy: sortKey,
+						sortDir: sortOrder,
+					},
+				});
+			}
 
 			if (response.data) {
 				setJobs(response.data);
@@ -82,7 +100,7 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 
 	useEffect(() => {
 		fetchJobs(page);
-	}, [page, sortKey, sortOrder]);
+	}, [page, searchText, salaryRange, sortKey, sortOrder]);
 
 	useEffect(() => {
 		const fetchFavorites = async () => {
@@ -140,8 +158,8 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 	}, [jobs.content]);
 
 	const items = useMemo(() => {
-		return jobs.content || [];
-	}, [jobs]);
+		return filteredJobs;
+	}, [filteredJobs]);
 
 	const toggleFavorite = async (jobId: string) => {
 		if (!userId || !token) {
@@ -307,7 +325,7 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 					emptyContent={loading ? <Spinner size="lg" /> : "Brak ofert pracy"}
 					items={items}
 				>
-					{items.map((item) => (
+					{items.map((item: any) => (
 						<TableRow
 							key={item.id}
 							onClick={() => handleRowClick(item.id)}

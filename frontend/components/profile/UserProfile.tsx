@@ -85,7 +85,7 @@ const UserProfile = () => {
 
 	const fetchAllJobs = async (favoriteJobIds: string[]) => {
 		try {
-			const response = await axios.get("/v1/job-service/job/getAll");
+			const response = await axios.get("/v1/job-service/job/all");
 			const allJobs = response.data;
 			const favoriteJobs = allJobs.filter((job: any) =>
 				favoriteJobIds.includes(job.id)

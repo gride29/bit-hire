@@ -229,6 +229,28 @@ public class JobService {
             request.getSize() != null ? request.getSize() : 10
         );
 
+        // If there's a salary range filter in search term
+        if (request.getSearchTerm() != null && request.getSearchTerm().contains("PLN")) {
+            Integer minSalary = null;
+            Integer maxSalary = null;
+            
+            try {
+                String[] parts = request.getSearchTerm().split("-");
+                if (parts.length == 2) {
+                    String cleanMin = parts[0].replace("PLN", "").replaceAll("[^0-9]", "");
+                    String cleanMax = parts[1].replace("PLN", "").replaceAll("[^0-9]", "");
+                    
+                    minSalary = Integer.parseInt(cleanMin);
+                    maxSalary = Integer.parseInt(cleanMax);
+                    
+                    return jobRepository
+                        .findBySalaryRange(minSalary, maxSalary, pageable)
+                        .map(job -> modelMapper.map(job, JobDto.class));
+                }
+            } catch (NumberFormatException e) {
+            }
+        }
+
         // If there's a search term, search across all relevant fields
         if (request.getSearchTerm() != null && !request.getSearchTerm().isEmpty()) {
             return jobRepository
