@@ -16,4 +16,8 @@ public class JobFilterRequest {
     private String workType;
     private Integer page;
     private Integer size;
+    
+    // Add sorting fields
+    private String sortBy = "creationTimestamp"; // default value
+    private String sortDir = "desc"; // default value
 } 

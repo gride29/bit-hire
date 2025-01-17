@@ -224,9 +224,20 @@ public class JobService {
     }
 
     public Page<JobDto> getFilteredJobs(JobFilterRequest request) {
+        // Map frontend sort fields to actual entity paths
+        String field = (request.getSortBy() != null && !request.getSortBy().isEmpty()) 
+            ? mapSortField(request.getSortBy()) 
+            : "creationTimestamp";
+        
+        Sort.Direction direction = (request.getSortDir() != null && request.getSortDir().equalsIgnoreCase("asc")) 
+            ? Sort.Direction.ASC 
+            : Sort.Direction.DESC;
+        
+        Sort sort = Sort.by(direction, field);
         Pageable pageable = PageRequest.of(
             request.getPage() != null ? request.getPage() : 0,
-            request.getSize() != null ? request.getSize() : 10
+            request.getSize() != null ? request.getSize() : 10,
+            sort
         );
 
         // If there's a salary range filter in search term
@@ -285,5 +296,13 @@ public class JobService {
         return jobRepository
             .findAll(pageable)
             .map(job -> modelMapper.map(job, JobDto.class));
+    }
+
+    private String mapSortField(String sortBy) {
+        return switch (sortBy) {
+            case "categoryName" -> "category.name";
+            case "technologies" -> "technologies";
+            default -> sortBy;
+        };
     }
 }
