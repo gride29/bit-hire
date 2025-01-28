@@ -82,7 +82,7 @@ export default function SubmissionPage({ params }: any) {
 	const [syntaxErrors, setSyntaxErrors] = useState<string[]>([]);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-	const [editingTask, setEditingTask] = useState(null);
+	const [editingTask, setEditingTask] = useState(null) as any;
 	const [editingTestCasesJson, setEditingTestCasesJson] = useState("");
 	const [editingTestCasesError, setEditingTestCasesError] = useState("");
 	const [editingFunctionName, setEditingFunctionName] = useState("");
@@ -790,7 +790,7 @@ export default function SubmissionPage({ params }: any) {
 										key={task.id}
 										className="p-4 mb-2 text-left cursor-pointer relative w-full"
 										isPressable
-										onPress={(e) => handleEditTask(task, e)}
+										onPress={(e: any) => handleEditTask(task)}
 									>
 										<p className="text-base mb-4">{task.description}</p>
 										<div className="text-sm text-gray-500">
