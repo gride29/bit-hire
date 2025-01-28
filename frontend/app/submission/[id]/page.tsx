@@ -39,6 +39,11 @@ import {
 import Timer from "@/components/submission/Timer";
 import { useRouter } from "next/navigation";
 import { FaTrash } from "react-icons/fa";
+import { Editor } from "@monaco-editor/react";
+import { parseFunction } from "@/utils/codeParser";
+import { Language } from "@/components/submission/LanguagesDropdown";
+import TestCaseExample from "@/components/task/TestCaseExample";
+import { validateTestCases } from "@/utils/testCaseValidator";
 
 export default function SubmissionPage({ params }: any) {
 	const { id } = params;
@@ -60,8 +65,8 @@ export default function SubmissionPage({ params }: any) {
 	const [newTaskFunctionName, setNewTaskFunctionName] = useState("");
 	const [testCases, setTestCases] = useState([] as any);
 	const [newTestCases, setNewTestCases] = useState([] as any);
-	const [newTestCaseInput, setNewTestCaseInput] = useState("");
-	const [newTestCaseOutput, setNewTestCaseOutput] = useState("");
+	const [testCasesJson, setTestCasesJson] = useState("");
+	const [testCasesError, setTestCasesError] = useState("");
 	const [functionName, setFunctionName] = useState("");
 	const [taskId, setTaskId] = useState("");
 	const [currentPage, setCurrentPage] = useState(1);
@@ -69,7 +74,11 @@ export default function SubmissionPage({ params }: any) {
 	const [resultsModalVisible, setResultsModalVisible] = useState(false);
 	const [evaluationResults, setEvaluationResults] = useState([] as any);
 	const [timeLeft, setTimeLeft] = useState(3600);
-	const [newTaskLanguage, setNewTaskLanguage] = useState(languageOptions[0]);
+	const [newTaskLanguage, setNewTaskLanguage] = useState<Language>(
+		languageOptions[0]
+	);
+	const [syntaxErrors, setSyntaxErrors] = useState<string[]>([]);
+	const [isSubmitting, setIsSubmitting] = useState(false);
 	const token = getCookie("authToken");
 	const username = getCookie("username");
 
@@ -302,6 +311,7 @@ export default function SubmissionPage({ params }: any) {
 		console.log("Task to be created:", newTask);
 
 		try {
+			setIsSubmitting(true);
 			const response = await axios.post(
 				`/v1/job-service/task/create`,
 				newTask,
@@ -329,6 +339,8 @@ export default function SubmissionPage({ params }: any) {
 		} catch (error) {
 			console.error("Error creating task:", error);
 			alert("Wystąpił błąd podczas tworzenia zadania.");
+		} finally {
+			setIsSubmitting(false);
 		}
 	};
 
@@ -360,6 +372,8 @@ export default function SubmissionPage({ params }: any) {
 
 	const handleRemoveTaskSubmission = async () => {
 		try {
+			console.log(taskId, "taskId");
+			console.log(submission.id, "submission");
 			await axios.delete(
 				`/v1/job-service/task/${taskId}/removeSubmission/${submission.id}`,
 				{
@@ -453,19 +467,132 @@ export default function SubmissionPage({ params }: any) {
 			.padStart(2, "0")}`;
 	};
 
-	const handleAddTestCase = () => {
-		if (newTestCaseInput.trim() && newTestCaseOutput.trim()) {
-			setNewTestCases([
-				...newTestCases,
-				{ input: newTestCaseInput, expectedOutput: newTestCaseOutput },
-			]);
-			setNewTestCaseInput("");
-			setNewTestCaseOutput("");
+	const handleAddTestCases = () => {
+		const validation = validateTestCases(testCasesJson);
+		if (!validation.isValid) {
+			setTestCasesError(validation.error || "Niepoprawne dane testowe");
+			return;
+		}
+
+		try {
+			const parsedTestCases = JSON.parse(testCasesJson);
+			setNewTestCases(parsedTestCases);
+			setTestCasesJson("");
+			setTestCasesError("");
+		} catch (error) {
+			setTestCasesError("Błąd podczas parsowania JSON");
 		}
 	};
 
-	const handleRemoveTestCase = (index: any) => {
-		setNewTestCases(newTestCases.filter((_: any, i: any) => i !== index));
+	function getEditorLanguage(language: string): string {
+		const languageMap: { [key: string]: string } = {
+			JavaScript: "javascript",
+			Python: "python",
+			Java: "java",
+			"C++": "cpp",
+		};
+		return languageMap[language] || "javascript";
+	}
+
+	const handleLanguageChange = (newLanguage: Language) => {
+		setNewTaskLanguage(newLanguage);
+		// Od razu parsuj istniejący kod dla nowego języka
+		if (newTaskCodeScaffold) {
+			try {
+				const parsedFunction = parseFunction(
+					newTaskCodeScaffold,
+					newLanguage.name
+				);
+				setNewTaskFunctionName(parsedFunction.name);
+			} catch (error) {
+				console.error("Error parsing function:", error);
+				setNewTaskFunctionName("");
+			}
+		} else {
+			setNewTaskFunctionName("");
+		}
+	};
+
+	const handleSubmit = async () => {
+		// Walidacja wszystkich wymaganych pól
+		if (!newTaskDescription?.trim()) {
+			alert("Wprowadź opis zadania.");
+			return;
+		}
+
+		if (!newTaskCategory?.trim()) {
+			alert("Wybierz kategorię zadania.");
+			return;
+		}
+
+		if (!newTaskDifficulty?.trim()) {
+			alert("Wybierz poziom trudności zadania.");
+			return;
+		}
+
+		if (!newTaskCodeScaffold?.trim()) {
+			alert("Wprowadź kod zadania.");
+			return;
+		}
+
+		if (!newTaskFunctionName) {
+			alert(
+				"Nie wykryto nazwy funkcji w kodzie. Upewnij się, że kod zawiera definicję funkcji."
+			);
+			return;
+		}
+
+		if (!newTaskLanguage) {
+			alert("Wybierz język programowania.");
+			return;
+		}
+
+		if (newTestCases.length === 0) {
+			alert("Dodaj przynajmniej jeden przypadek testowy.");
+			return;
+		}
+
+		try {
+			setIsSubmitting(true);
+			const response = await axios.post(
+				`/v1/job-service/task/create`,
+				{
+					description: newTaskDescription,
+					category: newTaskCategory,
+					difficulty: newTaskDifficulty,
+					codeScaffold: newTaskCodeScaffold,
+					functionName: newTaskFunctionName,
+					testCases: newTestCases,
+					author: username,
+					language: newTaskLanguage.id,
+				},
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+
+			const createdTask = response.data;
+
+			// Update the state to include the newly created task
+			setTasks((prevTasks: any) => [createdTask, ...prevTasks]);
+
+			// Clear the form inputs
+			setNewTaskDescription("");
+			setNewTaskCategory(categories[0]);
+			setNewTaskDifficulty(difficulties[0]);
+			setNewTaskCodeScaffold("");
+			setNewTaskFunctionName("");
+			setNewTestCases([]);
+
+			alert("Zadanie zostało pomyślnie utworzone.");
+		} catch (error) {
+			console.error("Error submitting task:", error);
+			alert("Wystąpił błąd podczas przesyłania zadania");
+		} finally {
+			setIsSubmitting(false);
+		}
 	};
 
 	return (
@@ -597,135 +724,182 @@ export default function SubmissionPage({ params }: any) {
 							</div>
 							<Divider className="mt-12 mb-10" />
 							<h2 className="text-2xl font-bold mb-4">Utwórz nowe zadanie</h2>
-							<Textarea
-								rows={5}
-								label="Opis zadania"
-								className="mb-4"
-								value={newTaskDescription}
-								onChange={(e) => setNewTaskDescription(e.target.value)}
-							/>
-							<Select
-								label="Język programowania"
-								className="mb-4"
-								value={newTaskLanguage.id}
-								onChange={(e) =>
-									setNewTaskLanguage(
-										languageOptions.find(
-											(lang) => lang.id === parseInt(e.target.value)
-										) || languageOptions[0]
-									)
-								}
-							>
-								{languageOptions.map((lang) => (
-									<SelectItem key={lang.id} value={lang.id}>
-										{lang.label}
-									</SelectItem>
-								))}
-							</Select>
-							<Select
-								label="Kategoria zadania"
-								className="mb-4"
-								value={newTaskCategory}
-								onChange={(e) => setNewTaskCategory(e.target.value)}
-							>
-								{categories.map((category) => (
-									<SelectItem key={category} value={category}>
-										{category}
-									</SelectItem>
-								))}
-							</Select>
-							<Select
-								label="Poziom trudności"
-								className="mb-4"
-								value={newTaskDifficulty}
-								onChange={(e) => setNewTaskDifficulty(e.target.value)}
-							>
-								{difficulties.map((difficulty) => (
-									<SelectItem key={difficulty} value={difficulty}>
-										{difficulty}
-									</SelectItem>
-								))}
-							</Select>
-							<Textarea
-								rows={5}
-								label="Początkowy kod funkcji (np. function maxArea(height) { // Implementacja })"
-								className="mb-4"
-								value={newTaskCodeScaffold}
-								onChange={(e) => setNewTaskCodeScaffold(e.target.value)}
-							/>
-							<Input
-								label="Nazwa wywoływanej funkcji (np. maxArea)"
-								className="mb-4"
-								value={newTaskFunctionName}
-								onChange={(e) => setNewTaskFunctionName(e.target.value)}
-							/>
-							<div className="mb-4">
-								<h3 className="text-lg font-bold mb-2">
-									Dodaj przypadek testowy
-								</h3>
-								<Input
-									label="Dane wejściowe (np. [['A','B'],['C','D']])"
-									className="mb-4"
-									value={newTestCaseInput}
-									onChange={(e) => setNewTestCaseInput(e.target.value)}
-								/>
-								<Input
-									label="Oczekiwany wynik (np. ABCCED)"
-									className="mb-4"
-									value={newTestCaseOutput}
-									onChange={(e) => setNewTestCaseOutput(e.target.value)}
-								/>
-								<Button
-									variant="flat"
-									className="mb-4 w-full"
-									onClick={handleAddTestCase}
-								>
-									Dodaj przypadek testowy
-								</Button>
-								<div>
-									<h4 className="text-md font-bold mt-4">
-										Lista przypadków testowych
-									</h4>
-									{Array.isArray(newTestCases) && newTestCases.length > 0 ? (
-										newTestCases.map((testCase, index) => (
-											<div
-												key={index}
-												className="flex items-center justify-between border p-2 my-2 rounded-lg"
-											>
-												<div>
-													<p className="text-sm">
-														<span className="font-bold">Dane wejściowe:</span>{" "}
-														<code>{testCase.input}</code>
-													</p>
-													<p className="text-sm">
-														<span className="font-bold">Oczekiwany wynik:</span>{" "}
-														<code>{testCase.expectedOutput}</code>
-													</p>
-												</div>
-												<Button
-													variant="flat"
-													color="danger"
-													onClick={() => handleRemoveTestCase(index)}
-												>
-													Usuń
-												</Button>
+							<div className="mt-8">
+								<div className="space-y-6">
+									<Textarea
+										label="Opis zadania"
+										placeholder="Wprowadź opis zadania..."
+										value={newTaskDescription}
+										onChange={(e) => setNewTaskDescription(e.target.value)}
+									/>
+
+									<LanguagesDropdown
+										language={newTaskLanguage}
+										onLanguageChange={handleLanguageChange}
+									/>
+
+									<Select
+										label="Kategoria"
+										className="mb-4"
+										value={newTaskCategory}
+										onChange={(e) => setNewTaskCategory(e.target.value)}
+									>
+										{categories.map((category) => (
+											<SelectItem key={category} value={category}>
+												{category}
+											</SelectItem>
+										))}
+									</Select>
+
+									<Select
+										label="Poziom trudności"
+										className="mb-4"
+										value={newTaskDifficulty}
+										onChange={(e) => setNewTaskDifficulty(e.target.value)}
+									>
+										{difficulties.map((difficulty) => (
+											<SelectItem key={difficulty} value={difficulty}>
+												{difficulty}
+											</SelectItem>
+										))}
+									</Select>
+
+									<div className="space-y-2">
+										<label className="text-md font-medium">
+											Początkowy kod funkcji
+										</label>
+										<Editor
+											height="300px"
+											language={
+												newTaskLanguage.value ||
+												getEditorLanguage(newTaskLanguage.name)
+											}
+											value={newTaskCodeScaffold}
+											onChange={(value) => {
+												setNewTaskCodeScaffold(value || "");
+												// Jeśli kod jest pusty, resetuj nazwę funkcji
+												if (!value || value.trim() === "") {
+													setNewTaskFunctionName("");
+													return;
+												}
+												try {
+													const parsedFunction = parseFunction(
+														value,
+														newTaskLanguage.name
+													);
+													setNewTaskFunctionName(parsedFunction.name);
+												} catch (error) {
+													setNewTaskFunctionName("");
+												}
+											}}
+											options={{
+												minimap: { enabled: false },
+												lineNumbers: "on",
+												roundedSelection: false,
+												readOnly: false,
+												theme: "vs-light",
+											}}
+										/>
+										{syntaxErrors.length > 0 && (
+											<div className="mt-2 text-red-500">
+												<p className="font-bold">Błędy składni:</p>
+												<ul className="list-disc pl-5">
+													{syntaxErrors.map((error, index) => (
+														<li key={index}>{error}</li>
+													))}
+												</ul>
 											</div>
-										))
-									) : (
-										<p className="text-sm text-gray-500 mt-2">
-											Brak przypadków testowych
-										</p>
-									)}
+										)}
+									</div>
+
+									<div>
+										<label className="block text-md font-medium">
+											Wykryta nazwa funkcji:
+										</label>
+										<div className="mt-1 p-2 w-full rounded-md border border-gray-300 bg-gray-50">
+											<span className="text-gray-900">
+												{newTaskFunctionName || "Nie wykryto nazwy"}
+											</span>
+										</div>
+									</div>
+
+									<div className="space-y-4">
+										<TestCaseExample />
+										<Textarea
+											label="Przypadki testowe (format JSON)"
+											placeholder="Wprowadź przypadki testowe w formacie JSON..."
+											value={testCasesJson}
+											onChange={(e) => setTestCasesJson(e.target.value)}
+											rows={8}
+										/>
+										{testCasesError && (
+											<p className="text-red-500 text-sm">{testCasesError}</p>
+										)}
+										<Button
+											color="primary"
+											onClick={handleAddTestCases}
+											className="mt-2 w-full"
+										>
+											Dodaj przypadki testowe
+										</Button>
+
+										{/* Wyświetlanie dodanych przypadków testowych */}
+										{newTestCases.length > 0 && (
+											<div className="mt-4">
+												<h3 className="text-lg font-semibold mb-2">
+													Dodane przypadki testowe:
+												</h3>
+												<div className="space-y-2">
+													{newTestCases.map((testCase: any, index: any) => (
+														<div
+															key={index}
+															className="p-3 bg-gray-50 rounded-lg flex justify-between items-start"
+														>
+															<div>
+																<p className="text-sm">
+																	<span className="font-medium">
+																		Dane wejściowe:
+																	</span>{" "}
+																	{testCase.input}
+																</p>
+																<p className="text-sm">
+																	<span className="font-medium">
+																		Oczekiwany wynik:
+																	</span>{" "}
+																	{testCase.expectedOutput}
+																</p>
+															</div>
+															<Button
+																color="danger"
+																size="sm"
+																onClick={() =>
+																	setNewTestCases(
+																		newTestCases.filter(
+																			(_: any, i: any) => i !== index
+																		)
+																	)
+																}
+															>
+																Usuń
+															</Button>
+														</div>
+													))}
+												</div>
+											</div>
+										)}
+									</div>
+
+									<Button
+										onClick={handleSubmit}
+										variant="flat"
+										color="primary"
+										className="w-full"
+										disabled={syntaxErrors.length > 0 || isSubmitting}
+									>
+										Utwórz zadanie
+									</Button>
 								</div>
 							</div>
-							<Button
-								onClick={handleCreateTask}
-								variant="flat"
-								color="primary"
-								className="w-full"
-							>
-								Utwórz zadanie
-							</Button>
 						</div>
 					)}
 				{displayTask(submission, isCompanyUser) && (

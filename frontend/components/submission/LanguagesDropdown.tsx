@@ -1,36 +1,42 @@
-import React, { useState } from "react";
+import React from "react";
 import { Select, SelectItem } from "@nextui-org/react";
 import { languageOptions } from "./util/languageOptions";
 
-const LanguagesDropdown = ({ onSelectChange }: any) => {
-	const [selectedLanguage, setSelectedLanguage] = useState(
-		languageOptions[0] as any
-	);
+export interface Language {
+	id: number;
+	name: string;
+	label: string;
+	value?: string;
+}
 
-	const handleChange = (selected: any) => {
-		const selectedObj = languageOptions.find(
-			(option) => option.value === selected
-		);
-		setSelectedLanguage(selectedObj);
-		onSelectChange(selectedObj);
+interface LanguagesDropdownProps {
+	language: Language;
+	onLanguageChange: (language: Language) => void;
+}
+
+export default function LanguagesDropdown({
+	language,
+	onLanguageChange,
+}: LanguagesDropdownProps) {
+	const handleSelectionChange = (value: string) => {
+		const selectedObj =
+			languageOptions.find((lang) => lang.id.toString() === value) ||
+			languageOptions[0];
+		onLanguageChange(selectedObj);
 	};
 
 	return (
 		<Select
 			label="Język programowania"
-			className="w-full"
-			placeholder="Wybierz język"
-			selectedKeys={[selectedLanguage.value]}
-			onChange={(e) => handleChange(e.target.value)}
-			required
+			className="mb-4"
+			selectedKeys={[language.id.toString()]}
+			onChange={(e) => handleSelectionChange(e.target.value)}
 		>
-			{languageOptions.map((option) => (
-				<SelectItem key={option.value} value={option.value}>
-					{option.label}
+			{languageOptions.map((lang) => (
+				<SelectItem key={lang.id} value={lang.id.toString()}>
+					{lang.label}
 				</SelectItem>
 			))}
 		</Select>
 	);
-};
-
-export default LanguagesDropdown;
+}

@@ -99,6 +99,7 @@ const UserProfile = () => {
 	const fetchUserSubmissions = async (userId: string) => {
 		try {
 			setIsLoadingSubmissions(true);
+			console.log(userId);
 			const response = await axios.get(
 				`/v1/user/getUserSubmissions/${userId}`,
 				{

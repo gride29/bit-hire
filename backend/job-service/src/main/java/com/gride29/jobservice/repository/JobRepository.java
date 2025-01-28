@@ -49,6 +49,14 @@ public interface JobRepository extends JpaRepository<Job, String> {
     @Query("SELECT DISTINCT c.name FROM jobs j JOIN j.category c")
     List<String> findAllUniqueCategories();
 
+    @Query(value = "SELECT j.* FROM jobs j WHERE " +
+            "(:minSalary IS NULL OR CAST(REGEXP_REPLACE(SPLIT_PART(j.salary, '-', 1), '[^0-9]', '', 'g') AS INTEGER) >= :minSalary) AND " +
+            "(:maxSalary IS NULL OR CAST(REGEXP_REPLACE(SPLIT_PART(j.salary, '-', 2), '[^0-9]', '', 'g') AS INTEGER) <= :maxSalary)",
+            nativeQuery = true)
+    Page<Job> findBySalaryRange(@Param("minSalary") Integer minSalary,
+                                @Param("maxSalary") Integer maxSalary,
+                                Pageable pageable);
+
     @Query("SELECT j FROM jobs j " +
            "WHERE LOWER(j.position) LIKE LOWER(CONCAT('%', :searchTerm, '%')) " +
            "OR LOWER(j.companyName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) " +
