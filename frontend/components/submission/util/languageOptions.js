@@ -16,7 +16,7 @@ export const languageOptions = [
 	},
 	{
 		id: 54,
-		name: "C++ (GCC 9.2.0)",
+		name: "C++",
 		label: "C++ (GCC 9.2.0)",
 		value: "cpp",
 	},

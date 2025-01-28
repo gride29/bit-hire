@@ -47,6 +47,10 @@ public class TaskService {
 
         task.setDescription(taskUpdateRequest.getDescription());
         task.setCategory(taskUpdateRequest.getCategory());
+        task.setDifficulty(taskUpdateRequest.getDifficulty());
+        task.setCodeScaffold(taskUpdateRequest.getCodeScaffold());
+        task.setFunctionName(taskUpdateRequest.getFunctionName());
+        task.setLanguage(taskUpdateRequest.getLanguage());
 
         List<TestCase> testCases = taskUpdateRequest.getTestCases().stream()
                 .map(testCaseRequest -> modelMapper.map(testCaseRequest, TestCase.class))

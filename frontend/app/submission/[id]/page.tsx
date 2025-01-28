@@ -56,6 +56,8 @@ export default function SubmissionPage({ params }: any) {
 	const [evaluationProcessing, setEvaluationProcessing] = useState(null as any);
 	const [language, setLanguage] = useState(languageOptions[0]);
 	const [taskDescription, setTaskDescription] = useState("");
+	const [taskCategory, setTaskCategory] = useState("");
+	const [taskDifficulty, setTaskDifficulty] = useState("");
 	const [isCompanyUser, setIsCompanyUser] = useState(false);
 	const [tasks, setTasks] = useState([] as any);
 	const [newTaskDescription, setNewTaskDescription] = useState("");
@@ -79,6 +81,11 @@ export default function SubmissionPage({ params }: any) {
 	);
 	const [syntaxErrors, setSyntaxErrors] = useState<string[]>([]);
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+	const [editingTask, setEditingTask] = useState(null);
+	const [editingTestCasesJson, setEditingTestCasesJson] = useState("");
+	const [editingTestCasesError, setEditingTestCasesError] = useState("");
+	const [editingFunctionName, setEditingFunctionName] = useState("");
 	const token = getCookie("authToken");
 	const username = getCookie("username");
 
@@ -157,6 +164,8 @@ export default function SubmissionPage({ params }: any) {
 			);
 			setTaskId(response.data.id);
 			setTaskDescription(response.data.description);
+			setTaskCategory(response.data.category);
+			setTaskDifficulty(response.data.difficulty);
 			setCode(response.data.codeScaffold);
 			setTestCases(response.data.testCases);
 			setFunctionName(response.data.functionName);
@@ -491,25 +500,37 @@ export default function SubmissionPage({ params }: any) {
 			Java: "java",
 			"C++": "cpp",
 		};
-		return languageMap[language] || "javascript";
+
+		// Znajdź język po ID
+		const languageOption = languageOptions.find(
+			(lang) => lang.id.toString() === language
+		);
+		if (languageOption) {
+			return languageMap[languageOption.name] || "javascript";
+		}
+
+		return "javascript"; // domyślny język
 	}
 
 	const handleLanguageChange = (newLanguage: Language) => {
-		setNewTaskLanguage(newLanguage);
-		// Od razu parsuj istniejący kod dla nowego języka
-		if (newTaskCodeScaffold) {
+		setEditingTask({
+			...editingTask,
+			language: newLanguage.id.toString(),
+		});
+
+		if (editingTask.codeScaffold) {
 			try {
 				const parsedFunction = parseFunction(
-					newTaskCodeScaffold,
+					editingTask.codeScaffold,
 					newLanguage.name
 				);
-				setNewTaskFunctionName(parsedFunction.name);
+				setEditingFunctionName(parsedFunction.name);
 			} catch (error) {
 				console.error("Error parsing function:", error);
-				setNewTaskFunctionName("");
+				setEditingFunctionName("");
 			}
 		} else {
-			setNewTaskFunctionName("");
+			setEditingFunctionName("");
 		}
 	};
 
@@ -595,6 +616,100 @@ export default function SubmissionPage({ params }: any) {
 		}
 	};
 
+	const handleEditTask = (task: any) => {
+		if (task.author !== username) {
+			alert(
+				"Nie możesz edytować tego zadania, ponieważ nie jesteś jego autorem."
+			);
+			return;
+		}
+		setEditingTask(task);
+		setEditingFunctionName(task.functionName);
+		setEditingTestCasesJson(JSON.stringify(task.testCases, null, 2));
+		setIsEditModalOpen(true);
+	};
+
+	const handleUpdateTestCases = () => {
+		const validation = validateTestCases(editingTestCasesJson);
+		if (!validation.isValid) {
+			setEditingTestCasesError(validation.error || "Niepoprawne dane testowe");
+			return;
+		}
+
+		try {
+			const parsedTestCases = JSON.parse(editingTestCasesJson);
+			setEditingTask({
+				...editingTask,
+				testCases: parsedTestCases,
+			});
+			setEditingTestCasesError("");
+		} catch (error) {
+			setEditingTestCasesError("Błąd podczas parsowania JSON");
+		}
+	};
+
+	const handleSaveTask = async (editedTask: any) => {
+		if (!editingFunctionName) {
+			alert(
+				"Nie wykryto nazwy funkcji w kodzie. Upewnij się, że kod zawiera definicję funkcji."
+			);
+			return;
+		}
+
+		// Walidacja przypadków testowych przed zapisem
+		const validation = validateTestCases(editingTestCasesJson);
+		if (!validation.isValid) {
+			alert(
+				"Niepoprawny format przypadków testowych. Popraw dane przed zapisem."
+			);
+			return;
+		}
+
+		try {
+			const testCases = JSON.parse(editingTestCasesJson);
+			if (testCases.length === 0) {
+				alert("Dodaj przynajmniej jeden przypadek testowy.");
+				return;
+			}
+
+			const updateRequest = {
+				id: editedTask.id,
+				description: editedTask.description,
+				category: editedTask.category,
+				difficulty: editedTask.difficulty,
+				codeScaffold: editedTask.codeScaffold,
+				functionName: editingFunctionName,
+				testCases: testCases,
+				language: editedTask.language,
+			};
+
+			console.log("Task to be updated:", updateRequest);
+
+			const response = await axios.put(
+				`/v1/job-service/task/update`,
+				updateRequest,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+
+			setTasks(
+				tasks.map((task: any) =>
+					task.id === editedTask.id ? response.data : task
+				)
+			);
+
+			setIsEditModalOpen(false);
+			setEditingTask(null);
+			alert("Zadanie zostało zaktualizowane.");
+		} catch (error) {
+			console.error("Error updating task:", error);
+			alert("Wystąpił błąd podczas aktualizacji zadania.");
+		}
+	};
+
 	return (
 		<Card className="p-6 mt-4 mb-20 shadow-lg rounded-lg">
 			<CardHeader className="flex flex-col items-start ml-2 my-2">
@@ -675,7 +790,7 @@ export default function SubmissionPage({ params }: any) {
 										key={task.id}
 										className="p-4 mb-2 text-left cursor-pointer relative w-full"
 										isPressable
-										onPress={() => handleAssignTask(task.id)}
+										onPress={(e) => handleEditTask(task, e)}
 									>
 										<p className="text-base mb-4">{task.description}</p>
 										<div className="text-sm text-gray-500">
@@ -690,8 +805,19 @@ export default function SubmissionPage({ params }: any) {
 												</p>
 											)}
 										</div>
-										{task.author === username && (
-											<div className="absolute bottom-2 right-2 flex items-center">
+										<div className="absolute bottom-2 right-2 flex items-center gap-2">
+											<Button
+												variant="flat"
+												color="primary"
+												className="flex items-center"
+												onClick={(e) => {
+													e.stopPropagation();
+													handleAssignTask(task.id);
+												}}
+											>
+												Przydziel
+											</Button>
+											{task.author === username && (
 												<Button
 													variant="flat"
 													color="danger"
@@ -703,8 +829,8 @@ export default function SubmissionPage({ params }: any) {
 												>
 													Usuń
 												</Button>
-											</div>
-										)}
+											)}
+										</div>
 									</Card>
 								))}
 								<div className="flex justify-center space-x-4 mt-4">
@@ -905,8 +1031,28 @@ export default function SubmissionPage({ params }: any) {
 				{displayTask(submission, isCompanyUser) && (
 					<>
 						<Divider className="mt-12 mb-10" />
-						<h2 className="text-2xl font-bold ml-1.5">Zadanie rekrutacyjne</h2>
-						<p className="px-1.5 py-4">{taskDescription}</p>
+						<div className="space-y-4">
+							<div className="flex justify-between items-start">
+								<h2 className="text-2xl font-bold ml-1.5">
+									Zadanie rekrutacyjne
+								</h2>
+								<div className="flex gap-2 mt-2">
+									<span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+										{taskCategory}
+									</span>
+									<span className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">
+										{taskDifficulty}
+									</span>
+									<span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">
+										{language?.label || "Nieznany język"}
+									</span>
+								</div>
+							</div>
+							<div className="space-y-2">
+								<h3 className="text-lg font-semibold ml-1.5">Treść zadania</h3>
+								<p className="px-1.5 py-2 text-gray-700">{taskDescription}</p>
+							</div>
+						</div>
 						{isCompanyUser && submission.status === "TASK_COMPLETED" && (
 							<>
 								<Divider className="mt-12 mb-10" />
@@ -1037,6 +1183,180 @@ export default function SubmissionPage({ params }: any) {
 							color="primary"
 						>
 							Zamknij
+						</Button>
+					</ModalFooter>
+				</ModalContent>
+			</Modal>
+			<Modal
+				isOpen={isEditModalOpen}
+				onClose={() => {
+					setIsEditModalOpen(false);
+					setEditingTask(null);
+				}}
+				size="3xl"
+				scrollBehavior="inside"
+			>
+				<ModalContent>
+					<ModalHeader className="border-b">Edytuj zadanie</ModalHeader>
+					<ModalBody className="max-h-[70vh] overflow-y-auto">
+						{editingTask && (
+							<div className="space-y-4">
+								<Textarea
+									label="Opis zadania"
+									value={editingTask.description}
+									onChange={(e) =>
+										setEditingTask({
+											...editingTask,
+											description: e.target.value,
+										})
+									}
+								/>
+								<div className="grid grid-cols-2 gap-4">
+									<Select
+										label="Kategoria"
+										selectedKeys={[editingTask.category]}
+										onChange={(e) =>
+											setEditingTask({
+												...editingTask,
+												category: e.target.value,
+											})
+										}
+									>
+										{categories.map((category) => (
+											<SelectItem key={category} value={category}>
+												{category}
+											</SelectItem>
+										))}
+									</Select>
+									<Select
+										label="Poziom trudności"
+										selectedKeys={[editingTask.difficulty]}
+										onChange={(e) =>
+											setEditingTask({
+												...editingTask,
+												difficulty: e.target.value,
+											})
+										}
+									>
+										{difficulties.map((difficulty) => (
+											<SelectItem key={difficulty} value={difficulty}>
+												{difficulty}
+											</SelectItem>
+										))}
+									</Select>
+								</div>
+								<LanguagesDropdown
+									language={
+										languageOptions.find(
+											(lang) => lang.id === parseInt(editingTask.language)
+										) || languageOptions[0]
+									}
+									onLanguageChange={handleLanguageChange}
+								/>
+								<div className="text-sm">
+									<span className="font-medium">Wykryta nazwa funkcji: </span>
+									<span>{editingFunctionName || "Nie wykryto"}</span>
+								</div>
+								<Editor
+									height="300px"
+									language={getEditorLanguage(editingTask.language)}
+									value={editingTask.codeScaffold}
+									onChange={(value) => {
+										setEditingTask({
+											...editingTask,
+											codeScaffold: value || "",
+										});
+										// Parsuj nazwę funkcji przy każdej zmianie kodu
+										if (value) {
+											try {
+												const parsedFunction = parseFunction(
+													value,
+													languageOptions.find(
+														(lang) => lang.id === parseInt(editingTask.language)
+													)?.name || "JavaScript"
+												);
+												setEditingFunctionName(parsedFunction.name);
+											} catch (error) {
+												setEditingFunctionName("");
+											}
+										} else {
+											setEditingFunctionName("");
+										}
+									}}
+									options={{
+										minimap: { enabled: false },
+										lineNumbers: "on",
+										roundedSelection: false,
+										readOnly: false,
+										theme: "vs-light",
+									}}
+								/>
+								<div className="space-y-4">
+									<h3 className="text-lg font-semibold">Przypadki testowe</h3>
+									<div className="space-y-4">
+										<Textarea
+											label="Przypadki testowe (format JSON)"
+											value={editingTestCasesJson}
+											onChange={(e) => setEditingTestCasesJson(e.target.value)}
+											rows={8}
+										/>
+										{editingTestCasesError && (
+											<p className="text-red-500 text-sm">
+												{editingTestCasesError}
+											</p>
+										)}
+										<Button
+											color="primary"
+											className="w-full"
+											onPress={handleUpdateTestCases}
+										>
+											Aktualizuj przypadki testowe
+										</Button>
+									</div>
+									{editingTask.testCases.length > 0 && (
+										<div className="mt-4">
+											<h4 className="text-md font-semibold mb-2">
+												Aktualne przypadki testowe:
+											</h4>
+											<div className="space-y-2">
+												{editingTask.testCases.map(
+													(testCase: any, index: number) => (
+														<div
+															key={index}
+															className="p-3 bg-gray-50 rounded-lg"
+														>
+															<p className="text-sm">
+																<span className="font-medium">
+																	Dane wejściowe:
+																</span>{" "}
+																{testCase.input}
+															</p>
+															<p className="text-sm">
+																<span className="font-medium">
+																	Oczekiwany wynik:
+																</span>{" "}
+																{testCase.expectedOutput}
+															</p>
+														</div>
+													)
+												)}
+											</div>
+										</div>
+									)}
+								</div>
+							</div>
+						)}
+					</ModalBody>
+					<ModalFooter className="border-t">
+						<Button
+							color="danger"
+							variant="light"
+							onPress={() => setIsEditModalOpen(false)}
+						>
+							Anuluj
+						</Button>
+						<Button color="primary" onPress={() => handleSaveTask(editingTask)}>
+							Zapisz
 						</Button>
 					</ModalFooter>
 				</ModalContent>
