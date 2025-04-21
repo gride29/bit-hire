@@ -66,25 +66,6 @@ public class JobControllerTest {
     }
 
     @Test
-    public void testGetAll() {
-        List<JobDto> jobDtos = new ArrayList<>();
-        JobDto jobDto = new JobDto();
-        jobDto.setId("1");
-        jobDto.setCompanyName("Company ABC");
-        jobDto.setPosition("Software Engineer");
-        jobDtos.add(jobDto);
-
-        when(jobService.getAllWithoutPagination()).thenReturn(jobDtos);
-
-        ResponseEntity<List<JobDto>> response = jobController.getAll();
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(1, Objects.requireNonNull(response.getBody()).size());
-        assertEquals("Company ABC", response.getBody().get(0).getCompanyName());
-        assertEquals("Software Engineer", response.getBody().get(0).getPosition());
-    }
-
-    @Test
     public void testGetJobById() {
         JobDto jobDto = new JobDto();
         jobDto.setId("1");

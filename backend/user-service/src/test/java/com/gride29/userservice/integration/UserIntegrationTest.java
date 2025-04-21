@@ -113,9 +113,7 @@ public class UserIntegrationTest {
         userDetails.setPhoneNumber("+1-222-333-4444");
         userDetails.setCountry("USA");
         userDetails.setCity("Redmond");
-        userDetails.setAddress("One Microsoft Way");
         userDetails.setRegion("Washington");
-        userDetails.setAboutMe("Working at Microsoft as a software developer.");
         userDetails.setProfilePicture("test_profile_picture");
 
         updateRequest.setUserDetails(userDetails);
