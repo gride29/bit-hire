@@ -31,7 +31,7 @@ export default function JobSearch({
 
 	const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
 		if (e.key === "Enter") {
-			setCurrentFilter(""); // Clear filter when manually searching
+			setCurrentFilter("");
 			onSearch(inputText.trim());
 		}
 	};
