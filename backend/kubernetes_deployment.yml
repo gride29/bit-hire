@@ -148,6 +148,7 @@ spec:
     - port: 2181
   selector:
     app: zookeeper
+  type: ClusterIP
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -233,7 +234,7 @@ spec:
       targetPort: 9092
   selector:
     app: kafka
-  type: LoadBalancer
+  type: ClusterIP
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -297,7 +298,7 @@ spec:
       targetPort: 8080
   selector:
     app: kafka-ui
-  type: LoadBalancer
+  type: ClusterIP
 
 # Eureka Server Deployment and Service
 ---
@@ -348,7 +349,7 @@ spec:
     - protocol: TCP
       port: 8761
       targetPort: 8761
-  type: LoadBalancer
+  type: ClusterIP
 
 # Gateway Deployment and Service
 ---
@@ -453,7 +454,7 @@ spec:
     - protocol: TCP
       port: 8888
       targetPort: 8888
-  type: LoadBalancer
+  type: ClusterIP
 
 # Auth Service Deployment and Service
 ---
@@ -506,7 +507,7 @@ spec:
     - protocol: TCP
       port: 8081
       targetPort: 8081
-  type: LoadBalancer
+  type: ClusterIP
 
 # User Service Deployment and Service
 ---
@@ -559,7 +560,7 @@ spec:
     - protocol: TCP
       port: 8082
       targetPort: 8082
-  type: LoadBalancer
+  type: ClusterIP
 
 # Job Service Deployment and Service
 ---
@@ -612,7 +613,7 @@ spec:
     - protocol: TCP
       port: 8083
       targetPort: 8083
-  type: LoadBalancer
+  type: ClusterIP
 
 # Notification Service Deployment and Service
 ---
@@ -675,7 +676,7 @@ spec:
     - protocol: TCP
       port: 8084
       targetPort: 8084
-  type: LoadBalancer
+  type: ClusterIP
 
 # File Storage Deployment and Service
 ---
@@ -735,7 +736,7 @@ spec:
     - protocol: TCP
       port: 8085
       targetPort: 8085
-  type: LoadBalancer
+  type: ClusterIP
 
 # Frontend Deployment and Service
 ---
