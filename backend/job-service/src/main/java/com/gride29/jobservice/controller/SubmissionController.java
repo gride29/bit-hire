@@ -38,6 +38,11 @@ public class SubmissionController {
         return ResponseEntity.ok(submissionService.getSubmissionById(id));
     }
 
+    @GetMapping("/getSubmissionByIdOrNull/{id}")
+    public ResponseEntity<SubmissionDto> getSubmissionByIdOrNull(@PathVariable String id) {
+        return ResponseEntity.ok(submissionService.getSubmissionByIdOrNull(id));
+    }
+
     @GetMapping("/getSubmissionsByCompanyId/{id}")
     public ResponseEntity<List<SubmissionDto>> getSubmissionsByCompanyId(@PathVariable String id) {
         return ResponseEntity.ok(submissionService.getSubmissionsByCompanyId(id));

@@ -19,9 +19,13 @@
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
+      <module name="auth-service (1)" target="1.5" />
       <module name="chat-service" target="17" />
       <module name="contact-service" target="17" />
       <module name="file-service" target="17" />
+      <module name="gateway (1)" target="1.5" />
+      <module name="job-service (1)" target="1.5" />
+      <module name="user-service (1)" target="1.5" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">

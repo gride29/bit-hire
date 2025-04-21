@@ -18,8 +18,6 @@ public class UserDetails {
     private String phoneNumber;
     private String country;
     private String city;
-    private String address;
-    private String postalCode;
-    private String aboutMe;
+    private String region;
     private String profilePicture;
 }

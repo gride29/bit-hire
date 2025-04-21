@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
 	Input,
 	Button,
@@ -20,10 +20,15 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import { title } from "@/components/primitives";
 import { getCookie } from "cookies-next";
+import { useAuth } from "@/components/auth/AuthContext";
 
 const ApplyPage = ({ params }: any) => {
+	const [mounted, setMounted] = useState(false);
 	const { id } = params;
 	const router = useRouter();
+	const token = getCookie("authToken");
+	const username = getCookie("username");
+	const { isCompanyUser }: any = useAuth();
 
 	const [formData, setFormData] = useState({
 		name: "",
@@ -40,8 +45,66 @@ const ApplyPage = ({ params }: any) => {
 	const [error, setError] = useState<string | null>(null);
 	const [showModal, setShowModal] = useState(false);
 	const [showLoginModal, setShowLoginModal] = useState(false);
-	const token = getCookie("authToken");
 	const userId = getCookie("userId");
+
+	useEffect(() => {
+		setMounted(true);
+		if (!token) {
+			router.push("/login");
+		}
+	}, [token, router]);
+
+	useEffect(() => {
+		if (!mounted) return;
+
+		const fetchUserData = async () => {
+			try {
+				const response = await axios.get(
+					`/v1/user/getUserByUsername/${username}`,
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+						},
+					}
+				);
+				const userData = await axios.get(
+					`/v1/user/getUserById/${response.data.id}`,
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+						},
+					}
+				);
+
+				const userDetails = userData.data.userDetails || {};
+
+				setFormData({
+					name: userDetails.firstName || "",
+					surname: userDetails.lastName || "",
+					email: userData.data.email || "",
+					phoneNumber: userDetails.phoneNumber || "",
+					country: userDetails.country || "",
+					region: userDetails.region || "",
+					city: userDetails.city || "",
+					recruitmentSource: "",
+				});
+			} catch (error) {
+				console.error("Error fetching user data:", error);
+			}
+		};
+
+		if (token && username) {
+			fetchUserData();
+		}
+	}, [token, username, mounted]);
+
+	if (!token) {
+		return null;
+	}
+
+	if (!mounted) {
+		return null;
+	}
 
 	const handleChange = (key: string, value: any) => {
 		setFormData({ ...formData, [key]: value });
@@ -57,8 +120,8 @@ const ApplyPage = ({ params }: any) => {
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 
-		if (!token) {
-			setShowLoginModal(true);
+		if (isCompanyUser) {
+			alert("Konto firmowe nie może aplikować na oferty pracy.");
 			return;
 		}
 
@@ -114,11 +177,7 @@ const ApplyPage = ({ params }: any) => {
 						<p>Dziękujemy za przesłanie aplikacji.</p>
 					</ModalBody>
 					<ModalFooter>
-						<Button
-							onClick={handleCloseModal}
-							variant="bordered"
-							color="primary"
-						>
+						<Button onClick={handleCloseModal} variant="flat" color="primary">
 							Zamknij
 						</Button>
 					</ModalFooter>
@@ -156,6 +215,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("name", e.target.value)}
 								required
 								fullWidth
+								isDisabled
 							/>
 							<Input
 								label="Nazwisko"
@@ -163,6 +223,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("surname", e.target.value)}
 								required
 								fullWidth
+								isDisabled
 							/>
 							<Input
 								label="E-mail"
@@ -171,6 +232,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("email", e.target.value)}
 								required
 								fullWidth
+								isDisabled
 							/>
 							<Input
 								label="Numer telefonu"
@@ -179,6 +241,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("phoneNumber", e.target.value)}
 								required
 								fullWidth
+								isDisabled
 							/>
 							<Input
 								label="Kraj"
@@ -186,6 +249,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("country", e.target.value)}
 								required
 								fullWidth
+								isDisabled
 							/>
 							<Input
 								label="Region"
@@ -193,6 +257,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("region", e.target.value)}
 								required
 								fullWidth
+								isDisabled
 							/>
 							<Input
 								label="Miasto"
@@ -200,6 +265,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("city", e.target.value)}
 								required
 								fullWidth
+								isDisabled
 							/>
 							<Select
 								label="Jak dowiedziałeś się o procesie rekrutacji?"

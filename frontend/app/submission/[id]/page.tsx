@@ -512,7 +512,27 @@ export default function SubmissionPage({ params }: any) {
 		return "javascript"; // domyślny język
 	}
 
-	const handleLanguageChange = (newLanguage: Language) => {
+	const handleNewTaskLanguageChange = (newLanguage: Language) => {
+		setNewTaskLanguage(newLanguage);
+
+		// Parsuj kod dla nowego języka
+		if (newTaskCodeScaffold) {
+			try {
+				const parsedFunction = parseFunction(
+					newTaskCodeScaffold,
+					newLanguage.name
+				);
+				setNewTaskFunctionName(parsedFunction.name);
+			} catch (error) {
+				console.error("Error parsing function:", error);
+				setNewTaskFunctionName("");
+			}
+		}
+	};
+
+	const handleEditTaskLanguageChange = (newLanguage: Language) => {
+		if (!editingTask) return;
+
 		setEditingTask({
 			...editingTask,
 			language: newLanguage.id.toString(),
@@ -529,8 +549,6 @@ export default function SubmissionPage({ params }: any) {
 				console.error("Error parsing function:", error);
 				setEditingFunctionName("");
 			}
-		} else {
-			setEditingFunctionName("");
 		}
 	};
 
@@ -861,7 +879,7 @@ export default function SubmissionPage({ params }: any) {
 
 									<LanguagesDropdown
 										language={newTaskLanguage}
-										onLanguageChange={handleLanguageChange}
+										onLanguageChange={handleNewTaskLanguageChange}
 									/>
 
 									<Select
@@ -1251,7 +1269,7 @@ export default function SubmissionPage({ params }: any) {
 											(lang) => lang.id === parseInt(editingTask.language)
 										) || languageOptions[0]
 									}
-									onLanguageChange={handleLanguageChange}
+									onLanguageChange={handleEditTaskLanguageChange}
 								/>
 								<div className="text-sm">
 									<span className="font-medium">Wykryta nazwa funkcji: </span>

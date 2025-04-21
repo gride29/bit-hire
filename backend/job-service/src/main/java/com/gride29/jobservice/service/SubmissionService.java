@@ -113,8 +113,14 @@ public class SubmissionService {
 
     public SubmissionDto getSubmissionById(String id) {
         Submission submission = submissionRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Submission not found"));
+                .orElseThrow(() -> new NotFoundException("Submission not found 123"));
         return modelMapper.map(submission, SubmissionDto.class);
+    }
+
+    public SubmissionDto getSubmissionByIdOrNull(String id) {
+        return submissionRepository.findById(id)                     // Optional<Submission>
+                .map(sub -> modelMapper.map(sub, SubmissionDto.class))
+                .orElse(null);
     }
 
     public SubmissionDto updateSubmission(SubmissionDto submissionDto) {

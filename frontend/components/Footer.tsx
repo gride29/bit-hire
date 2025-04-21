@@ -18,7 +18,7 @@ export default function Footer() {
 					<NextLink href="https://github.com/gride29">
 						<div className="flex items-center space-x-2 cursor-pointer">
 							<FaGithub size={20} />
-							<p className="font-medium">BitHire 2024</p>
+							<p className="font-medium">BitHire 2025</p>
 						</div>
 					</NextLink>
 				</div>

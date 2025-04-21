@@ -12,6 +12,6 @@ public interface JobServiceClient {
     @GetMapping("/job/getJobById/{id}")
     ResponseEntity<JobDto> getJobById(@PathVariable String id);
 
-    @GetMapping("/submission/getSubmissionById/{id}")
-    ResponseEntity<SubmissionDto> getSubmissionById(@PathVariable String id);
+    @GetMapping("/submission/getSubmissionByIdOrNull/{id}")
+    ResponseEntity<SubmissionDto> getSubmissionByIdOrNull(@PathVariable String id);
 }

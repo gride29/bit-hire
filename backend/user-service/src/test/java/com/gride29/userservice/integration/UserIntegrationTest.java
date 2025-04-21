@@ -98,7 +98,7 @@ public class UserIntegrationTest {
                 .andExpect(jsonPath("$.userDetails.country").value("USA"))
                 .andExpect(jsonPath("$.userDetails.city").value("Redmond"))
                 .andExpect(jsonPath("$.userDetails.address").value("One Microsoft Way"))
-                .andExpect(jsonPath("$.userDetails.postalCode").value("98052"))
+                .andExpect(jsonPath("$.userDetails.region").value("Washington"))
                 .andExpect(jsonPath("$.userDetails.aboutMe").value("Working at Microsoft as a software developer."))
                 .andExpect(jsonPath("$.userDetails.profilePicture").value("test_profile_picture"));
     }
@@ -114,7 +114,7 @@ public class UserIntegrationTest {
         userDetails.setCountry("USA");
         userDetails.setCity("Redmond");
         userDetails.setAddress("One Microsoft Way");
-        userDetails.setPostalCode("98052");
+        userDetails.setRegion("Washington");
         userDetails.setAboutMe("Working at Microsoft as a software developer.");
         userDetails.setProfilePicture("test_profile_picture");
 

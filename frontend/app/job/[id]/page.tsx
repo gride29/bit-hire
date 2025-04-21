@@ -13,6 +13,7 @@ import {
 	Spacer,
 	Spinner,
 } from "@nextui-org/react";
+import { useAuth } from "@/components/auth/AuthContext";
 
 const fetchJobById = async (id: any) => {
 	try {
@@ -32,6 +33,7 @@ export default function JobPage({ params }: any) {
 	const { id } = params;
 	const [job, setJob] = useState(null as any);
 	const router = useRouter();
+	const { isCompanyUser }: any = useAuth();
 
 	useEffect(() => {
 		if (id) {
@@ -50,6 +52,14 @@ export default function JobPage({ params }: any) {
 			</div>
 		);
 	}
+
+	const handleApplyClick = () => {
+		if (isCompanyUser) {
+			alert("Konto firmowe nie może aplikować na oferty pracy.");
+			return;
+		}
+		router.push(`/apply/${job.id}`);
+	};
 
 	return (
 		<div className="w-[80vw] px-6 pb-20 flex justify-center">
@@ -118,10 +128,7 @@ export default function JobPage({ params }: any) {
 					</div>
 				</CardBody>
 				<CardFooter className="flex justify-center mt-6">
-					<Button
-						color="primary"
-						onClick={() => router.push(`/apply/${job.id}`)}
-					>
+					<Button color="primary" onClick={handleApplyClick}>
 						Aplikuj teraz
 					</Button>
 				</CardFooter>

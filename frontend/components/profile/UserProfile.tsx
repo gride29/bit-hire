@@ -21,22 +21,33 @@ import {
 import axios from "axios";
 import { getCookie } from "cookies-next";
 import { useRouter } from "next/navigation";
-import { FaTrash } from "react-icons/fa";
+import { FaTrash, FaUser } from "react-icons/fa";
+import { useAuth } from "@/components/auth/AuthContext";
 
 const UserProfile = () => {
+	const [isClient, setIsClient] = useState(false);
+	const [isLoading, setIsLoading] = useState(true);
 	const [userData, setUserData] = useState(null as any);
 	const [favoriteJobs, setFavoriteJobs] = useState([] as any[]);
 	const [submissions, setSubmissions] = useState([] as any[]);
 	const [isEditing, setIsEditing] = useState(false);
 	const [isLoadingFavoriteJobs, setIsLoadingFavoriteJobs] = useState(true);
 	const [isLoadingSubmissions, setIsLoadingSubmissions] = useState(true);
+	const { isCompanyUser }: any = useAuth();
 	const token = getCookie("authToken");
 	const username = getCookie("username");
 	const router = useRouter();
 
 	useEffect(() => {
+		setIsClient(true);
+	}, []);
+
+	useEffect(() => {
+		if (!isClient) return;
+
 		const fetchUserData = async () => {
 			try {
+				setIsLoading(true);
 				const response = await axios.get(
 					`/v1/user/getUserByUsername/${username}`,
 					{
@@ -58,13 +69,15 @@ const UserProfile = () => {
 				await fetchUserSubmissions(userData.data.id);
 			} catch (error) {
 				console.error("Error fetching user data:", error);
+			} finally {
+				setIsLoading(false);
 			}
 		};
 
 		if (username) {
 			fetchUserData();
 		}
-	}, [username]);
+	}, [username, isClient]);
 
 	const fetchFavoriteJobs = async (userId: string) => {
 		try {
@@ -226,7 +239,11 @@ const UserProfile = () => {
 		router.push(`/submission/${id}`);
 	};
 
-	if (!userData) {
+	if (!isClient) {
+		return <div className="min-h-screen" />;
+	}
+
+	if (isLoading) {
 		return (
 			<div className="flex items-center justify-center min-h-screen">
 				<Spinner size="lg" />
@@ -234,16 +251,29 @@ const UserProfile = () => {
 		);
 	}
 
+	if (!userData) {
+		return (
+			<div className="flex items-center justify-center min-h-screen">
+				<p>Nie znaleziono danych użytkownika.</p>
+			</div>
+		);
+	}
+
 	return (
 		<Card className="p-6 mt-4 mb-20">
 			<CardHeader className="flex items-center">
-				{userData.userDetails?.profilePicture && (
+				{userData.userDetails?.profilePicture ? (
 					<>
 						<Avatar
 							src={userData.userDetails.profilePicture}
 							alt="Profile Picture"
 							size="lg"
 						/>
+						<Spacer x={4} />
+					</>
+				) : (
+					<>
+						<Avatar icon={<FaUser />} size="lg" />
 						<Spacer x={4} />
 					</>
 				)}
@@ -322,45 +352,21 @@ const UserProfile = () => {
 							)}
 						</div>
 						<div className="flex items-center">
-							<p className="font-bold">Adres:&nbsp;</p>
+							<p className="font-bold">Region:&nbsp;</p>
 							{isEditing ? (
 								<Input
-									value={userData?.userDetails?.address || ""}
+									value={userData?.userDetails?.region || ""}
 									onChange={handleDetailsChange}
-									name="address"
+									name="region"
 								/>
 							) : (
-								<p>{userData?.userDetails?.address || ""}</p>
-							)}
-						</div>
-						<div className="flex items-center">
-							<p className="font-bold">Kod pocztowy:&nbsp;</p>
-							{isEditing ? (
-								<Input
-									value={userData?.userDetails?.postalCode || ""}
-									onChange={handleDetailsChange}
-									name="postalCode"
-								/>
-							) : (
-								<p>{userData?.userDetails?.postalCode || ""}</p>
-							)}
-						</div>
-						<div className="flex items-center">
-							<p className="font-bold">O mnie:&nbsp;</p>
-							{isEditing ? (
-								<Input
-									value={userData?.userDetails?.aboutMe || ""}
-									onChange={handleDetailsChange}
-									name="aboutMe"
-								/>
-							) : (
-								<p>{userData?.userDetails?.aboutMe || ""}</p>
+								<p>{userData?.userDetails?.region || ""}</p>
 							)}
 						</div>
 					</div>
 					<Spacer y={5} />
 				</>
-				{userData.companyDetails && (
+				{isCompanyUser && userData.companyDetails && (
 					<>
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 							<div className="flex items-center">
@@ -453,54 +459,58 @@ const UserProfile = () => {
 						</TableBody>
 					</Table>
 				)}
-				<Divider className="mt-12 mb-10" />
-				<h2 className="text-2xl font-bold ml-1.5">Twoje Aplikacje</h2>
-				{isLoadingSubmissions ? (
-					<Spinner size="lg" />
-				) : submissions.length === 0 ? (
-					<p className="mt-2 ml-1.5">Brak aplikacji</p>
-				) : (
-					<Table className="mt-4" aria-label="Aplikacje">
-						<TableHeader>
-							<TableColumn>Stanowisko</TableColumn>
-							<TableColumn>Firma</TableColumn>
-							<TableColumn>Wynagrodzenie</TableColumn>
-							<TableColumn>Imię</TableColumn>
-							<TableColumn>Nazwisko</TableColumn>
-							<TableColumn>Email</TableColumn>
-							<TableColumn>Numer Telefonu</TableColumn>
-							<TableColumn>&nbsp;</TableColumn>
-						</TableHeader>
-						<TableBody>
-							{submissions.map((submission) => (
-								<TableRow
-									key={submission.id}
-									className="cursor-pointer"
-									onClick={() => handleSubmissionRowClick(submission.id)}
-								>
-									<TableCell>{submission.jobTitle}</TableCell>
-									<TableCell>{submission.companyName}</TableCell>
-									<TableCell>{submission.salary}</TableCell>
-									<TableCell>{submission.name}</TableCell>
-									<TableCell>{submission.surname}</TableCell>
-									<TableCell>{submission.email}</TableCell>
-									<TableCell>{submission.phoneNumber}</TableCell>
-									<TableCell>
-										<Button
-											className="w-1/2"
-											startContent={
-												<FaTrash className="text-red-500 cursor-pointer" />
-											}
-											onClick={(e) => {
-												e.stopPropagation();
-												handleDeleteSubmission(submission.id);
-											}}
-										/>
-									</TableCell>
-								</TableRow>
-							))}
-						</TableBody>
-					</Table>
+				{!isCompanyUser && (
+					<>
+						<Divider className="mt-12 mb-10" />
+						<h2 className="text-2xl font-bold ml-1.5">Twoje Aplikacje</h2>
+						{isLoadingSubmissions ? (
+							<Spinner size="lg" />
+						) : submissions.length === 0 ? (
+							<p className="mt-2 ml-1.5">Brak aplikacji</p>
+						) : (
+							<Table className="mt-4" aria-label="Aplikacje">
+								<TableHeader>
+									<TableColumn>Stanowisko</TableColumn>
+									<TableColumn>Firma</TableColumn>
+									<TableColumn>Wynagrodzenie</TableColumn>
+									<TableColumn>Imię</TableColumn>
+									<TableColumn>Nazwisko</TableColumn>
+									<TableColumn>Email</TableColumn>
+									<TableColumn>Numer Telefonu</TableColumn>
+									<TableColumn>&nbsp;</TableColumn>
+								</TableHeader>
+								<TableBody>
+									{submissions.map((submission) => (
+										<TableRow
+											key={submission.id}
+											className="cursor-pointer"
+											onClick={() => handleSubmissionRowClick(submission.id)}
+										>
+											<TableCell>{submission.jobTitle}</TableCell>
+											<TableCell>{submission.companyName}</TableCell>
+											<TableCell>{submission.salary}</TableCell>
+											<TableCell>{submission.name}</TableCell>
+											<TableCell>{submission.surname}</TableCell>
+											<TableCell>{submission.email}</TableCell>
+											<TableCell>{submission.phoneNumber}</TableCell>
+											<TableCell>
+												<Button
+													className="w-1/2"
+													startContent={
+														<FaTrash className="text-red-500 cursor-pointer" />
+													}
+													onClick={(e) => {
+														e.stopPropagation();
+														handleDeleteSubmission(submission.id);
+													}}
+												/>
+											</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+						)}
+					</>
 				)}
 			</CardBody>
 		</Card>

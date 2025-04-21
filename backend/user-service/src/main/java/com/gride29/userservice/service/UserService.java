@@ -14,6 +14,7 @@ import com.gride29.userservice.model.UserDetails;
 import com.gride29.userservice.repository.UserRepository;
 import com.gride29.userservice.request.RegisterRequest;
 import com.gride29.userservice.request.UserUpdateRequest;
+import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -186,10 +187,18 @@ public class UserService {
                 .map(User::getSubmissions)
                 .map(submissions -> {
                     List<SubmissionDto> submissionDtos = new ArrayList<>();
-                    submissions.forEach(submissionId -> {
-                        SubmissionDto submissionDto = jobServiceClient.getSubmissionById(submissionId).getBody();
-                        submissionDtos.add(submissionDto);
-                    });
+                    for (String submissionId : submissions) {
+                        try {
+                            SubmissionDto submissionDto = jobServiceClient.getSubmissionByIdOrNull(submissionId).getBody();
+                            if (submissionDto != null) {
+                                submissionDtos.add(submissionDto);
+                            }
+                        } catch (FeignException.NotFound e) {
+                            // Submission not found, ignore it
+                        } catch (Exception e) {
+                            // Handle other exceptions if necessary
+                        }
+                    }
                     return submissionDtos;
                 })
                 .orElseThrow(() -> new NotFoundException("User not found with ID: " + userId));

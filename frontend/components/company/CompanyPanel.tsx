@@ -32,6 +32,7 @@ import { useRouter } from "next/navigation";
 import { FaTrash, FaEdit } from "react-icons/fa";
 import { title } from "@/components/primitives";
 import { statusTranslations } from "@/components/submission/util/statusTranslations";
+import { useAuth } from "@/components/auth/AuthContext";
 
 const CompanyPanel = () => {
 	const [userData, setUserData] = useState(null as any);
@@ -59,6 +60,7 @@ const CompanyPanel = () => {
 	const token = getCookie("authToken");
 	const username = getCookie("username");
 	const router = useRouter();
+	const { isCompanyUser }: any = useAuth();
 
 	useEffect(() => {
 		const fetchUserData = async () => {
@@ -158,7 +160,31 @@ const CompanyPanel = () => {
 
 	const handleDeleteSubmission = async (submissionId: string) => {
 		try {
-			const response = await axios.delete(
+			// Sprawdź czy submission ma przypisane zadanie używając właściwego endpointu
+			const taskResponse = await axios.get(
+				`/v1/job-service/task/submission/${submissionId}`,
+				{
+					headers: {
+						Authorization: `Bearer ${token}`,
+					},
+				}
+			);
+
+			// Jeśli znaleziono zadanie dla tego submission
+			if (taskResponse.data) {
+				// Usuń powiązanie task-submission
+				await axios.delete(
+					`/v1/job-service/task/${taskResponse.data.id}/removeSubmission/${submissionId}`,
+					{
+						headers: {
+							Authorization: `Bearer ${token}`,
+						},
+					}
+				);
+			}
+
+			// Teraz możemy bezpiecznie usunąć submission
+			await axios.delete(
 				`/v1/job-service/submission/deleteSubmissionById/${submissionId}`,
 				{
 					headers: {
@@ -166,7 +192,7 @@ const CompanyPanel = () => {
 					},
 				}
 			);
-			console.log(response);
+
 			setSubmissions((prevSubmissions) =>
 				prevSubmissions.filter((submission) => submission.id !== submissionId)
 			);
@@ -248,7 +274,7 @@ const CompanyPanel = () => {
 		router.push(`/submission/${id}`);
 	};
 
-	if (!userData) {
+	if (!token || !isCompanyUser || !userData) {
 		return (
 			<div className="flex items-center justify-center min-h-screen">
 				<Spinner size="lg" />

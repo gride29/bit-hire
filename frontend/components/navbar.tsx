@@ -91,9 +91,14 @@ export default function Navbar() {
 				justify="end"
 			>
 				<ThemeSwitch />
-				<NextLink color="foreground" href="/post-offer">
-					Opublikuj ofertę pracy
-				</NextLink>
+				{(!authToken || isCompanyUser) && (
+					<NextLink
+						color="foreground"
+						href={authToken ? "/post-offer" : "/company-login"}
+					>
+						Opublikuj ofertę pracy
+					</NextLink>
+				)}
 				<NavbarItem className="hidden md:flex">
 					{authToken ? (
 						<Dropdown backdrop="blur">
