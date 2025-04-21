@@ -298,6 +298,7 @@ spec:
       containers:
         - name: eureka-server
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/eureka-server:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 8761
           env:
@@ -343,6 +344,7 @@ spec:
       containers:
         - name: gateway
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/gateway:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 8080
           env:
@@ -388,6 +390,7 @@ spec:
       containers:
         - name: config-server
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/config-server:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 8888
           env:
@@ -436,6 +439,7 @@ spec:
       containers:
         - name: auth-service
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/auth-service:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 8081
           env:
@@ -483,6 +487,7 @@ spec:
       containers:
         - name: user-service
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/user-service:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 8082
           env:
@@ -530,6 +535,7 @@ spec:
       containers:
         - name: job-service
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/job-service:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 8083
           env:
@@ -577,6 +583,7 @@ spec:
       containers:
         - name: notification-service
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/notification-service:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 8084
           env:
@@ -634,6 +641,7 @@ spec:
       containers:
         - name: file-storage
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/file-storage:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 8085
           env:
@@ -688,6 +696,7 @@ spec:
       containers:
         - name: frontend
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/frontend:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 3000
           resources:

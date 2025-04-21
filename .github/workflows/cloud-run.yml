@@ -177,36 +177,36 @@ jobs:
 
       - name: Update Eureka Server Image
         run: |
-          kubectl set image deployment/eureka-server eureka-server=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:latest
+          kubectl set image deployment/eureka-server eureka-server=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:$GITHUB_SHA
 
       - name: Update Gateway Image
         run: |
-          kubectl set image deployment/gateway gateway=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/gateway:latest
+          kubectl set image deployment/gateway gateway=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/gateway:$GITHUB_SHA
 
       - name: Update Config Server Image
         run: |
-          kubectl set image deployment/config-server config-server=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/config-server:latest
+          kubectl set image deployment/config-server config-server=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/config-server:$GITHUB_SHA
 
       - name: Update Auth Service Image
         run: |
-          kubectl set image deployment/auth-service auth-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/auth-service:latest
+          kubectl set image deployment/auth-service auth-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/auth-service:$GITHUB_SHA
 
       - name: Update User Service Image
         run: |
-          kubectl set image deployment/user-service user-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/user-service:latest
+          kubectl set image deployment/user-service user-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/user-service:$GITHUB_SHA
 
       - name: Update Job Service Image
         run: |
-          kubectl set image deployment/job-service job-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/job-service:latest
+          kubectl set image deployment/job-service job-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/job-service:$GITHUB_SHA
 
       - name: Update Notification Service Image
         run: |
-          kubectl set image deployment/notification-service notification-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/notification-service:latest
+          kubectl set image deployment/notification-service notification-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/notification-service:$GITHUB_SHA
 
       - name: Update File Storage Image
         run: |
-          kubectl set image deployment/file-storage file-storage=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/file-storage:latest
+          kubectl set image deployment/file-storage file-storage=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/file-storage:$GITHUB_SHA
 
       - name: Update Frontend Image
         run: |
-          kubectl set image deployment/frontend frontend=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/frontend:latest
+          kubectl set image deployment/frontend frontend=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/frontend:$GITHUB_SHA
