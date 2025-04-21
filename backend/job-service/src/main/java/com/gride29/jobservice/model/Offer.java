@@ -12,13 +12,16 @@ import javax.persistence.*;
 @Getter
 @Setter
 public class Offer extends BaseEntity {
-    private String userId;
-    private int offeredPrice;
+    private String companyUserId;  // ID firmy składającej ofertę
+    private String candidateUserId; // ID kandydata
+    private int salary;            // Proponowane wynagrodzenie
+    private String position;       // Stanowisko
+    private String description;    // Opis oferty/warunków
 
     @Enumerated(EnumType.STRING)
     private OfferStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "advert_id")
-    private Advert advert;
+    @JoinColumn(name = "submission_id")
+    private Submission submission; // Powiązanie z aplikacją kandydata
 }

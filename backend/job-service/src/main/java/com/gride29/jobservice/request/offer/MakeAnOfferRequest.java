@@ -4,13 +4,26 @@ import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Min;
 
 @Data
 public class MakeAnOfferRequest {
-    @NotBlank(message = "User id is required")
-    private String userId;
-    @NotBlank(message = "Advert id is required")
-    private String advertId;
-    @NotNull(message = "Offered price is required")
-    private int offeredPrice;
+    @NotBlank(message = "Company user ID is required")
+    private String companyUserId;
+    
+    @NotBlank(message = "Candidate user ID is required")
+    private String candidateUserId;
+    
+    @NotBlank(message = "Submission ID is required")
+    private String submissionId;
+    
+    @NotNull(message = "Salary is required")
+    @Min(value = 0, message = "Salary must be positive")
+    private int salary;
+    
+    @NotBlank(message = "Position is required")
+    private String position;
+    
+    @NotBlank(message = "Description is required")
+    private String description;
 }

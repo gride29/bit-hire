@@ -8,8 +8,11 @@ import lombok.Data;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class OfferDto {
     private String id;
-    private String userId;
-    private String advertId;
-    private int offeredPrice;
+    private String companyUserId;
+    private String candidateUserId;
+    private String submissionId;
+    private int salary;
+    private String position;
+    private String description;
     private OfferStatus status;
 }
