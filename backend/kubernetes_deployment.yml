@@ -490,7 +490,7 @@ spec:
               value: kubernetes
           resources:
             requests:
-              cpu: "100m"
+              cpu: "50m"
               memory: "128Mi"
             limits:
               cpu: "200m"
@@ -543,7 +543,7 @@ spec:
               value: kubernetes
           resources:
             requests:
-              cpu: "100m"
+              cpu: "50m"
               memory: "128Mi"
             limits:
               cpu: "200m"
@@ -596,7 +596,7 @@ spec:
               value: kubernetes
           resources:
             requests:
-              cpu: "100m"
+              cpu: "50m"
               memory: "128Mi"
             limits:
               cpu: "200m"
@@ -659,7 +659,7 @@ spec:
                   key: MAILGUN_DOMAIN
           resources:
             requests:
-              cpu: "100m"
+              cpu: "50m"
               memory: "128Mi"
             limits:
               cpu: "200m"
@@ -712,7 +712,7 @@ spec:
               value: kubernetes
           resources:
             requests:
-              cpu: "100m"
+              cpu: "50m"
               memory: "128Mi"
             limits:
               cpu: "200m"
@@ -767,7 +767,7 @@ spec:
             - containerPort: 3000
           resources:
             requests:
-              cpu: "100m"
+              cpu: "50m"
               memory: "128Mi"
             limits:
               cpu: "200m"
@@ -785,3 +785,16 @@ spec:
       port: 3000
       targetPort: 3000
   type: LoadBalancer
+
+# Dodajmy PVC dla file-storage
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: file-storage-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
