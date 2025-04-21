@@ -10,203 +10,203 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v2
+      - name: Checkout code
+        uses: actions/checkout@v2
 
-    - name: Authenticate to Google Cloud
-      uses: google-github-actions/auth@v1
-      with:
-        credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
-    - name: Set up Cloud SDK
-      uses: google-github-actions/setup-gcloud@v1
-      with:
-        project_id: ${{ secrets.GCP_PROJECT_ID }}
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v1
+        with:
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
 
-    - name: Configure Docker for Artifact Registry
-      run: gcloud auth configure-docker europe-central2-docker.pkg.dev
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker europe-central2-docker.pkg.dev
 
-    - name: Replace localhost:8080 with gateway:8080 in next.config.js
-      run: |
-        sed -i 's#http://localhost:8080#http://gateway:8080#g' frontend/next.config.js
+      - name: Replace localhost:8080 with gateway:8080 in next.config.js
+        run: |
+          sed -i 's#http://localhost:8080#http://gateway:8080#g' frontend/next.config.js
 
-    - name: Build Frontend Docker image
-      run: |
-        cd frontend
-        docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/frontend:$GITHUB_SHA .
+      - name: Build Frontend Docker image
+        run: |
+          cd frontend
+          docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/frontend:$GITHUB_SHA .
 
-    - name: Push Frontend Docker image to Artifact Registry
-      run: |
-        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/frontend:$GITHUB_SHA
+      - name: Push Frontend Docker image to Artifact Registry
+        run: |
+          docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/frontend:$GITHUB_SHA
 
-    - name: Build Eureka Server Docker image
-      run: |
-        cd backend/eureka-server
-        docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:$GITHUB_SHA .
-        
-    - name: Push Eureka Server Docker image to Artifact Registry
-      run: |
-        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:$GITHUB_SHA
+      - name: Build Eureka Server Docker image
+        run: |
+          cd backend/eureka-server
+          docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:$GITHUB_SHA .
 
-    - name: Build Gateway Docker image
-      run: |
-        cd backend/gateway
-        docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/gateway:$GITHUB_SHA .
+      - name: Push Eureka Server Docker image to Artifact Registry
+        run: |
+          docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:$GITHUB_SHA
 
-    - name: Push Gateway Docker image to Artifact Registry
-      run: |
-        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/gateway:$GITHUB_SHA
+      - name: Build Gateway Docker image
+        run: |
+          cd backend/gateway
+          docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/gateway:$GITHUB_SHA .
 
-    - name: Replace path in application.properties for config-server
-      run: |
-        sed -i 's#backend/config#backend/config/kubernetes#g' backend/config-server/src/main/resources/application.properties
-  
-    - name: Replace localhost in application.properties for auth-service / user-service / job-service / notification-service / file-storage
-      run: |
-        sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/auth-service/src/main/resources/application.properties
-        sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/user-service/src/main/resources/application.properties
-        sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/job-service/src/main/resources/application.properties
-        sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/notification-service/src/main/resources/application.properties
-        sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/file-storage/src/main/resources/application.properties
-    
-    - name: Set active Kubernetes profile in application.properties for auth-service / user-service / job-service / notification-service / file-storage
-      run: |
-        echo '' >> backend/auth-service/src/main/resources/application.properties
-        echo '' >> backend/user-service/src/main/resources/application.properties
-        echo '' >> backend/job-service/src/main/resources/application.properties
-        echo '' >> backend/notification-service/src/main/resources/application.properties
-        echo '' >> backend/file-storage/src/main/resources/application.properties
-        echo 'spring.profiles.active=kubernetes' >> backend/auth-service/src/main/resources/application.properties
-        echo 'spring.profiles.active=kubernetes' >> backend/user-service/src/main/resources/application.properties    
-        echo 'spring.profiles.active=kubernetes' >> backend/job-service/src/main/resources/application.properties 
-        echo 'spring.profiles.active=kubernetes' >> backend/notification-service/src/main/resources/application.properties
-        echo 'spring.profiles.active=kubernetes' >> backend/file-storage/src/main/resources/application.properties   
+      - name: Push Gateway Docker image to Artifact Registry
+        run: |
+          docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/gateway:$GITHUB_SHA
 
-    - name: Replace Kafka bootstrap servers in application.properties for user-service / job-service / notification-service
-      run: |
-        sed -i 's/spring.kafka.consumer.bootstrap-servers=localhost:9092/spring.kafka.consumer.bootstrap-servers=kafka:9092/' backend/user-service/src/main/resources/application.properties
-        sed -i 's/spring.kafka.producer.bootstrap-servers=localhost:9092/spring.kafka.producer.bootstrap-servers=kafka:9092/' backend/job-service/src/main/resources/application.properties
-        sed -i 's/spring.kafka.consumer.bootstrap-servers=localhost:9092/spring.kafka.consumer.bootstrap-servers=kafka:9092/' backend/notification-service/src/main/resources/application.properties
+      - name: Replace path in application.properties for config-server
+        run: |
+          sed -i 's#backend/config#backend/config/kubernetes#g' backend/config-server/src/main/resources/application.properties
 
-    - name: Build Config Server Docker image
-      run: |
-        cd backend/config-server
-        docker build --build-arg BIT_HIRE_CONFIG_SERVER_TOKEN=${{ secrets.BIT_HIRE_CONFIG_SERVER_TOKEN }} -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/config-server:$GITHUB_SHA .
+      - name: Replace localhost in application.properties for auth-service / user-service / job-service / notification-service / file-storage
+        run: |
+          sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/auth-service/src/main/resources/application.properties
+          sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/user-service/src/main/resources/application.properties
+          sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/job-service/src/main/resources/application.properties
+          sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/notification-service/src/main/resources/application.properties
+          sed -i 's#http://localhost:8888/#http://config-server:8888/#g' backend/file-storage/src/main/resources/application.properties
 
-    - name: Push Config Server Docker image to Artifact Registry
-      run: |
-        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/config-server:$GITHUB_SHA
+      - name: Set active Kubernetes profile in application.properties for auth-service / user-service / job-service / notification-service / file-storage
+        run: |
+          echo '' >> backend/auth-service/src/main/resources/application.properties
+          echo '' >> backend/user-service/src/main/resources/application.properties
+          echo '' >> backend/job-service/src/main/resources/application.properties
+          echo '' >> backend/notification-service/src/main/resources/application.properties
+          echo '' >> backend/file-storage/src/main/resources/application.properties
+          echo 'spring.profiles.active=kubernetes' >> backend/auth-service/src/main/resources/application.properties
+          echo 'spring.profiles.active=kubernetes' >> backend/user-service/src/main/resources/application.properties    
+          echo 'spring.profiles.active=kubernetes' >> backend/job-service/src/main/resources/application.properties 
+          echo 'spring.profiles.active=kubernetes' >> backend/notification-service/src/main/resources/application.properties
+          echo 'spring.profiles.active=kubernetes' >> backend/file-storage/src/main/resources/application.properties
 
-    - name: Build Auth Service Docker image
-      run: |
-        cd backend/auth-service
-        docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/auth-service:$GITHUB_SHA .
+      - name: Replace Kafka bootstrap servers in application.properties for user-service / job-service / notification-service
+        run: |
+          sed -i 's/spring.kafka.consumer.bootstrap-servers=localhost:9092/spring.kafka.consumer.bootstrap-servers=kafka:9092/' backend/user-service/src/main/resources/application.properties
+          sed -i 's/spring.kafka.producer.bootstrap-servers=localhost:9092/spring.kafka.producer.bootstrap-servers=kafka:9092/' backend/job-service/src/main/resources/application.properties
+          sed -i 's/spring.kafka.consumer.bootstrap-servers=localhost:9092/spring.kafka.consumer.bootstrap-servers=kafka:9092/' backend/notification-service/src/main/resources/application.properties
 
-    - name: Push Auth Service Docker image to Artifact Registry
-      run: |
-        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/auth-service:$GITHUB_SHA
+      - name: Build Config Server Docker image
+        run: |
+          cd backend/config-server
+          docker build --build-arg BIT_HIRE_CONFIG_SERVER_TOKEN=${{ secrets.BIT_HIRE_CONFIG_SERVER_TOKEN }} -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/config-server:$GITHUB_SHA .
 
-    - name: Build User Service Docker image
-      run: |
-        cd backend/user-service
-        docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/user-service:$GITHUB_SHA .
+      - name: Push Config Server Docker image to Artifact Registry
+        run: |
+          docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/config-server:$GITHUB_SHA
 
-    - name: Push User Service Docker image to Artifact Registry
-      run: |
-        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/user-service:$GITHUB_SHA
+      - name: Build Auth Service Docker image
+        run: |
+          cd backend/auth-service
+          docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/auth-service:$GITHUB_SHA .
 
-    - name: Build Job Service Docker image
-      run: |
-        cd backend/job-service
-        docker build --build-arg JEDIS_HOST=${{ secrets.JEDIS_HOST }} --build-arg JEDIS_PASSWORD=${{ secrets.JEDIS_PASSWORD }} -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/job-service:$GITHUB_SHA .
+      - name: Push Auth Service Docker image to Artifact Registry
+        run: |
+          docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/auth-service:$GITHUB_SHA
 
-    - name: Push Job Service Docker image to Artifact Registry
-      run: |
-        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/job-service:$GITHUB_SHA
+      - name: Build User Service Docker image
+        run: |
+          cd backend/user-service
+          docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/user-service:$GITHUB_SHA .
 
-    - name: Build Notification Service Docker image
-      run: |
-        cd backend/notification-service
-        docker build --build-arg MAILGUN_API_KEY=${{ secrets.MAILGUN_API_KEY }} --build-arg MAILGUN_DOMAIN=${{ secrets.MAILGUN_DOMAIN }} -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/notification-service:$GITHUB_SHA .
+      - name: Push User Service Docker image to Artifact Registry
+        run: |
+          docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/user-service:$GITHUB_SHA
 
-    - name: Push Notification Service Docker image to Artifact Registry
-      run: |
-        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/notification-service:$GITHUB_SHA
+      - name: Build Job Service Docker image
+        run: |
+          cd backend/job-service
+          docker build --build-arg JEDIS_HOST=${{ secrets.JEDIS_HOST }} --build-arg JEDIS_PASSWORD=${{ secrets.JEDIS_PASSWORD }} -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/job-service:$GITHUB_SHA .
 
-    - name: Build File Storage Docker image
-      run: |
-        cd backend/file-storage
-        docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/file-storage:$GITHUB_SHA .
+      - name: Push Job Service Docker image to Artifact Registry
+        run: |
+          docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/job-service:$GITHUB_SHA
 
-    - name: Push File Storage Docker image to Artifact Registry
-      run: |
-        docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/file-storage:$GITHUB_SHA
+      - name: Build Notification Service Docker image
+        run: |
+          cd backend/notification-service
+          docker build --build-arg MAILGUN_API_KEY=${{ secrets.MAILGUN_API_KEY }} --build-arg MAILGUN_DOMAIN=${{ secrets.MAILGUN_DOMAIN }} -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/notification-service:$GITHUB_SHA .
+
+      - name: Push Notification Service Docker image to Artifact Registry
+        run: |
+          docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/notification-service:$GITHUB_SHA
+
+      - name: Build File Storage Docker image
+        run: |
+          cd backend/file-storage
+          docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/file-storage:$GITHUB_SHA .
+
+      - name: Push File Storage Docker image to Artifact Registry
+        run: |
+          docker push europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/file-storage:$GITHUB_SHA
 
   deploy:
     runs-on: ubuntu-latest
     needs: build-and-push
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v2
+      - name: Checkout code
+        uses: actions/checkout@v2
 
-    - name: Authenticate to Google Cloud
-      uses: google-github-actions/auth@v1
-      with:
-        credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
-    - name: Set up Cloud SDK
-      uses: google-github-actions/setup-gcloud@v1
-      with:
-        project_id: ${{ secrets.GCP_PROJECT_ID }}
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v1
+        with:
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
 
-    - name: Install gke-gcloud-auth-plugin
-      run: |
-        gcloud components install gke-gcloud-auth-plugin
+      - name: Install gke-gcloud-auth-plugin
+        run: |
+          gcloud components install gke-gcloud-auth-plugin
 
-    - name: Get GKE credentials
-      run: gcloud container clusters get-credentials bit-hire-cluster --region europe-central2 --project ${{ secrets.GCP_PROJECT_ID }}
+      - name: Get GKE credentials
+        run: gcloud container clusters get-credentials bit-hire-cluster --region europe-central2 --project ${{ secrets.GCP_PROJECT_ID }}
 
-    - name: Replace project ID in Kubernetes deployment YAML
-      run: |
-        sed -i 's/my_project_id/${{ secrets.GCP_PROJECT_ID }}/g' backend/kubernetes_deployment.yml
+      - name: Replace project ID in Kubernetes deployment YAML
+        run: |
+          sed -i 's/my_project_id/${{ secrets.GCP_PROJECT_ID }}/g' backend/kubernetes_deployment.yml
 
-    - name: Apply Kubernetes Deployment
-      run: |
-        kubectl apply -f backend/kubernetes_deployment.yml
+      - name: Apply Kubernetes Deployment
+        run: |
+          kubectl apply -f backend/kubernetes_deployment.yml
 
-    - name: Update Eureka Server Image
-      run: |
-        kubectl set image deployment/eureka-server eureka-server=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:$GITHUB_SHA
+      - name: Update Eureka Server Image
+        run: |
+          kubectl set image deployment/eureka-server eureka-server=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/eureka-server:latest
 
-    - name: Update Gateway Image
-      run: |
-        kubectl set image deployment/gateway gateway=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/gateway:$GITHUB_SHA
+      - name: Update Gateway Image
+        run: |
+          kubectl set image deployment/gateway gateway=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/gateway:latest
 
-    - name: Update Config Server Image
-      run: |
-        kubectl set image deployment/config-server config-server=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/config-server:$GITHUB_SHA
+      - name: Update Config Server Image
+        run: |
+          kubectl set image deployment/config-server config-server=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/config-server:latest
 
-    - name: Update Auth Service Image
-      run: |
-        kubectl set image deployment/auth-service auth-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/auth-service:$GITHUB_SHA
+      - name: Update Auth Service Image
+        run: |
+          kubectl set image deployment/auth-service auth-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/auth-service:latest
 
-    - name: Update User Service Image
-      run: |
-        kubectl set image deployment/user-service user-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/user-service:$GITHUB_SHA
+      - name: Update User Service Image
+        run: |
+          kubectl set image deployment/user-service user-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/user-service:latest
 
-    - name: Update Job Service Image
-      run: |
-        kubectl set image deployment/job-service job-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/job-service:$GITHUB_SHA
+      - name: Update Job Service Image
+        run: |
+          kubectl set image deployment/job-service job-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/job-service:latest
 
-    - name: Update Notification Service Image
-      run: |
-        kubectl set image deployment/notification-service notification-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/notification-service:$GITHUB_SHA
+      - name: Update Notification Service Image
+        run: |
+          kubectl set image deployment/notification-service notification-service=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/notification-service:latest
 
-    - name: Update File Storage Image
-      run: |
-        kubectl set image deployment/file-storage file-storage=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/file-storage:$GITHUB_SHA
+      - name: Update File Storage Image
+        run: |
+          kubectl set image deployment/file-storage file-storage=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/file-storage:latest
 
-    - name: Update Frontend Image
-      run: |
-        kubectl set image deployment/frontend frontend=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/frontend:$GITHUB_SHA
+      - name: Update Frontend Image
+        run: |
+          kubectl set image deployment/frontend frontend=europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/frontend:latest
