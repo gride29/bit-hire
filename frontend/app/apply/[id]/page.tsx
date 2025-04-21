@@ -215,7 +215,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("name", e.target.value)}
 								required
 								fullWidth
-								isDisabled
+								isDisabled={!!formData.name}
 							/>
 							<Input
 								label="Nazwisko"
@@ -223,7 +223,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("surname", e.target.value)}
 								required
 								fullWidth
-								isDisabled
+								isDisabled={!!formData.surname}
 							/>
 							<Input
 								label="E-mail"
@@ -232,7 +232,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("email", e.target.value)}
 								required
 								fullWidth
-								isDisabled
+								isDisabled={!!formData.email}
 							/>
 							<Input
 								label="Numer telefonu"
@@ -241,7 +241,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("phoneNumber", e.target.value)}
 								required
 								fullWidth
-								isDisabled
+								isDisabled={!!formData.phoneNumber}
 							/>
 							<Input
 								label="Kraj"
@@ -249,7 +249,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("country", e.target.value)}
 								required
 								fullWidth
-								isDisabled
+								isDisabled={!!formData.country}
 							/>
 							<Input
 								label="Region"
@@ -257,7 +257,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("region", e.target.value)}
 								required
 								fullWidth
-								isDisabled
+								isDisabled={!!formData.region}
 							/>
 							<Input
 								label="Miasto"
@@ -265,7 +265,7 @@ const ApplyPage = ({ params }: any) => {
 								onChange={(e) => handleChange("city", e.target.value)}
 								required
 								fullWidth
-								isDisabled
+								isDisabled={!!formData.city}
 							/>
 							<Select
 								label="Jak dowiedziałeś się o procesie rekrutacji?"
