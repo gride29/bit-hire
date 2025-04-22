@@ -57,7 +57,7 @@ public class JobService {
 
     public Page<JobDto> getAll(int page, int size, String sortBy, String sortDir) {
         // Default sort by creation_timestamp if not specified
-        String field = (sortBy != null && !sortBy.isEmpty()) ? sortBy : "creationTimestamp";
+        String field = (sortBy != null && !sortBy.isEmpty()) ? sortBy : "creation_timestamp";
         
         // Default to descending order if not specified
         Sort.Direction direction = (sortDir != null && sortDir.equalsIgnoreCase("asc")) 
@@ -225,9 +225,27 @@ public class JobService {
 
     public Page<JobDto> getFilteredJobs(JobFilterRequest request) {
         // Map frontend sort fields to actual entity paths
-        String field = (request.getSortBy() != null && !request.getSortBy().isEmpty()) 
-            ? mapSortField(request.getSortBy()) 
-            : "creationTimestamp";
+        String field;
+        
+        // Sprawdzamy czy to wyszukiwanie po wynagrodzeniu
+        boolean isSalarySearch = request.getSearchTerm() != null && request.getSearchTerm().contains("PLN");
+        
+        // Wybieramy odpowiednią nazwę pola w zależności od typu wyszukiwania
+        if (isSalarySearch) {
+            field = "creation_timestamp";
+        } else {
+            field = "creationTimestamp";
+        }
+        
+        // Jeśli jest podane pole sortowania, mapujemy je
+        if (request.getSortBy() != null && !request.getSortBy().isEmpty()) {
+            field = switch (request.getSortBy()) {
+                case "creationTimestamp", "creation_timestamp" -> isSalarySearch ? "creation_timestamp" : "creationTimestamp";
+                case "categoryName" -> "category.name";
+                case "technologies" -> "technologies";
+                default -> request.getSortBy();
+            };
+        }
         
         Sort.Direction direction = (request.getSortDir() != null && request.getSortDir().equalsIgnoreCase("asc")) 
             ? Sort.Direction.ASC 
@@ -241,7 +259,7 @@ public class JobService {
         );
 
         // If there's a salary range filter in search term
-        if (request.getSearchTerm() != null && request.getSearchTerm().contains("PLN")) {
+        if (isSalarySearch) {
             Integer minSalary = null;
             Integer maxSalary = null;
             
@@ -296,13 +314,5 @@ public class JobService {
         return jobRepository
             .findAll(pageable)
             .map(job -> modelMapper.map(job, JobDto.class));
-    }
-
-    private String mapSortField(String sortBy) {
-        return switch (sortBy) {
-            case "categoryName" -> "category.name";
-            case "technologies" -> "technologies";
-            default -> sortBy;
-        };
     }
 }

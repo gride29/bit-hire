@@ -39,7 +39,7 @@ const AuthUserForm = ({ isCompany }: any) => {
 			: { username, email, password, ...(isCompany && { nip, companyName }) };
 
 		if (!isLogin && password !== confirmPassword) {
-			setResponseMsg("Hasła się nie zgadzają");
+			setResponseMsg("Hasła się nie zgadzają.");
 			setStatus("error");
 			return;
 		}
@@ -95,7 +95,13 @@ const AuthUserForm = ({ isCompany }: any) => {
 		} catch (error: any) {
 			if (error.response && error.response.status === 400) {
 				if (!isLogin) {
-					setResponseMsg("Konto już istnieje.");
+					if (error.response.data?.password) {
+						setResponseMsg(
+							"Hasło musi mieć co najmniej 8 znaków i zawierać przynajmniej jedną literę i jedną cyfrę."
+						);
+					} else {
+						setResponseMsg("Konto już istnieje.");
+					}
 				} else {
 					setResponseMsg("Podano błędną nazwę użytkownika lub hasło.");
 				}
