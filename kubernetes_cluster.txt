@@ -7,7 +7,7 @@ gcloud container clusters delete bit-hire-cluster --zone europe-central2
 
 # Start
 
-# 1. Najpierw przywróć liczbę node'ów do 3 (minimalna zalecana liczba dla wysokiej dostępności)
+# 1. Najpierw przywróć liczbę node'ów do 1 (minimalna zalecana liczba dla wysokiej dostępności)
 gcloud container clusters resize bit-hire-cluster \
   --num-nodes 1 \
   --node-pool default-pool \
