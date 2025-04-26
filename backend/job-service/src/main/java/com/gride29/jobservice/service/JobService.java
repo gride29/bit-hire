@@ -19,6 +19,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.PageImpl;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -227,6 +228,47 @@ public class JobService {
     }
 
     public Page<JobDto> getFilteredJobs(JobFilterRequest request) {
+        if ("technologies".equals(request.getSortBy())) {
+            Page<JobDto> filteredJobs = jobRepository
+                .findWithFilters(
+                    request.getCategories(),
+                    request.getLocations(),
+                    request.getTechnologies(),
+                    request.getWorkModes(),
+                    request.getJobTypes(),
+                    request.getSpecializations(),
+                    request.getSalaryMin(),
+                    request.getSalaryMax(),
+                    request.getSearchTerm(),
+                    PageRequest.of(0, Integer.MAX_VALUE) 
+                )
+                .map(this::convertToJobDto);
+
+            List<JobDto> sortedJobs = new ArrayList<>(filteredJobs.getContent());
+            if ("asc".equalsIgnoreCase(request.getSortDir())) {
+                sortedJobs.sort((a, b) -> {
+                    String techA = String.join(",", a.getTechnologies());
+                    String techB = String.join(",", b.getTechnologies());
+                    return techA.compareTo(techB);
+                });
+            } else {
+                sortedJobs.sort((a, b) -> {
+                    String techA = String.join(",", a.getTechnologies());
+                    String techB = String.join(",", b.getTechnologies());
+                    return techB.compareTo(techA);
+                });
+            }
+
+            int start = request.getPage() * request.getSize();
+            int end = Math.min(start + request.getSize(), sortedJobs.size());
+            
+            return new PageImpl<>(
+                sortedJobs.subList(start, end),
+                PageRequest.of(request.getPage(), request.getSize()),
+                sortedJobs.size()
+            );
+        }
+
         String field = "creationTimestamp";
 
         if (request.getSortBy() != null && !request.getSortBy().isEmpty()) {
@@ -236,7 +278,6 @@ public class JobService {
                 case "workMode" -> "workMode";
                 case "location" -> "location";
                 case "categoryName" -> "category.name";
-                case "technologies" -> "technologies";
                 case "salary" -> "salaryMin";
                 default -> "creationTimestamp";
             };
@@ -280,5 +321,29 @@ public class JobService {
                 pageable
             )
             .map(this::convertToJobDto);
+    }
+
+    public List<JobDto> getJobsSortedByTechnologies(String direction) {
+        List<Job> jobs = jobRepository.findAll();
+        
+        List<JobDto> jobDtos = jobs.stream()
+            .map(this::convertToJobDto)
+            .collect(Collectors.toList());
+
+        if ("asc".equalsIgnoreCase(direction)) {
+            jobDtos.sort((a, b) -> {
+                String techA = String.join(",", a.getTechnologies());
+                String techB = String.join(",", b.getTechnologies());
+                return techA.compareTo(techB);
+            });
+        } else {
+            jobDtos.sort((a, b) -> {
+                String techA = String.join(",", a.getTechnologies());
+                String techB = String.join(",", b.getTechnologies());
+                return techB.compareTo(techA);
+            });
+        }
+
+        return jobDtos;
     }
 }

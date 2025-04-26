@@ -105,7 +105,12 @@ export default function JobFilter({
 		Lokalizacja: filterOptions.locations,
 		Technologie: filterOptions.technologies,
 		"Tryb pracy": ["Zdalny", "Hybrydowy", "Stacjonarny"],
-		"Wymiar zatrudnienia": ["Pełny etat", "Część etatu"],
+		"Wymiar zatrudnienia": [
+			"Pełny etat",
+			"Część etatu",
+			"Praca tymczasowa",
+			"Staże/praktyki",
+		],
 	};
 
 	return (
