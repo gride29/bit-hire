@@ -19,11 +19,32 @@ import {
 import JobSearch from "@/components/job/JobSearch";
 import { useState } from "react";
 
+interface ActiveFilters {
+	locations: string[];
+	categories: string[];
+	technologies: string[];
+	workModes: string[];
+	jobTypes: string[];
+	specializations: string[];
+	salaryRange: [number, number];
+}
+
 export default function Home() {
 	const [searchText, setSearchText] = useState("");
+	const [filters, setFilters] = useState<ActiveFilters>({
+		locations: [],
+		categories: [],
+		technologies: [],
+		workModes: [],
+		jobTypes: [],
+		specializations: [],
+		salaryRange: [0, 50000],
+	});
 
-	const handleSearch = (text: any) => {
+	const handleSearch = (text: string, newFilters: ActiveFilters) => {
+		console.log("Search triggered with:", { text, newFilters });
 		setSearchText(text);
+		setFilters(newFilters);
 	};
 
 	return (
@@ -38,7 +59,11 @@ export default function Home() {
 			</section>
 			<section className="flex flex-col items-center w-full">
 				<JobSearch onSearch={handleSearch} />
-				<JobTable searchText={searchText} />
+				<JobTable
+					searchText={searchText}
+					filters={filters}
+					enableSorting={true}
+				/>
 			</section>
 		</div>
 	);

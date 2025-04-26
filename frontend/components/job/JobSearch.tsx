@@ -1,39 +1,70 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { Input, Button } from "@nextui-org/react";
 import { FaSearch, FaTimes, FaFilter } from "react-icons/fa";
 import JobFilter from "./JobFilter";
+import debounce from "lodash/debounce";
+
+interface ActiveFilters {
+	locations: string[];
+	categories: string[];
+	technologies: string[];
+	workModes: string[];
+	jobTypes: string[];
+	specializations: string[];
+	salaryRange: [number, number];
+}
 
 export default function JobSearch({
 	onSearch,
 }: {
-	onSearch: (searchText: string) => void;
+	onSearch: (searchText: string, filters: ActiveFilters) => void;
 }) {
 	const [inputText, setInputText] = useState<string>("");
-	const [currentFilter, setCurrentFilter] = useState<string>("");
 	const [filtersVisible, setFiltersVisible] = useState(false);
-
-	const handleFilterSelect = (filter: string, category: string) => {
-		// Always replace the current filter with the new one
-		setCurrentFilter(filter);
-		setInputText(filter);
-		onSearch(filter);
-	};
+	const [activeFilters, setActiveFilters] = useState<ActiveFilters>({
+		locations: [],
+		categories: [],
+		technologies: [],
+		workModes: [],
+		jobTypes: [],
+		specializations: [],
+		salaryRange: [12000, 18000],
+	});
 
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		setInputText(e.target.value);
+		const newText = e.target.value;
+		setInputText(newText);
+
+		// Dodaj timeout dla wyszukiwania
+		const timeoutId = setTimeout(() => {
+			onSearch(newText, activeFilters);
+		}, 300);
+
+		return () => clearTimeout(timeoutId);
 	};
+
+	const handleFilter = useCallback(
+		(filters: ActiveFilters) => {
+			setActiveFilters(filters);
+			onSearch(inputText, filters);
+		},
+		[inputText, onSearch]
+	);
 
 	const handleClear = () => {
-		setInputText("");
-		setCurrentFilter("");
-		onSearch("");
-	};
+		const emptyFilters = {
+			locations: [],
+			categories: [],
+			technologies: [],
+			workModes: [],
+			jobTypes: [],
+			specializations: [],
+			salaryRange: [0, 50000] as [number, number],
+		};
 
-	const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-		if (e.key === "Enter") {
-			setCurrentFilter("");
-			onSearch(inputText.trim());
-		}
+		setInputText("");
+		setActiveFilters(emptyFilters);
+		onSearch("", emptyFilters);
 	};
 
 	return (
@@ -48,7 +79,6 @@ export default function JobSearch({
 					className="flex-1"
 					value={inputText}
 					onChange={handleChange}
-					onKeyPress={handleKeyPress}
 				/>
 				<Button
 					className="ml-4 flex items-center"
@@ -61,7 +91,7 @@ export default function JobSearch({
 			</div>
 			{filtersVisible && (
 				<div className="mt-4">
-					<JobFilter onSelect={handleFilterSelect} />
+					<JobFilter onFilter={handleFilter} />
 				</div>
 			)}
 		</div>

@@ -18,20 +18,21 @@ import {
 	Spinner,
 } from "@nextui-org/react";
 import { FaHeart } from "react-icons/fa";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import axios from "axios";
 import { BiSortAlt2 } from "react-icons/bi";
 import { TiSortAlphabetically } from "react-icons/ti";
 import { getCookie } from "cookies-next";
 
-const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
+const JobTable = ({ searchText, filters, enableSorting }: any) => {
 	const [jobs, setJobs] = useState<any>({ content: [], totalPages: 0 });
 	const [favorites, setFavorites] = useState<string[]>([]);
 	const [page, setPage] = useState(1);
-	const [loading, setLoading] = useState(true);
+	const [loading, setLoading] = useState(false);
 	const [sortKey, setSortKey] = useState<string>("creationTimestamp");
 	const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
 	const [showModal, setShowModal] = useState(false);
+	const [needsRefresh, setNeedsRefresh] = useState(true);
 	const rowsPerPage = 10;
 	const token = getCookie("authToken");
 	const userId = getCookie("userId");
@@ -49,35 +50,36 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 		];
 	}, []);
 
-	const fetchJobs = async (pageNumber: number) => {
+	const fetchJobs = async () => {
+		if (loading) return;
+
 		setLoading(true);
 		try {
-			let response;
+			const payload = {
+				page: page - 1,
+				size: rowsPerPage,
+				sortBy: sortKey,
+				sortDir: sortOrder,
+				categories: filters?.categories?.length > 0 ? filters.categories : null,
+				locations: filters?.locations?.length > 0 ? filters.locations : null,
+				technologies:
+					filters?.technologies?.length > 0 ? filters.technologies : null,
+				workModes: filters?.workModes?.length > 0 ? filters.workModes : null,
+				jobTypes: filters?.jobTypes?.length > 0 ? filters.jobTypes : null,
+				specializations:
+					filters?.specializations?.length > 0 ? filters.specializations : null,
+				salaryMin:
+					filters?.salaryRange?.[0] !== undefined
+						? filters.salaryRange[0]
+						: null,
+				salaryMax:
+					filters?.salaryRange?.[1] !== undefined
+						? filters.salaryRange[1]
+						: null,
+				searchTerm: searchText || null,
+			};
 
-			// If there's a search text or salary range, use filter endpoint
-			if (searchText || salaryRange) {
-				response = await axios.get("/v1/job-service/job/filter", {
-					params: {
-						page: pageNumber - 1,
-						size: rowsPerPage,
-						sortBy: sortKey,
-						sortDir: sortOrder,
-						searchTerm: searchText,
-						salaryMin: salaryRange?.min,
-						salaryMax: salaryRange?.max,
-					},
-				});
-			} else {
-				// Otherwise use getAll endpoint with sorting
-				response = await axios.get("/v1/job-service/job/getAll", {
-					params: {
-						page: pageNumber - 1,
-						size: rowsPerPage,
-						sortBy: sortKey,
-						sortDir: sortOrder,
-					},
-				});
-			}
+			const response = await axios.post(`/v1/job-service/job/filter`, payload);
 
 			if (response.data) {
 				setJobs(response.data);
@@ -89,18 +91,16 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 		}
 	};
 
-	const handleSortChange = (key: string) => {
-		if (sortKey === key) {
-			setSortOrder(sortOrder === "asc" ? "desc" : "asc");
-		} else {
-			setSortKey(key);
-			setSortOrder("desc");
-		}
-	};
+	useEffect(() => {
+		setNeedsRefresh(true);
+	}, [page, sortKey, sortOrder, searchText, filters]);
 
 	useEffect(() => {
-		fetchJobs(page);
-	}, [page, searchText, salaryRange, sortKey, sortOrder]);
+		if (needsRefresh) {
+			fetchJobs();
+			setNeedsRefresh(false);
+		}
+	}, [needsRefresh]);
 
 	useEffect(() => {
 		const fetchFavorites = async () => {
@@ -121,37 +121,19 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 		}
 	}, [userId, token]);
 
-	const sortedJobs = useMemo(() => {
-		let sorted = [...(jobs.content || [])];
-		if (sortKey) {
-			sorted.sort((a, b) => {
-				const aValue = a[sortKey] || "";
-				const bValue = b[sortKey] || "";
-
-				if (sortKey === "technologies") {
-					const aTech = Array.isArray(aValue) ? aValue.join(", ") : aValue;
-					const bTech = Array.isArray(bValue) ? bValue.join(", ") : bValue;
-					return sortOrder === "asc"
-						? aTech.localeCompare(bTech)
-						: bTech.localeCompare(aTech);
-				} else if (typeof aValue === "string" && typeof bValue === "string") {
-					return sortOrder === "asc"
-						? aValue.localeCompare(bValue)
-						: bValue.localeCompare(aValue);
-				} else if (sortKey === "salary") {
-					const aSalary = parseInt(a.salary.replace(/\D/g, ""), 10);
-					const bSalary = parseInt(b.salary.replace(/\D/g, ""), 10);
-					return sortOrder === "asc" ? aSalary - bSalary : bSalary - aSalary;
-				} else if (sortKey === "creationDate") {
-					const aDate = new Date(a.creationDate).getTime();
-					const bDate = new Date(b.creationDate).getTime();
-					return sortOrder === "asc" ? aDate - bDate : bDate - aDate;
-				}
-				return 0;
-			});
+	const handleSortChange = (column: string) => {
+		if (sortKey === column) {
+			setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+		} else {
+			setSortKey(column);
+			setSortOrder("asc");
 		}
-		return sorted;
-	}, [sortKey, sortOrder, jobs]);
+		setNeedsRefresh(true);
+	};
+
+	const handlePageChange = (newPage: number) => {
+		setPage(newPage);
+	};
 
 	const filteredJobs = useMemo(() => {
 		return jobs.content || [];
@@ -216,7 +198,14 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 			case "technologies":
 				return job.technologies.join(", ");
 			case "salary":
-				return job.salary;
+				if (job.salaryMin && job.salaryMax) {
+					return `${job.salaryMin.toLocaleString()} - ${job.salaryMax.toLocaleString()} PLN`;
+				} else if (job.salaryMin) {
+					return `od ${job.salaryMin.toLocaleString()} PLN`;
+				} else if (job.salaryMax) {
+					return `do ${job.salaryMax.toLocaleString()} PLN`;
+				}
+				return "Nie podano";
 			case "workMode":
 				return job.workMode;
 			case "actions":
@@ -243,7 +232,7 @@ const JobTable = ({ searchText, salaryRange, enableSorting }: any) => {
 				showShadow
 				page={page}
 				total={jobs.totalPages || 1}
-				onChange={(newPage) => setPage(newPage)}
+				onChange={handlePageChange}
 			/>
 		</div>
 	);

@@ -16,7 +16,9 @@ public class JobDto {
     private String location;
     private String jobType;
     private String workingHours;
-    private String salary;
+    private Integer salaryMin;
+    private Integer salaryMax;
+    private String formattedSalary;
     private String responsibilities;
     private String requirements;
     private String aboutProject;

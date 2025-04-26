@@ -99,8 +99,8 @@ public class JobController {
         }
     }
 
-    @GetMapping("/filter")
-    public ResponseEntity<Page<JobDto>> filterJobs(JobFilterRequest request) {
+    @PostMapping("/filter")
+    public ResponseEntity<Page<JobDto>> filterJobs(@RequestBody JobFilterRequest request) {
         return ResponseEntity.ok(jobService.getFilteredJobs(request));
     }
 

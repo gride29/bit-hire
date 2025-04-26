@@ -4,3 +4,4 @@
 - modyfikacja zadania
 - poprawic dzialanie nazwa wywolywanej funkcji
 
+- poprawic filtry (wyszukiwanie strukturalne)

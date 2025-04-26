@@ -20,7 +20,8 @@ public class Job extends BaseEntity {
     private String location;
     private String jobType;
     private String workingHours;
-    private String salary;
+    private Integer salaryMin;
+    private Integer salaryMax;
     private String responsibilities;
     private String requirements;
     private String aboutProject;
@@ -40,4 +41,12 @@ public class Job extends BaseEntity {
 
     @Column(name = "user_id", nullable = false)
     private String userId;
+
+    @Transient
+    public String getFormattedSalary() {
+        if (salaryMin == null || salaryMax == null) {
+            return "Salary not specified";
+        }
+        return String.format("%d - %d PLN", salaryMin, salaryMax);
+    }
 }

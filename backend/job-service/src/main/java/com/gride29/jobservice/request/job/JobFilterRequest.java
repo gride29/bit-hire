@@ -6,18 +6,16 @@ import java.util.List;
 @Data
 public class JobFilterRequest {
     private String searchTerm;
-    private String location;
-    private String categoryName;
+    private List<String> locations;
+    private List<String> categories;
     private List<String> technologies;
-    private String salaryMin;
-    private String salaryMax;
-    private String employmentType;
-    private String experienceLevel;
-    private String workType;
+    private List<String> workModes;
+    private List<String> jobTypes;
+    private List<String> specializations;
+    private Integer salaryMin;
+    private Integer salaryMax;
     private Integer page;
     private Integer size;
-    
-    // Add sorting fields
-    private String sortBy = "creationTimestamp"; // default value
-    private String sortDir = "desc"; // default value
+    private String sortBy = "creationTimestamp"; 
+    private String sortDir = "desc"; 
 } 

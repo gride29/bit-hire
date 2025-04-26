@@ -32,6 +32,11 @@ public class JobService {
     private final ModelMapper modelMapper;
 
     public Job createJob(JobCreateRequest request) {
+        // Validate salary range
+        if (request.getSalaryMax() < request.getSalaryMin()) {
+            throw new IllegalArgumentException("Maximum salary cannot be less than minimum salary");
+        }
+
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new NotFoundException("Category not found"));
 
@@ -43,7 +48,8 @@ public class JobService {
                 .location(request.getLocation())
                 .jobType(request.getJobType())
                 .workingHours(request.getWorkingHours())
-                .salary(request.getSalary())
+                .salaryMin(request.getSalaryMin())
+                .salaryMax(request.getSalaryMax())
                 .responsibilities(request.getResponsibilities())
                 .requirements(request.getRequirements())
                 .aboutProject(request.getAboutProject())
@@ -56,10 +62,8 @@ public class JobService {
     }
 
     public Page<JobDto> getAll(int page, int size, String sortBy, String sortDir) {
-        // Default sort by creation_timestamp if not specified
-        String field = (sortBy != null && !sortBy.isEmpty()) ? sortBy : "creation_timestamp";
+        String field = (sortBy != null && !sortBy.isEmpty()) ? sortBy : "creationTimestamp";
         
-        // Default to descending order if not specified
         Sort.Direction direction = (sortDir != null && sortDir.equalsIgnoreCase("asc")) 
             ? Sort.Direction.ASC 
             : Sort.Direction.DESC;
@@ -70,7 +74,6 @@ public class JobService {
         return jobRepository.findAll(pageable).map(this::convertToJobDto);
     }
 
-    // Overloaded method to maintain backward compatibility
     public Page<JobDto> getAll(int page, int size) {
         return getAll(page, size, null, null);
     }
@@ -157,6 +160,7 @@ public class JobService {
         }
 
         JobDto jobDto = modelMapper.map(job, JobDto.class);
+        jobDto.setFormattedSalary(job.getFormattedSalary());
 
         if (user != null) {
             jobDto.setCompanyName(user.getCompanyName());
@@ -182,19 +186,27 @@ public class JobService {
         double medianSalary;
 
         if (jobs.size() == 1) {
-            String[] salaries = jobs.get(0).getSalary().replaceAll("[^0-9-]", "").split("-");
-            minSalary = Double.parseDouble(salaries[0].trim());
-            maxSalary = Double.parseDouble(salaries[1].trim());
+            Job job = jobs.get(0);
+            minSalary = job.getSalaryMin();
+            maxSalary = job.getSalaryMax();
             medianSalary = (minSalary + maxSalary) / 2;
         } else {
-            List<Double> salaries = jobs.stream()
-                    .map(job -> parseSalary(job.getSalary()))
+            List<Double> averageSalaries = jobs.stream()
+                    .map(job -> (job.getSalaryMin() + job.getSalaryMax()) / 2.0)
                     .sorted()
                     .collect(Collectors.toList());
 
-            minSalary = salaries.get(0);
-            maxSalary = salaries.get(salaries.size() - 1);
-            medianSalary = calculateMedian(salaries);
+            minSalary = jobs.stream()
+                    .mapToInt(Job::getSalaryMin)
+                    .min()
+                    .orElse(0);
+            
+            maxSalary = jobs.stream()
+                    .mapToInt(Job::getSalaryMax)
+                    .max()
+                    .orElse(0);
+
+            medianSalary = calculateMedian(averageSalaries);
         }
 
         Map<String, Object> report = new HashMap<>();
@@ -207,13 +219,6 @@ public class JobService {
         return report;
     }
 
-    private double parseSalary(String salaryRange) {
-        String[] salaries = salaryRange.replaceAll("[^0-9-]", "").split("-");
-        double minSalary = Double.parseDouble(salaries[0].trim());
-        double maxSalary = Double.parseDouble(salaries[1].trim());
-        return (minSalary + maxSalary) / 2;
-    }
-
     private double calculateMedian(List<Double> salaries) {
         int size = salaries.size();
         if (size % 2 == 0) {
@@ -224,26 +229,19 @@ public class JobService {
     }
 
     public Page<JobDto> getFilteredJobs(JobFilterRequest request) {
-        // Map frontend sort fields to actual entity paths
-        String field;
+        String field = "creationTimestamp"; // domyślne sortowanie
         
-        // Sprawdzamy czy to wyszukiwanie po wynagrodzeniu
-        boolean isSalarySearch = request.getSearchTerm() != null && request.getSearchTerm().contains("PLN");
-        
-        // Wybieramy odpowiednią nazwę pola w zależności od typu wyszukiwania
-        if (isSalarySearch) {
-            field = "creation_timestamp";
-        } else {
-            field = "creationTimestamp";
-        }
-        
-        // Jeśli jest podane pole sortowania, mapujemy je
         if (request.getSortBy() != null && !request.getSortBy().isEmpty()) {
             field = switch (request.getSortBy()) {
-                case "creationTimestamp", "creation_timestamp" -> isSalarySearch ? "creation_timestamp" : "creationTimestamp";
+                case "position" -> "position";
+                case "companyName" -> "companyName";
+                case "workMode" -> "workMode";
+                case "location" -> "location";
                 case "categoryName" -> "category.name";
                 case "technologies" -> "technologies";
-                default -> request.getSortBy();
+                case "salary" -> "salaryMin";
+                case "creationTimestamp" -> "creationTimestamp";
+                default -> "creationTimestamp";
             };
         }
         
@@ -258,61 +256,32 @@ public class JobService {
             sort
         );
 
-        // If there's a salary range filter in search term
-        if (isSalarySearch) {
-            Integer minSalary = null;
-            Integer maxSalary = null;
-            
-            try {
-                String[] parts = request.getSearchTerm().split("-");
-                if (parts.length == 2) {
-                    String cleanMin = parts[0].replace("PLN", "").replaceAll("[^0-9]", "");
-                    String cleanMax = parts[1].replace("PLN", "").replaceAll("[^0-9]", "");
-                    
-                    minSalary = Integer.parseInt(cleanMin);
-                    maxSalary = Integer.parseInt(cleanMax);
-                    
-                    return jobRepository
-                        .findBySalaryRange(minSalary, maxSalary, pageable)
-                        .map(job -> modelMapper.map(job, JobDto.class));
-                }
-            } catch (NumberFormatException e) {
-            }
-        }
-
-        // If there's a search term, search across all relevant fields
-        if (request.getSearchTerm() != null && !request.getSearchTerm().isEmpty()) {
-            return jobRepository
-                .searchAcrossAllFields(request.getSearchTerm(), pageable)
-                .map(job -> modelMapper.map(job, JobDto.class));
-        }
-
-        // If there's a location filter
-        if (request.getLocation() != null && !request.getLocation().isEmpty()) {
-            return jobRepository
-                .findByLocationIgnoreCase(request.getLocation(), pageable)
-                .map(job -> modelMapper.map(job, JobDto.class));
-        }
-
-        // If there's a category filter
-        if (request.getCategoryName() != null && !request.getCategoryName().isEmpty()) {
-            return jobRepository
-                .findByCategoryNameIgnoreCase(request.getCategoryName(), pageable)
-                .map(job -> modelMapper.map(job, JobDto.class));
-        }
-
-        // If there are technologies to filter by
-        if (request.getTechnologies() != null && !request.getTechnologies().isEmpty()) {
-            // For simplicity, we'll just use the first technology in the list
-            // You might want to implement a more sophisticated filtering mechanism
-            return jobRepository
-                .findByTechnologiesContainingIgnoreCase(request.getTechnologies().get(0), pageable)
-                .map(job -> modelMapper.map(job, JobDto.class));
-        }
-
-        // If no filters are applied, return all jobs
+        List<String> categories = request.getCategories() != null && !request.getCategories().isEmpty() ? 
+            request.getCategories() : null;
+        List<String> locations = request.getLocations() != null && !request.getLocations().isEmpty() ? 
+            request.getLocations() : null;
+        List<String> technologies = request.getTechnologies() != null && !request.getTechnologies().isEmpty() ? 
+            request.getTechnologies() : null;
+        List<String> workModes = request.getWorkModes() != null && !request.getWorkModes().isEmpty() ? 
+            request.getWorkModes() : null;
+        List<String> jobTypes = request.getJobTypes() != null && !request.getJobTypes().isEmpty() ? 
+            request.getJobTypes() : null;
+        List<String> specializations = request.getSpecializations() != null && !request.getSpecializations().isEmpty() ? 
+            request.getSpecializations() : null;
+        
         return jobRepository
-            .findAll(pageable)
-            .map(job -> modelMapper.map(job, JobDto.class));
+            .findWithFilters(
+                categories,
+                locations,
+                technologies,
+                workModes,
+                jobTypes,
+                specializations,
+                request.getSalaryMin(),
+                request.getSalaryMax(),
+                request.getSearchTerm(),
+                pageable
+            )
+            .map(this::convertToJobDto);
     }
 }

@@ -2,7 +2,9 @@ package com.gride29.jobservice.request.job;
 
 import lombok.Data;
 
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 @Data
@@ -28,8 +30,13 @@ public class JobCreateRequest {
     @NotBlank(message = "Working hours are required")
     private String workingHours;
 
-    @NotBlank(message = "Salary is required")
-    private String salary;
+    @NotNull(message = "Minimum salary is required")
+    @Min(value = 0, message = "Minimum salary must be non-negative")
+    private Integer salaryMin;
+    
+    @NotNull(message = "Maximum salary is required")
+    @Min(value = 0, message = "Maximum salary must be non-negative")
+    private Integer salaryMax;
 
     @NotBlank(message = "Responsibilities are required")
     private String responsibilities;
