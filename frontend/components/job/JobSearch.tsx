@@ -28,14 +28,13 @@ export default function JobSearch({
 		workModes: [],
 		jobTypes: [],
 		specializations: [],
-		salaryRange: [12000, 18000],
+		salaryRange: [0, 50000],
 	});
 
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const newText = e.target.value;
 		setInputText(newText);
 
-		// Dodaj timeout dla wyszukiwania
 		const timeoutId = setTimeout(() => {
 			onSearch(newText, activeFilters);
 		}, 300);

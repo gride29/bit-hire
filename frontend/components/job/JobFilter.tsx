@@ -36,7 +36,7 @@ export default function JobFilter({
 		workModes: [],
 		jobTypes: [],
 		specializations: [],
-		salaryRange: [12000, 18000],
+		salaryRange: [0, 50000],
 	});
 
 	const handleFilterSelect = (filter: string, category: string) => {

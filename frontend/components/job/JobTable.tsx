@@ -25,7 +25,7 @@ import { TiSortAlphabetically } from "react-icons/ti";
 import { getCookie } from "cookies-next";
 
 const JobTable = ({ searchText, filters, enableSorting }: any) => {
-	const [jobs, setJobs] = useState<any>({ content: [], totalPages: 0 });
+	const [jobs, setJobs] = useState<any>(null);
 	const [favorites, setFavorites] = useState<string[]>([]);
 	const [page, setPage] = useState(1);
 	const [loading, setLoading] = useState(false);
@@ -136,8 +136,8 @@ const JobTable = ({ searchText, filters, enableSorting }: any) => {
 	};
 
 	const filteredJobs = useMemo(() => {
-		return jobs.content || [];
-	}, [jobs.content]);
+		return jobs?.content || [];
+	}, [jobs?.content]);
 
 	const items = useMemo(() => {
 		return filteredJobs;
@@ -231,7 +231,7 @@ const JobTable = ({ searchText, filters, enableSorting }: any) => {
 				showControls
 				showShadow
 				page={page}
-				total={jobs.totalPages || 1}
+				total={jobs?.totalPages || 1}
 				onChange={handlePageChange}
 			/>
 		</div>
@@ -312,9 +312,9 @@ const JobTable = ({ searchText, filters, enableSorting }: any) => {
 				</TableHeader>
 				<TableBody
 					emptyContent={
-						loading ? (
+						loading || !jobs ? (
 							<Spinner size="lg" />
-						) : jobs.content && jobs.content.length === 0 ? (
+						) : jobs.content.length === 0 ? (
 							"Brak ofert pracy"
 						) : null
 					}
