@@ -438,7 +438,7 @@ const UserProfile = () => {
 									<TableCell>{job.position}</TableCell>
 									<TableCell>{job.companyName}</TableCell>
 									<TableCell>{job.workMode}</TableCell>
-									<TableCell>{job.salary}</TableCell>
+									<TableCell>{job.formattedSalary}</TableCell>
 									<TableCell>{job.categoryName}</TableCell>
 									<TableCell>{job.location}</TableCell>
 									<TableCell>{job.technologies.join(", ")}</TableCell>
@@ -488,7 +488,7 @@ const UserProfile = () => {
 										>
 											<TableCell>{submission.jobTitle}</TableCell>
 											<TableCell>{submission.companyName}</TableCell>
-											<TableCell>{submission.salary}</TableCell>
+											<TableCell>{submission.formattedSalary}</TableCell>
 											<TableCell>{submission.name}</TableCell>
 											<TableCell>{submission.surname}</TableCell>
 											<TableCell>{submission.email}</TableCell>

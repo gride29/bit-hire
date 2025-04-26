@@ -16,7 +16,8 @@ public class JobUpdateRequest {
     private String location;
     private String jobType;
     private String workingHours;
-    private String salary;
+    private Integer salaryMin;
+    private Integer salaryMax;
     private String responsibilities;
     private String requirements;
     private String aboutProject;
@@ -24,5 +25,5 @@ public class JobUpdateRequest {
     private List<String> technologies;
     private List<String> benefits;
     private String userId;
-    private String categoryId;
+    private String categoryName;
 }

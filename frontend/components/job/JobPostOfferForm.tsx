@@ -183,7 +183,8 @@ const JobPostOfferForm = () => {
 			location: formData.location,
 			jobType: formData.jobType,
 			workingHours: formData.workingHours,
-			salary: formData.salary,
+			salaryMin: salaryRange[0],
+			salaryMax: salaryRange[1],
 			responsibilities: formData.responsibilities,
 			requirements: formData.requirements,
 			aboutProject: formData.aboutProject,
@@ -235,6 +236,12 @@ const JobPostOfferForm = () => {
 				onChange={(e) => handleChange("position", e.target.value)}
 				required
 			/>
+			<Input
+				label="Miejsce pracy"
+				value={formData.location}
+				onChange={(e) => handleChange("location", e.target.value)}
+				required
+			/>
 			<Select
 				label="Tryb pracy"
 				placeholder="Wybierz tryb pracy"
@@ -245,19 +252,6 @@ const JobPostOfferForm = () => {
 				{workModes.map((mode) => (
 					<SelectItem key={mode} value={mode}>
 						{mode}
-					</SelectItem>
-				))}
-			</Select>
-			<Select
-				label="Miejsce pracy"
-				placeholder="Wybierz miejsce pracy"
-				value={formData.location}
-				onChange={(e) => handleChange("location", e.target.value)}
-				required
-			>
-				{locations.map((loc) => (
-					<SelectItem key={loc} value={loc}>
-						{loc}
 					</SelectItem>
 				))}
 			</Select>

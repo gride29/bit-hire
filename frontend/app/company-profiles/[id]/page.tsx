@@ -144,7 +144,7 @@ export default function CompanyProfilePage({ params }: any) {
 											<td className="py-2">{job.position}</td>
 											<td className="py-2">{job.workMode}</td>
 											<td className="py-2">{job.location}</td>
-											<td className="py-2">{job.salary}</td>
+											<td className="py-2">{job.formattedSalary}</td>
 											<td className="py-2">{job.categoryName}</td>
 										</tr>
 									))}

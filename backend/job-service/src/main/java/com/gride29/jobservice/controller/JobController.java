@@ -27,7 +27,6 @@ public class JobController {
     private final ModelMapper modelMapper;
 
     @PostMapping("/create")
-    // @PreAuthorize("hasRole('ADMIN')")
     ResponseEntity<JobDto> createJob(@Valid @RequestBody JobCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(modelMapper.map(jobService.createJob(request), JobDto.class));
@@ -61,19 +60,16 @@ public class JobController {
     }
 
     @PutMapping("/update")
-    // @PreAuthorize("hasRole('ADMIN')")
     ResponseEntity<JobDto> updateJob(@Valid @RequestBody JobUpdateRequest request) {
         return ResponseEntity.ok(modelMapper.map(jobService.updateJob(request), JobDto.class));
     }
 
     @PutMapping("/update/job-owner")
-    // @PreAuthorize("hasRole('ADMIN')")
     ResponseEntity<JobDto> updateJobOwner(@Valid @RequestBody JobOwnerUpdateRequest request) {
         return ResponseEntity.ok(modelMapper.map(jobService.updateJobOwner(request), JobDto.class));
     }
 
     @DeleteMapping("/deleteJobById/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     ResponseEntity<Void> deleteJobById(@PathVariable String id) {
         jobService.deleteJobById(id);
         return ResponseEntity.ok().build();

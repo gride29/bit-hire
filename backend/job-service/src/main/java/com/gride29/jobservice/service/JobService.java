@@ -32,7 +32,6 @@ public class JobService {
     private final ModelMapper modelMapper;
 
     public Job createJob(JobCreateRequest request) {
-        // Validate salary range
         if (request.getSalaryMax() < request.getSalaryMin()) {
             throw new IllegalArgumentException("Maximum salary cannot be less than minimum salary");
         }
@@ -115,11 +114,10 @@ public class JobService {
 
         Category category = null;
 
-        if (request.getCategoryId() != null) {
-            category = categoryRepository.findById(request.getCategoryId())
+        if (request.getCategoryName() != null) {
+            category = categoryRepository.findByName(request.getCategoryName())
                     .orElseThrow(() -> new NotFoundException("Category not found"));
             toUpdate.setCategory(category);
-
         }
 
         modelMapper.map(request, toUpdate);
@@ -229,8 +227,8 @@ public class JobService {
     }
 
     public Page<JobDto> getFilteredJobs(JobFilterRequest request) {
-        String field = "creationTimestamp"; // domyślne sortowanie
-        
+        String field = "creationTimestamp";
+
         if (request.getSortBy() != null && !request.getSortBy().isEmpty()) {
             field = switch (request.getSortBy()) {
                 case "position" -> "position";
@@ -240,7 +238,6 @@ public class JobService {
                 case "categoryName" -> "category.name";
                 case "technologies" -> "technologies";
                 case "salary" -> "salaryMin";
-                case "creationTimestamp" -> "creationTimestamp";
                 default -> "creationTimestamp";
             };
         }

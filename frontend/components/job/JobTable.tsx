@@ -311,7 +311,13 @@ const JobTable = ({ searchText, filters, enableSorting }: any) => {
 					))}
 				</TableHeader>
 				<TableBody
-					emptyContent={loading ? <Spinner size="lg" /> : "Brak ofert pracy"}
+					emptyContent={
+						loading ? (
+							<Spinner size="lg" />
+						) : jobs.content && jobs.content.length === 0 ? (
+							"Brak ofert pracy"
+						) : null
+					}
 					items={items}
 				>
 					{items.map((item: any) => (

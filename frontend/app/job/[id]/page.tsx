@@ -100,7 +100,7 @@ export default function JobPage({ params }: any) {
 					</div>
 					<div>
 						<h3 className="text-xl font-semibold">Wynagrodzenie</h3>
-						<p>{job.salary}</p>
+						<p>{job.formattedSalary}</p>
 					</div>
 					<div>
 						<h3 className="text-xl font-semibold">Zakres obowiązków</h3>
