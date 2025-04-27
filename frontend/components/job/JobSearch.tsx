@@ -90,7 +90,11 @@ export default function JobSearch({
 			</div>
 			{filtersVisible && (
 				<div className="mt-4">
-					<JobFilter onFilter={handleFilter} />
+					<JobFilter
+						onFilter={handleFilter}
+						onClose={() => setFiltersVisible(false)}
+						activeFilters={activeFilters}
+					/>
 				</div>
 			)}
 		</div>

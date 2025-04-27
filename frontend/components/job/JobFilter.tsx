@@ -20,8 +20,12 @@ interface ActiveFilters {
 
 export default function JobFilter({
 	onFilter,
+	onClose,
+	activeFilters,
 }: {
 	onFilter: (filters: ActiveFilters) => void;
+	onClose: () => void;
+	activeFilters: ActiveFilters;
 }) {
 	const [filterOptions, setFilterOptions] = useState<FilterOptions>({
 		locations: [],
@@ -29,62 +33,46 @@ export default function JobFilter({
 		categories: [],
 	});
 
-	const [activeFilters, setActiveFilters] = useState<ActiveFilters>({
-		locations: [],
-		categories: [],
-		technologies: [],
-		workModes: [],
-		jobTypes: [],
-		specializations: [],
-		salaryRange: [0, 50000],
-	});
-
 	const handleFilterSelect = (filter: string, category: string) => {
-		setActiveFilters((prev) => {
-			const newFilters = { ...prev };
+		const newFilters = { ...activeFilters };
 
-			switch (category) {
-				case "Kategorie":
-					newFilters.categories = prev.categories.includes(filter)
-						? prev.categories.filter((f) => f !== filter)
-						: [...prev.categories, filter];
-					break;
-				case "Lokalizacja":
-					newFilters.locations = prev.locations.includes(filter)
-						? prev.locations.filter((f) => f !== filter)
-						: [...prev.locations, filter];
-					break;
-				case "Technologie":
-					newFilters.technologies = prev.technologies.includes(filter)
-						? prev.technologies.filter((f) => f !== filter)
-						: [...prev.technologies, filter];
-					break;
-				case "Tryb pracy":
-					newFilters.workModes = prev.workModes.includes(filter)
-						? prev.workModes.filter((f) => f !== filter)
-						: [...prev.workModes, filter];
-					break;
-				case "Wymiar zatrudnienia":
-					newFilters.jobTypes = prev.jobTypes.includes(filter)
-						? prev.jobTypes.filter((f) => f !== filter)
-						: [...prev.jobTypes, filter];
-					break;
-			}
-			return newFilters;
-		});
+		switch (category) {
+			case "Kategorie":
+				newFilters.categories = activeFilters.categories.includes(filter)
+					? activeFilters.categories.filter((f) => f !== filter)
+					: [...activeFilters.categories, filter];
+				break;
+			case "Lokalizacja":
+				newFilters.locations = activeFilters.locations.includes(filter)
+					? activeFilters.locations.filter((f) => f !== filter)
+					: [...activeFilters.locations, filter];
+				break;
+			case "Technologie":
+				newFilters.technologies = activeFilters.technologies.includes(filter)
+					? activeFilters.technologies.filter((f) => f !== filter)
+					: [...activeFilters.technologies, filter];
+				break;
+			case "Tryb pracy":
+				newFilters.workModes = activeFilters.workModes.includes(filter)
+					? activeFilters.workModes.filter((f) => f !== filter)
+					: [...activeFilters.workModes, filter];
+				break;
+			case "Wymiar zatrudnienia":
+				newFilters.jobTypes = activeFilters.jobTypes.includes(filter)
+					? activeFilters.jobTypes.filter((f) => f !== filter)
+					: [...activeFilters.jobTypes, filter];
+				break;
+		}
+		onFilter(newFilters);
 	};
 
 	const handleSalaryChange = (value: any) => {
 		if (Array.isArray(value) && value.length === 2) {
-			setActiveFilters((prev) => ({
-				...prev,
+			onFilter({
+				...activeFilters,
 				salaryRange: [value[0], value[1]] as [number, number],
-			}));
+			});
 		}
-	};
-
-	const applyFilters = () => {
-		onFilter(activeFilters);
 	};
 
 	useEffect(() => {
@@ -167,9 +155,6 @@ export default function JobFilter({
 					<span>{`${activeFilters.salaryRange[1]} PLN`}</span>
 				</div>
 			</div>
-			<Button color="primary" className="mt-4" onClick={applyFilters}>
-				Zastosuj filtry
-			</Button>
 		</div>
 	);
 }
