@@ -20,11 +20,9 @@ interface ActiveFilters {
 
 export default function JobFilter({
 	onFilter,
-	onClose,
 	activeFilters,
 }: {
 	onFilter: (filters: ActiveFilters) => void;
-	onClose: () => void;
 	activeFilters: ActiveFilters;
 }) {
 	const [filterOptions, setFilterOptions] = useState<FilterOptions>({

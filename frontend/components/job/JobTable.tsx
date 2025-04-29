@@ -24,7 +24,7 @@ import { BiSortAlt2 } from "react-icons/bi";
 import { TiSortAlphabetically } from "react-icons/ti";
 import { getCookie } from "cookies-next";
 
-const JobTable = ({ searchText, filters, enableSorting }: any) => {
+const JobTable = ({ searchText, filters }: any) => {
 	const [jobs, setJobs] = useState<any>(null);
 	const [favorites, setFavorites] = useState<string[]>([]);
 	const [page, setPage] = useState(1);

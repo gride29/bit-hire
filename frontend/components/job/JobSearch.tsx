@@ -1,8 +1,7 @@
-import React, { useState, useCallback } from "react";
+import React, { useState } from "react";
 import { Input, Button } from "@nextui-org/react";
 import { FaSearch, FaTimes, FaFilter } from "react-icons/fa";
 import JobFilter from "./JobFilter";
-import debounce from "lodash/debounce";
 
 interface ActiveFilters {
 	locations: string[];
@@ -42,13 +41,10 @@ export default function JobSearch({
 		return () => clearTimeout(timeoutId);
 	};
 
-	const handleFilter = useCallback(
-		(filters: ActiveFilters) => {
-			setActiveFilters(filters);
-			onSearch(inputText, filters);
-		},
-		[inputText, onSearch]
-	);
+	const handleFilter = (filters: ActiveFilters) => {
+		setActiveFilters(filters);
+		onSearch(inputText, filters);
+	};
 
 	const handleClear = () => {
 		const emptyFilters = {
@@ -90,11 +86,7 @@ export default function JobSearch({
 			</div>
 			{filtersVisible && (
 				<div className="mt-4">
-					<JobFilter
-						onFilter={handleFilter}
-						onClose={() => setFiltersVisible(false)}
-						activeFilters={activeFilters}
-					/>
+					<JobFilter onFilter={handleFilter} activeFilters={activeFilters} />
 				</div>
 			)}
 		</div>
