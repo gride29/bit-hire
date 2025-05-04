@@ -1,45 +1,49 @@
 import React from "react";
+import { dataTypes } from "@/app/submission/[id]/page";
 
-const TestCaseExample = () => {
+interface TestCaseExampleProps {
+	inputType: string;
+	outputType: string;
+}
+
+const TestCaseExample: React.FC<TestCaseExampleProps> = ({
+	inputType,
+	outputType,
+}) => {
+	const getExample = () => {
+		let inputExample = dataTypes.find((t) => t.value === inputType)?.example;
+		let outputExample = dataTypes.find((t) => t.value === outputType)?.example;
+
+		// Upewnij się, że stringi są w pojedynczych cudzysłowach
+		if (inputType === "string") {
+			inputExample = `"${inputExample?.replace(/^"|"$/g, "")}"`;
+		}
+		if (outputType === "string") {
+			outputExample = `"${outputExample?.replace(/^"|"$/g, "")}"`;
+		}
+
+		return `[
+  {
+    "input": ${inputExample},
+    "expectedOutput": ${outputExample}
+  },
+  {
+    "input": ${inputExample},
+    "expectedOutput": ${outputExample}
+  }
+]`;
+	};
+
 	return (
-		<div className="bg-gray-50 p-4 rounded-lg mb-4">
-			<h3 className="text-sm font-medium mb-2">Format danych testowych:</h3>
-			<div className="space-y-2">
-				<p className="text-sm text-gray-600">
-					Każdy przypadek testowy powinien zawierać:
-				</p>
-				<ul className="list-disc pl-5 text-sm text-gray-600">
-					<li>
-						<code>input</code>: dane wejściowe w formacie JSON (np. "[1,2,3]"
-						lub "\"text\"" lub "[1,2,3]")
-					</li>
-					<li>
-						<code>expectedOutput</code>: oczekiwany wynik w formacie JSON (np.
-						"6" lub "[1,2]" lub "true")
-					</li>
-				</ul>
-				<div className="mt-3">
-					<p className="text-sm font-medium">
-						Przykłady poprawnych przypadków testowych:
-					</p>
-					<pre className="bg-gray-100 p-2 rounded mt-1 text-sm">
-						{`[
-    {
-        "input": "[[1,2,3],[5,6,4]]",
-        "expectedOutput": "[7,0,8]"
-    },
-    {
-        "input": "\\"abcabcbb\\"",
-        "expectedOutput": "3"
-    },
-    {
-        "input": "[[1,2],[3,4]]",
-        "expectedOutput": "true"
-    }
-]`}
-					</pre>
-				</div>
+		<div className="space-y-2">
+			<h3 className="text-md font-semibold">Format przypadków testowych:</h3>
+			<div className="bg-gray-100 p-4 rounded-lg">
+				<pre className="text-sm whitespace-pre-wrap">{getExample()}</pre>
 			</div>
+			<p className="text-sm text-gray-600">
+				Typy danych: {dataTypes.find((t) => t.value === inputType)?.label} →{" "}
+				{dataTypes.find((t) => t.value === outputType)?.label}
+			</p>
 		</div>
 	);
 };

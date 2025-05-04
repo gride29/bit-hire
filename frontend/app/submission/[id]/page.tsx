@@ -45,6 +45,39 @@ import { Language } from "@/components/submission/LanguagesDropdown";
 import TestCaseExample from "@/components/task/TestCaseExample";
 import { validateTestCases } from "@/utils/testCaseValidator";
 
+export const dataTypes = [
+	{
+		value: "array",
+		label: "Tablica liczb całkowitych",
+		description: "np. [1, 2, 3] - tablica liczb całkowitych",
+		example: "[1, 2, 3]",
+	},
+	{
+		value: "string",
+		label: "Tekst",
+		description: 'np. "hello" - ciąg znaków',
+		example: '"hello"',
+	},
+	{
+		value: "number",
+		label: "Liczba",
+		description: "np. 42 - pojedyncza liczba całkowita",
+		example: "42",
+	},
+	{
+		value: "matrix",
+		label: "Macierz (tablica 2D)",
+		description: "np. [[1, 2], [3, 4]] - tablica dwuwymiarowa",
+		example: "[[1, 2], [3, 4]]",
+	},
+	{
+		value: "boolean",
+		label: "Boolean",
+		description: "true/false - wartość logiczna",
+		example: "true",
+	},
+];
+
 export default function SubmissionPage({ params }: any) {
 	const { id } = params;
 	const router = useRouter();
@@ -86,6 +119,8 @@ export default function SubmissionPage({ params }: any) {
 	const [editingTestCasesJson, setEditingTestCasesJson] = useState("");
 	const [editingTestCasesError, setEditingTestCasesError] = useState("");
 	const [editingFunctionName, setEditingFunctionName] = useState("");
+	const [newTaskInputType, setNewTaskInputType] = useState("array");
+	const [newTaskOutputType, setNewTaskOutputType] = useState("number");
 	const token = getCookie("authToken");
 	const username = getCookie("username");
 
@@ -291,68 +326,6 @@ export default function SubmissionPage({ params }: any) {
 		}
 	};
 
-	const handleCreateTask = async () => {
-		if (
-			!newTaskDescription ||
-			!newTaskCategory ||
-			!newTaskDifficulty ||
-			!newTestCases.length ||
-			!newTaskCodeScaffold ||
-			!newTaskFunctionName
-		) {
-			alert(
-				"Wypełnij wszystkie pola i dodaj co najmniej jeden przypadek testowy przed utworzeniem zadania."
-			);
-			return;
-		}
-
-		const newTask = {
-			description: newTaskDescription,
-			category: newTaskCategory,
-			difficulty: newTaskDifficulty,
-			codeScaffold: newTaskCodeScaffold,
-			functionName: newTaskFunctionName,
-			testCases: newTestCases,
-			author: username,
-			language: newTaskLanguage.id,
-		};
-
-		console.log("Task to be created:", newTask);
-
-		try {
-			setIsSubmitting(true);
-			const response = await axios.post(
-				`/v1/job-service/task/create`,
-				newTask,
-				{
-					headers: {
-						Authorization: `Bearer ${token}`,
-					},
-				}
-			);
-
-			const createdTask = response.data;
-
-			// Update the state to include the newly created task
-			setTasks((prevTasks: any) => [createdTask, ...prevTasks]);
-
-			// Clear the form inputs
-			setNewTaskDescription("");
-			setNewTaskCategory(categories[0]);
-			setNewTaskDifficulty(difficulties[0]);
-			setNewTaskCodeScaffold("");
-			setNewTaskFunctionName("");
-			setNewTestCases([]);
-
-			alert("Zadanie zostało pomyślnie utworzone.");
-		} catch (error) {
-			console.error("Error creating task:", error);
-			alert("Wystąpił błąd podczas tworzenia zadania.");
-		} finally {
-			setIsSubmitting(false);
-		}
-	};
-
 	const handleDeleteTask = async (taskId: string) => {
 		try {
 			const task = tasks.find((t: any) => t.id === taskId);
@@ -405,7 +378,9 @@ export default function SubmissionPage({ params }: any) {
 			functionName,
 			setEvaluationProcessing,
 			id,
-			timeLeft
+			timeLeft,
+			newTaskInputType,
+			newTaskOutputType
 		);
 		setEvaluationResults(results);
 		setResultsModalVisible(true);
@@ -477,14 +452,20 @@ export default function SubmissionPage({ params }: any) {
 	};
 
 	const handleAddTestCases = () => {
-		const validation = validateTestCases(testCasesJson);
-		if (!validation.isValid) {
-			setTestCasesError(validation.error || "Niepoprawne dane testowe");
-			return;
-		}
-
 		try {
 			const parsedTestCases = JSON.parse(testCasesJson);
+
+			const isValid = parsedTestCases.every((testCase: any) =>
+				validateTestCaseTypes(testCase, newTaskInputType, newTaskOutputType)
+			);
+
+			if (!isValid) {
+				setTestCasesError(
+					"Typy danych w przypadkach testowych nie zgadzają się z zadeklarowanymi typami zadania"
+				);
+				return;
+			}
+
 			setNewTestCases(parsedTestCases);
 			setTestCasesJson("");
 			setTestCasesError("");
@@ -601,9 +582,14 @@ export default function SubmissionPage({ params }: any) {
 					difficulty: newTaskDifficulty,
 					codeScaffold: newTaskCodeScaffold,
 					functionName: newTaskFunctionName,
-					testCases: newTestCases,
+					testCases: newTestCases.map((testCase: any) => ({
+						input: JSON.stringify(testCase.input),
+						expectedOutput: JSON.stringify(testCase.expectedOutput),
+					})),
 					author: username,
 					language: newTaskLanguage.id,
+					inputType: newTaskInputType,
+					outputType: newTaskOutputType,
 				},
 				{
 					headers: {
@@ -641,21 +627,65 @@ export default function SubmissionPage({ params }: any) {
 			);
 			return;
 		}
-		setEditingTask(task);
+
+		// Parse wartości z bazy do obiektów JavaScript
+		const formattedTestCases = task.testCases.map((testCase: any) => ({
+			input: JSON.parse(testCase.input),
+			expectedOutput: JSON.parse(testCase.expectedOutput),
+		}));
+
+		setEditingTask({
+			...task,
+			testCases: formattedTestCases,
+		});
 		setEditingFunctionName(task.functionName);
-		setEditingTestCasesJson(JSON.stringify(task.testCases, null, 2));
+		// Format z wcięciami dla lepszej czytelności
+		setEditingTestCasesJson(
+			JSON.stringify(
+				formattedTestCases,
+				(key, value) => {
+					if (
+						Array.isArray(value) &&
+						(key === "input" || key === "expectedOutput")
+					) {
+						if (value.length > 0 && Array.isArray(value[0])) {
+							// Dla tablic dwuwymiarowych
+							const formattedArray = value
+								.map((subArray) => `[${subArray.join(", ")}]`)
+								.join(", ");
+							return `[${formattedArray}]`;
+						} else {
+							// Dla zwykłych tablic jednowymiarowych
+							return value.length > 0 ? `[${value.join(", ")}]` : "[]";
+						}
+					}
+					return value;
+				},
+				2
+			)
+		);
 		setIsEditModalOpen(true);
 	};
 
 	const handleUpdateTestCases = () => {
-		const validation = validateTestCases(editingTestCasesJson);
-		if (!validation.isValid) {
-			setEditingTestCasesError(validation.error || "Niepoprawne dane testowe");
-			return;
-		}
-
 		try {
 			const parsedTestCases = JSON.parse(editingTestCasesJson);
+
+			const isValid = parsedTestCases.every((testCase: any) =>
+				validateTestCaseTypes(
+					testCase,
+					editingTask.inputType,
+					editingTask.outputType
+				)
+			);
+
+			if (!isValid) {
+				setEditingTestCasesError(
+					"Typy danych w przypadkach testowych nie zgadzają się z zadeklarowanymi typami zadania"
+				);
+				return;
+			}
+
 			setEditingTask({
 				...editingTask,
 				testCases: parsedTestCases,
@@ -674,21 +704,76 @@ export default function SubmissionPage({ params }: any) {
 			return;
 		}
 
-		// Walidacja przypadków testowych przed zapisem
-		const validation = validateTestCases(editingTestCasesJson);
-		if (!validation.isValid) {
-			alert(
-				"Niepoprawny format przypadków testowych. Popraw dane przed zapisem."
-			);
-			return;
-		}
-
 		try {
 			const testCases = JSON.parse(editingTestCasesJson);
 			if (testCases.length === 0) {
 				alert("Dodaj przynajmniej jeden przypadek testowy.");
 				return;
 			}
+
+			const isValid = testCases.every((testCase: any) =>
+				validateTestCaseTypes(
+					testCase,
+					editingTask.inputType,
+					editingTask.outputType
+				)
+			);
+
+			if (!isValid) {
+				alert(
+					"Typy danych w przypadkach testowych nie zgadzają się z zadeklarowanymi typami zadania"
+				);
+				return;
+			}
+
+			const formattedTestCases = testCases.map((testCase: any) => {
+				let input = testCase.input;
+				let output = testCase.expectedOutput;
+
+				switch (editingTask.inputType) {
+					case "string":
+						input =
+							typeof input === "string"
+								? `"${input.replace(/^"|"$/g, "")}"`
+								: `"${input}"`;
+						break;
+					case "array":
+					case "matrix":
+						input = typeof input === "string" ? input : JSON.stringify(input);
+						break;
+					case "boolean":
+						input = typeof input === "boolean" ? input.toString() : input;
+						break;
+					case "number":
+						input = input.toString();
+						break;
+				}
+
+				switch (editingTask.outputType) {
+					case "string":
+						output =
+							typeof output === "string"
+								? `"${output.replace(/^"|"$/g, "")}"`
+								: `"${output}"`;
+						break;
+					case "array":
+					case "matrix":
+						output =
+							typeof output === "string" ? output : JSON.stringify(output);
+						break;
+					case "boolean":
+						output = typeof output === "boolean" ? output.toString() : output;
+						break;
+					case "number":
+						output = output.toString();
+						break;
+				}
+
+				return {
+					input,
+					expectedOutput: output,
+				};
+			});
 
 			const updateRequest = {
 				id: editedTask.id,
@@ -697,8 +782,10 @@ export default function SubmissionPage({ params }: any) {
 				difficulty: editedTask.difficulty,
 				codeScaffold: editedTask.codeScaffold,
 				functionName: editingFunctionName,
-				testCases: testCases,
+				testCases: formattedTestCases,
 				language: editedTask.language,
+				inputType: editedTask.inputType,
+				outputType: editedTask.outputType,
 			};
 
 			console.log("Task to be updated:", updateRequest);
@@ -725,6 +812,97 @@ export default function SubmissionPage({ params }: any) {
 		} catch (error) {
 			console.error("Error updating task:", error);
 			alert("Wystąpił błąd podczas aktualizacji zadania.");
+		}
+	};
+
+	const validateTestCaseTypes = (
+		testCase: any,
+		inputType: string,
+		outputType: string
+	) => {
+		try {
+			let input = testCase.input;
+			let output = testCase.expectedOutput;
+
+			if (typeof input === "string" && input !== "true" && input !== "false") {
+				try {
+					input = JSON.parse(input);
+				} catch (e) {}
+			}
+			if (
+				typeof output === "string" &&
+				output !== "true" &&
+				output !== "false"
+			) {
+				try {
+					output = JSON.parse(output);
+				} catch (e) {}
+			}
+
+			switch (inputType) {
+				case "string":
+					if (typeof input !== "string")
+						throw new Error("Input must be a string");
+					testCase.input = `"${input.replace(/^"|"$/g, "")}"`;
+					break;
+				case "array":
+					if (!Array.isArray(input)) throw new Error("Input must be an array");
+					testCase.input = JSON.stringify(input);
+					break;
+				case "number":
+					if (typeof input !== "number")
+						throw new Error("Input must be a number");
+					testCase.input = input.toString();
+					break;
+				case "matrix":
+					if (!Array.isArray(input) || !input.every(Array.isArray))
+						throw new Error("Input must be a 2D array");
+					testCase.input = JSON.stringify(input);
+					break;
+				case "boolean":
+					if (typeof input === "string") {
+						input = input === "true";
+					}
+					if (typeof input !== "boolean")
+						throw new Error("Input must be a boolean");
+					testCase.input = input.toString();
+					break;
+			}
+
+			switch (outputType) {
+				case "string":
+					if (typeof output !== "string")
+						throw new Error("Output must be a string");
+					testCase.expectedOutput = `"${output.replace(/^"|"$/g, "")}"`;
+					break;
+				case "array":
+					if (!Array.isArray(output))
+						throw new Error("Output must be an array");
+					testCase.expectedOutput = JSON.stringify(output);
+					break;
+				case "number":
+					if (typeof output !== "number")
+						throw new Error("Output must be a number");
+					testCase.expectedOutput = output.toString();
+					break;
+				case "matrix":
+					if (!Array.isArray(output) || !output.every(Array.isArray))
+						throw new Error("Output must be a 2D array");
+					testCase.expectedOutput = JSON.stringify(output);
+					break;
+				case "boolean":
+					if (typeof output === "string") {
+						output = output === "true";
+					}
+					if (typeof output !== "boolean")
+						throw new Error("Output must be a boolean");
+					testCase.expectedOutput = output.toString();
+					break;
+			}
+
+			return true;
+		} catch (error) {
+			return false;
 		}
 	};
 
@@ -967,71 +1145,157 @@ export default function SubmissionPage({ params }: any) {
 										</div>
 									</div>
 
-									<div className="space-y-4">
-										<TestCaseExample />
-										<Textarea
-											label="Przypadki testowe (format JSON)"
-											placeholder="Wprowadź przypadki testowe w formacie JSON..."
-											value={testCasesJson}
-											onChange={(e) => setTestCasesJson(e.target.value)}
-											rows={8}
-										/>
-										{testCasesError && (
-											<p className="text-red-500 text-sm">{testCasesError}</p>
-										)}
-										<Button
-											color="primary"
-											onClick={handleAddTestCases}
-											className="mt-2 w-full"
-										>
-											Dodaj przypadki testowe
-										</Button>
-
-										{/* Wyświetlanie dodanych przypadków testowych */}
-										{newTestCases.length > 0 && (
-											<div className="mt-4">
-												<h3 className="text-lg font-semibold mb-2">
-													Dodane przypadki testowe:
-												</h3>
-												<div className="space-y-2">
-													{newTestCases.map((testCase: any, index: any) => (
-														<div
-															key={index}
-															className="p-3 bg-gray-50 rounded-lg flex justify-between items-start"
-														>
-															<div>
-																<p className="text-sm">
-																	<span className="font-medium">
-																		Dane wejściowe:
-																	</span>{" "}
-																	{testCase.input}
-																</p>
-																<p className="text-sm">
-																	<span className="font-medium">
-																		Oczekiwany wynik:
-																	</span>{" "}
-																	{testCase.expectedOutput}
-																</p>
-															</div>
-															<Button
-																color="danger"
-																size="sm"
-																onClick={() =>
-																	setNewTestCases(
-																		newTestCases.filter(
-																			(_: any, i: any) => i !== index
-																		)
-																	)
-																}
-															>
-																Usuń
-															</Button>
-														</div>
+									<div className="space-y-6">
+										<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+											<div className="space-y-2">
+												<Select
+													label="Typ danych wejściowych"
+													value={newTaskInputType}
+													defaultSelectedKeys={["array"]}
+													onChange={(e) => setNewTaskInputType(e.target.value)}
+												>
+													{dataTypes.map((type) => (
+														<SelectItem key={type.value} value={type.value}>
+															{type.label}
+														</SelectItem>
 													))}
+												</Select>
+												<div className="text-sm text-gray-600 mt-1">
+													{
+														dataTypes.find((t) => t.value === newTaskInputType)
+															?.description
+													}
 												</div>
 											</div>
-										)}
+
+											<div className="space-y-2">
+												<Select
+													label="Typ danych wyjściowych"
+													value={newTaskOutputType}
+													defaultSelectedKeys={["number"]}
+													onChange={(e) => setNewTaskOutputType(e.target.value)}
+												>
+													{dataTypes.map((type) => (
+														<SelectItem key={type.value} value={type.value}>
+															{type.label}
+														</SelectItem>
+													))}
+												</Select>
+												<div className="text-sm text-gray-600 mt-1">
+													{
+														dataTypes.find((t) => t.value === newTaskOutputType)
+															?.description
+													}
+												</div>
+											</div>
+										</div>
+
+										<Card className="p-4 bg-gray-50">
+											<h4 className="text-md font-semibold mb-2">
+												Przykład formatu danych:
+											</h4>
+											<div className="space-y-2">
+												<p className="text-sm">
+													<span className="font-medium">
+														Wejście (
+														{
+															dataTypes.find(
+																(t) => t.value === newTaskInputType
+															)?.label
+														}
+														):
+													</span>{" "}
+													{
+														dataTypes.find((t) => t.value === newTaskInputType)
+															?.example
+													}
+												</p>
+												<p className="text-sm">
+													<span className="font-medium">
+														Wyjście (
+														{
+															dataTypes.find(
+																(t) => t.value === newTaskOutputType
+															)?.label
+														}
+														):
+													</span>{" "}
+													{
+														dataTypes.find((t) => t.value === newTaskOutputType)
+															?.example
+													}
+												</p>
+											</div>
+										</Card>
+
+										<TestCaseExample
+											inputType={newTaskInputType}
+											outputType={newTaskOutputType}
+										/>
 									</div>
+
+									<Textarea
+										label="Przypadki testowe (format JSON)"
+										placeholder="Wprowadź przypadki testowe w formacie JSON..."
+										value={testCasesJson}
+										onChange={(e) => setTestCasesJson(e.target.value)}
+										rows={8}
+									/>
+									{testCasesError && (
+										<p className="text-red-500 text-sm">{testCasesError}</p>
+									)}
+									<Button
+										color="primary"
+										onClick={handleAddTestCases}
+										className="mt-2 w-full"
+									>
+										Dodaj przypadki testowe
+									</Button>
+
+									{/* Wyświetlanie dodanych przypadków testowych */}
+									{newTestCases.length > 0 && (
+										<div className="mt-4">
+											<h3 className="text-lg font-semibold mb-2">
+												Dodane przypadki testowe:
+											</h3>
+											<div className="space-y-2">
+												{newTestCases.map((testCase: any, index: any) => (
+													<div
+														key={index}
+														className="p-3 bg-gray-50 rounded-lg flex justify-between items-start"
+													>
+														<div>
+															<p className="text-sm">
+																<span className="font-medium">
+																	Dane wejściowe:
+																</span>{" "}
+																{testCase.input}
+															</p>
+															<p className="text-sm">
+																<span className="font-medium">
+																	Oczekiwany wynik:
+																</span>{" "}
+																{testCase.expectedOutput}
+															</p>
+														</div>
+														<Button
+															color="danger"
+															size="sm"
+															onClick={() =>
+																setNewTestCases(
+																	newTestCases.filter(
+																		(_: any, i: any) => i !== index
+																	)
+																)
+															}
+														>
+															Usuń
+														</Button>
+													</div>
+												))}
+											</div>
+										</div>
+									)}
 
 									<Button
 										onClick={handleSubmit}
@@ -1140,7 +1404,9 @@ export default function SubmissionPage({ params }: any) {
 															testCases,
 															functionName,
 															setProcessing,
-															setOutputDetails
+															setOutputDetails,
+															newTaskInputType,
+															newTaskOutputType
 														)
 													}
 													disabled={!code}
@@ -1312,55 +1578,179 @@ export default function SubmissionPage({ params }: any) {
 								<div className="space-y-4">
 									<h3 className="text-lg font-semibold">Przypadki testowe</h3>
 									<div className="space-y-4">
-										<Textarea
-											label="Przypadki testowe (format JSON)"
-											value={editingTestCasesJson}
-											onChange={(e) => setEditingTestCasesJson(e.target.value)}
-											rows={8}
-										/>
-										{editingTestCasesError && (
-											<p className="text-red-500 text-sm">
-												{editingTestCasesError}
-											</p>
-										)}
-										<Button
-											color="primary"
-											className="w-full"
-											onPress={handleUpdateTestCases}
-										>
-											Aktualizuj przypadki testowe
-										</Button>
-									</div>
-									{editingTask.testCases.length > 0 && (
-										<div className="mt-4">
-											<h4 className="text-md font-semibold mb-2">
-												Aktualne przypadki testowe:
-											</h4>
-											<div className="space-y-2">
-												{editingTask.testCases.map(
-													(testCase: any, index: number) => (
-														<div
-															key={index}
-															className="p-3 bg-gray-50 rounded-lg"
-														>
-															<p className="text-sm">
-																<span className="font-medium">
-																	Dane wejściowe:
-																</span>{" "}
-																{testCase.input}
-															</p>
-															<p className="text-sm">
-																<span className="font-medium">
-																	Oczekiwany wynik:
-																</span>{" "}
-																{testCase.expectedOutput}
-															</p>
-														</div>
-													)
-												)}
+										<div className="grid grid-cols-2 gap-4">
+											<Select
+												label="Typ danych wejściowych"
+												selectedKeys={[editingTask.inputType]}
+												onChange={(e) =>
+													setEditingTask({
+														...editingTask,
+														inputType: e.target.value,
+													})
+												}
+											>
+												{dataTypes.map((type) => (
+													<SelectItem key={type.value} value={type.value}>
+														{type.label}
+													</SelectItem>
+												))}
+											</Select>
+											<Select
+												label="Typ danych wyjściowych"
+												selectedKeys={[editingTask.outputType]}
+												onChange={(e) =>
+													setEditingTask({
+														...editingTask,
+														outputType: e.target.value,
+													})
+												}
+											>
+												{dataTypes.map((type) => (
+													<SelectItem key={type.value} value={type.value}>
+														{type.label}
+													</SelectItem>
+												))}
+											</Select>
+										</div>
+										<div className="grid grid-cols-2 gap-4">
+											<div className="text-sm text-gray-600">
+												{
+													dataTypes.find(
+														(t) => t.value === editingTask.inputType
+													)?.description
+												}
+											</div>
+											<div className="text-sm text-gray-600">
+												{
+													dataTypes.find(
+														(t) => t.value === editingTask.outputType
+													)?.description
+												}
 											</div>
 										</div>
+									</div>
+									<Textarea
+										label="Przypadki testowe (format JSON)"
+										value={editingTestCasesJson}
+										onChange={(e) => setEditingTestCasesJson(e.target.value)}
+										rows={8}
+									/>
+									{editingTestCasesError && (
+										<p className="text-red-500 text-sm">
+											{editingTestCasesError}
+										</p>
 									)}
+									<Button
+										color="primary"
+										className="w-full"
+										onPress={handleUpdateTestCases}
+									>
+										Aktualizuj przypadki testowe
+									</Button>
+
+									{/* Wyświetlanie aktualnych przypadków testowych */}
+									{editingTask.testCases &&
+										editingTask.testCases.length > 0 && (
+											<div className="mt-4">
+												<h4 className="text-lg font-semibold mb-2">
+													Aktualne przypadki testowe:
+												</h4>
+												<div className="space-y-2">
+													{editingTask.testCases.map(
+														(testCase: any, index: number) => {
+															// Parsujemy dane przed wyświetleniem
+															const displayInput =
+																typeof testCase.input === "string"
+																	? testCase.input === "true" ||
+																	  testCase.input === "false"
+																		? testCase.input === "true"
+																		: testCase.input.startsWith("[") ||
+																		  testCase.input.startsWith("{")
+																		? JSON.parse(testCase.input)
+																		: testCase.input.replace(/^"|"$/g, "")
+																	: testCase.input;
+
+															const displayOutput =
+																typeof testCase.expectedOutput === "string"
+																	? testCase.expectedOutput === "true" ||
+																	  testCase.expectedOutput === "false"
+																		? testCase.expectedOutput === "true"
+																		: testCase.expectedOutput.startsWith("[") ||
+																		  testCase.expectedOutput.startsWith("{")
+																		? JSON.parse(testCase.expectedOutput)
+																		: testCase.expectedOutput.replace(
+																				/^"|"$/g,
+																				""
+																		  )
+																	: testCase.expectedOutput;
+
+															return (
+																<div
+																	key={index}
+																	className="p-3 bg-gray-50 rounded-lg flex justify-between items-start"
+																>
+																	<div>
+																		<p className="text-sm">
+																			<span className="font-medium">
+																				Dane wejściowe:{" "}
+																			</span>
+																			{typeof displayInput === "boolean"
+																				? displayInput.toString()
+																				: Array.isArray(displayInput)
+																				? JSON.stringify(displayInput)
+																				: displayInput}
+																		</p>
+																		<p className="text-sm">
+																			<span className="font-medium">
+																				Oczekiwany wynik:{" "}
+																			</span>
+																			{typeof displayOutput === "boolean"
+																				? displayOutput.toString()
+																				: Array.isArray(displayOutput)
+																				? JSON.stringify(displayOutput)
+																				: displayOutput}
+																		</p>
+																	</div>
+																	<Button
+																		color="danger"
+																		size="sm"
+																		onClick={() => {
+																			const newTestCases = [
+																				...editingTask.testCases,
+																			];
+																			newTestCases.splice(index, 1);
+																			setEditingTask({
+																				...editingTask,
+																				testCases: newTestCases,
+																			});
+																			setEditingTestCasesJson(
+																				JSON.stringify(
+																					newTestCases,
+																					(key, value) => {
+																						if (
+																							Array.isArray(value) &&
+																							key === "input"
+																						) {
+																							return value.length > 0
+																								? `[${value.join(", ")}]`
+																								: "[]";
+																						}
+																						return value;
+																					},
+																					2
+																				)
+																			);
+																		}}
+																	>
+																		Usuń
+																	</Button>
+																</div>
+															);
+														}
+													)}
+												</div>
+											</div>
+										)}
 								</div>
 							</div>
 						)}

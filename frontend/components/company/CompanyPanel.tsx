@@ -193,6 +193,7 @@ const CompanyPanel = () => {
 						jobTitle: jobDetails.position,
 						companyName: jobDetails.companyName,
 						salary: jobDetails.salary,
+						formattedSalary: jobDetails.formattedSalary,
 					};
 				})
 			);
@@ -678,7 +679,6 @@ const CompanyPanel = () => {
 							<TableHeader>
 								<TableColumn>Stanowisko</TableColumn>
 								<TableColumn>Firma</TableColumn>
-								<TableColumn>Wynagrodzenie</TableColumn>
 								<TableColumn>Imię</TableColumn>
 								<TableColumn>Nazwisko</TableColumn>
 								<TableColumn>Email</TableColumn>
@@ -695,7 +695,6 @@ const CompanyPanel = () => {
 									>
 										<TableCell>{submission.jobTitle}</TableCell>
 										<TableCell>{submission.companyName}</TableCell>
-										<TableCell>{submission.formattedSalary}</TableCell>
 										<TableCell>{submission.name}</TableCell>
 										<TableCell>{submission.surname}</TableCell>
 										<TableCell>{submission.email}</TableCell>

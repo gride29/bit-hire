@@ -41,4 +41,7 @@ public class Task extends BaseEntity {
     private List<Submission> submissions;
 
     private String language;
+
+    private String inputType;
+    private String outputType;
 }

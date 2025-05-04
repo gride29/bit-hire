@@ -15,4 +15,6 @@ public class TaskDto {
     private List<TestCaseDto> testCases;
     private String author;
     private String language;
+    private String inputType;
+    private String outputType;
 }

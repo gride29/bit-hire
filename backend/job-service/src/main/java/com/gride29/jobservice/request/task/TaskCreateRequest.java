@@ -13,4 +13,6 @@ public class TaskCreateRequest {
     private List<TestCaseRequest> testCases;
     private String author;
     private String language;
+    private String inputType;
+    private String outputType;
 }

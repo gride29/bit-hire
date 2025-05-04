@@ -14,4 +14,6 @@ public class TaskUpdateRequest {
     private String functionName;
     private List<TestCaseRequest> testCases;
     private String language;
+    private String inputType;
+    private String outputType;
 }

@@ -1,12 +1,83 @@
 import axios from "axios";
 import { getCookie } from "cookies-next";
 
+// Nowa funkcja pomocnicza do formatowania inputu
+const formatInput = (input: string | any[], type: string) => {
+	// If input is already an array and type is array, return it directly
+	if (Array.isArray(input)) {
+		return input;
+	}
+
+	switch (type) {
+		case "array":
+			try {
+				// For array type, just return the input as is if it's already in array format
+				// This will handle inputs like "[1,8,6,2,5,4,8,3,7]"
+				return input;
+			} catch {
+				return input;
+			}
+		case "string":
+			return `"${input}"`;
+		case "number":
+			return input.toString();
+		case "matrix":
+			try {
+				const parsedInput =
+					typeof input === "string" ? JSON.parse(input) : input;
+				return parsedInput;
+			} catch {
+				return input;
+			}
+		default:
+			return input;
+	}
+};
+
+// Nowa funkcja do formatowania outputu
+const formatOutput = (output: string, type: string) => {
+	let parsedOutput;
+	try {
+		// Usuń whitespace i newlines z outputu
+		const cleanOutput = output.trim();
+		parsedOutput = JSON.parse(cleanOutput);
+	} catch {
+		parsedOutput = output.trim();
+	}
+
+	switch (type) {
+		case "array":
+			// Konwertuj output do standardowego formatu JSON array
+			return Array.isArray(parsedOutput)
+				? JSON.stringify(parsedOutput)
+				: `[${parsedOutput}]`;
+		case "string":
+			return parsedOutput.toString();
+		case "number":
+			return Number(parsedOutput).toString();
+		case "boolean":
+			return parsedOutput.toString().toLowerCase();
+		case "matrix":
+			// Upewnij się, że macierz jest w poprawnym formacie JSON
+			return Array.isArray(parsedOutput)
+				? JSON.stringify(parsedOutput)
+				: parsedOutput;
+		default:
+			return parsedOutput.toString();
+	}
+};
+
+// Zmodyfikowana funkcja getLanguageOutputStatement aby obsługiwać różne typy outputu
 const getLanguageOutputStatement = (
 	language: any,
 	code: string,
 	functionName: string,
-	input: string
+	input: string,
+	inputType: string,
+	outputType: string
 ) => {
+	const formattedInput = formatInput(input, inputType);
+
 	switch (language.id) {
 		case 62: // Java
 			return `class Solution {
@@ -16,17 +87,26 @@ const getLanguageOutputStatement = (
 					class Main {
 						public static void main(String[] args) {
         					Solution solution = new Solution();
-        					int[] input = {${input.slice(1, -1)}};
-        					System.out.println(solution.${functionName}(input));
+        					${getJavaInputSetup(inputType, formattedInput)}
+        					${getJavaOutputStatement(functionName, outputType)}
     					}
 					}`;
 		case 71: // Python
-			return `${code}\nprint(${functionName}(${input}))`;
+			return `${code}\n${getPythonOutputStatement(
+				functionName,
+				formattedInput,
+				outputType
+			)}`;
 		case 63: // JavaScript
-			return `${code}\nconsole.log(${functionName}(${input}))`;
+			return `${code}\n${getJavaScriptOutputStatement(
+				functionName,
+				formattedInput,
+				outputType
+			)}`;
 		case 54: // C++
 			return `#include <iostream>
 					#include <vector>
+					#include <string>
 					#include <algorithm>
 					using namespace std;
 
@@ -37,12 +117,159 @@ const getLanguageOutputStatement = (
 
 					int main() {
 						Solution solution;
-						vector<int> input{${input.slice(1, -1)}};
-						cout << solution.${functionName}(input) << endl;
+						${getCppInputSetup(inputType, formattedInput)}
+						${getCppOutputStatement(functionName, outputType)}
 						return 0;
 					}`;
 		default:
-			return `${code}\nconsole.log(${functionName}(${input}))`;
+			return `${code}\n${getJavaScriptOutputStatement(
+				functionName,
+				formattedInput,
+				outputType
+			)}`;
+	}
+};
+
+// Funkcje pomocnicze dla różnych języków i typów outputu
+const getJavaOutputStatement = (functionName: string, outputType: string) => {
+	switch (outputType) {
+		case "array":
+			return `System.out.println(Arrays.toString(solution.${functionName}(input)));`;
+		case "matrix":
+			return `System.out.println(Arrays.deepToString(solution.${functionName}(input)));`;
+		default:
+			return `System.out.println(solution.${functionName}(input));`;
+	}
+};
+
+const getPythonOutputStatement = (
+	functionName: string,
+	input: string,
+	outputType: string
+) => {
+	switch (outputType) {
+		case "array":
+		case "matrix":
+			return `import json\nprint(json.dumps(${functionName}(${input})))`;
+		default:
+			return `print(${functionName}(${input}))`;
+	}
+};
+
+const getJavaScriptOutputStatement = (
+	functionName: string,
+	input: string,
+	outputType: string
+) => {
+	switch (outputType) {
+		case "array":
+		case "matrix":
+			return `console.log(JSON.stringify(${functionName}(${input})))`;
+		case "number":
+			// For number output, we don't need JSON.stringify
+			return `console.log(${functionName}(${input}))`;
+		default:
+			return `console.log(${functionName}(${input}))`;
+	}
+};
+
+const getCppOutputStatement = (functionName: string, outputType: string) => {
+	switch (outputType) {
+		case "array":
+			return `
+				auto result = solution.${functionName}(input);
+				cout << "[";
+				for(int i = 0; i < result.size(); i++) {
+					cout << result[i];
+					if(i < result.size()-1) cout << ",";
+				}
+				cout << "]" << endl;`;
+		case "matrix":
+			return `
+				auto result = solution.${functionName}(input);
+				cout << "[";
+				for(int i = 0; i < result.size(); i++) {
+					cout << "[";
+					for(int j = 0; j < result[i].size(); j++) {
+						cout << result[i][j];
+						if(j < result[i].size()-1) cout << ",";
+					}
+					cout << "]";
+					if(i < result.size()-1) cout << ",";
+				}
+				cout << "]" << endl;`;
+		default:
+			return `cout << solution.${functionName}(input) << endl;`;
+	}
+};
+
+// Funkcje pomocnicze dla różnych języków
+const getJavaInputSetup = (type: string, input: string | any[]) => {
+	switch (type) {
+		case "array":
+			// If input is already an array, convert it to string and remove brackets
+			if (Array.isArray(input)) {
+				return `int[] input = {${input.join(",")}};`;
+			}
+			// If input is a string, remove brackets and any quotes
+			const cleanInput = input.toString().replace(/[\[\]'"]/g, "");
+			return `int[] input = {${cleanInput}};`;
+		case "string":
+			return `String input = ${input};`;
+		case "number":
+			return `int input = ${input};`;
+		case "matrix":
+			try {
+				const parsedInput = Array.isArray(input) ? input : JSON.parse(input);
+				if (Array.isArray(parsedInput)) {
+					const rows = parsedInput.map((row) => `{${row.join(",")}}`).join(",");
+					return `int[][] input = {${rows}};`;
+				}
+			} catch {
+				return input;
+			}
+			break;
+		default:
+			return `var input = ${input};`;
+	}
+};
+
+const getJavaMethodParam = (type: string) => {
+	switch (type) {
+		case "array":
+		case "matrix":
+		case "string":
+		case "number":
+			return "input";
+		default:
+			return "input";
+	}
+};
+
+const getCppInputSetup = (type: string, input: string) => {
+	switch (type) {
+		case "array":
+			return `vector<int> input{${input.slice(1, -1)}};`;
+		case "string":
+			return `string input = ${input};`;
+		case "number":
+			return `int input = ${input};`;
+		case "matrix":
+			return `vector<vector<int>> input = ${input};`;
+		default:
+			return `auto input = ${input};`;
+	}
+};
+
+const getCppMethodParam = (type: string) => {
+	switch (type) {
+		case "array":
+		case "matrix":
+		case "string":
+		case "number":
+			return "input";
+		default:
+			return "input";
 	}
 };
 
@@ -52,10 +279,14 @@ export const handleCompile = (
 	testCases: any,
 	functionName: string,
 	setProcessing: any,
-	setOutputDetails: any
+	setOutputDetails: any,
+	inputType: string,
+	outputType: string
 ) => {
 	if (!testCases && !functionName) return;
 	setProcessing(true);
+
+	console.log(inputType, outputType);
 
 	const formData = {
 		language_id: language.id,
@@ -64,7 +295,9 @@ export const handleCompile = (
 				language,
 				code,
 				functionName,
-				testCases[0].input
+				testCases[0].input,
+				inputType,
+				outputType
 			)
 		),
 	};
@@ -136,7 +369,9 @@ export const handleEvaluate = async (
 	functionName: string,
 	setEvaluationProcessing: any,
 	submissionId: any,
-	timeLeft: number
+	timeLeft: number,
+	inputType: string,
+	outputType: string
 ) => {
 	if (!testCases && !functionName) return;
 	setEvaluationProcessing(true);
@@ -144,7 +379,14 @@ export const handleEvaluate = async (
 	const submissions = testCases.map((testCase: any) => ({
 		language_id: language.id,
 		source_code: btoa(
-			getLanguageOutputStatement(language, code, functionName, testCase.input)
+			getLanguageOutputStatement(
+				language,
+				code,
+				functionName,
+				testCase.input,
+				inputType,
+				outputType
+			)
 		),
 	}));
 
@@ -215,13 +457,22 @@ export const checkBatchStatus = async (
 		const results = response?.data.submissions.map(
 			(submission: any, index: any) => {
 				const output = submission.stdout ? atob(submission.stdout) : "";
-				const isCorrect =
-					output.trim() === testCasesLocal[index].expectedOutput.trim();
+				const formattedOutput = formatOutput(
+					output,
+					testCasesLocal[index].outputType
+				);
+				const formattedExpectedOutput = formatOutput(
+					testCasesLocal[index].expectedOutput,
+					testCasesLocal[index].outputType
+				);
+
+				const isCorrect = formattedOutput === formattedExpectedOutput;
+
 				return {
 					statusId: submission.status_id,
 					isCorrect,
-					output,
-					expectedOutput: testCasesLocal[index].expectedOutput,
+					output: formattedOutput,
+					expectedOutput: formattedExpectedOutput,
 				};
 			}
 		);

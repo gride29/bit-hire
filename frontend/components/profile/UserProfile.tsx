@@ -137,6 +137,7 @@ const UserProfile = () => {
 						jobTitle: jobDetails.position,
 						companyName: jobDetails.companyName,
 						salary: jobDetails.salary,
+						formattedSalary: jobDetails.formattedSalary,
 					};
 				})
 			);
