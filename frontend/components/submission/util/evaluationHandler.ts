@@ -18,7 +18,8 @@ const formatInput = (input: string | any[], type: string) => {
 				return input;
 			}
 		case "string":
-			return `"${input}"`;
+			// Usuń wszystkie cudzysłowy i zwróć czysty string
+			return input.toString().replace(/^"|"$/g, "");
 		case "number":
 			return input.toString();
 		case "matrix":
@@ -80,21 +81,24 @@ const getLanguageOutputStatement = (
 
 	switch (language.id) {
 		case 62: // Java
-			return `class Solution {
-    					${code}
-					}
+			return `import java.util.*;
 
-					class Main {
-						public static void main(String[] args) {
-        					Solution solution = new Solution();
-        					${getJavaInputSetup(inputType, formattedInput)}
-        					${getJavaOutputStatement(functionName, outputType)}
-    					}
-					}`;
+				class Solution {
+					${code}
+				}
+
+				class Main {
+					public static void main(String[] args) {
+						Solution solution = new Solution();
+						${getJavaInputSetup(inputType, formattedInput)}
+						${getJavaOutputStatement(functionName, outputType)}
+					}
+				}`;
 		case 71: // Python
 			return `${code}\n${getPythonOutputStatement(
 				functionName,
 				formattedInput,
+				inputType,
 				outputType
 			)}`;
 		case 63: // JavaScript
@@ -142,17 +146,41 @@ const getJavaOutputStatement = (functionName: string, outputType: string) => {
 	}
 };
 
+const getPythonInputSetup = (inputType: string, input: any) => {
+	switch (inputType) {
+		case "string":
+			return `"${input}"`;
+		case "array":
+			return `[${input}]`;
+		case "matrix":
+			return JSON.stringify(input).replace(/\[/g, "[").replace(/\]/g, "]");
+		case "boolean":
+			return (
+				input.toString().charAt(0).toUpperCase() + input.toString().slice(1)
+			);
+		case "number":
+			return input;
+		default:
+			return input;
+	}
+};
+
 const getPythonOutputStatement = (
 	functionName: string,
 	input: string,
+	inputType: string,
 	outputType: string
 ) => {
+	const formattedInput = getPythonInputSetup(inputType, input);
+
 	switch (outputType) {
+		case "boolean":
+			return `print(str(${functionName}(${formattedInput})).lower())`;
 		case "array":
 		case "matrix":
-			return `import json\nprint(json.dumps(${functionName}(${input})))`;
+			return `import json\nprint(json.dumps(${functionName}(${formattedInput})))`;
 		default:
-			return `print(${functionName}(${input}))`;
+			return `print(${functionName}(${formattedInput}))`;
 	}
 };
 
@@ -166,7 +194,6 @@ const getJavaScriptOutputStatement = (
 		case "matrix":
 			return `console.log(JSON.stringify(${functionName}(${input})))`;
 		case "number":
-			// For number output, we don't need JSON.stringify
 			return `console.log(${functionName}(${input}))`;
 		default:
 			return `console.log(${functionName}(${input}))`;
@@ -215,7 +242,8 @@ const getJavaInputSetup = (type: string, input: string | any[]) => {
 			const cleanInput = input.toString().replace(/[\[\]'"]/g, "");
 			return `int[] input = {${cleanInput}};`;
 		case "string":
-			return `String input = ${input};`;
+			// Zakładamy, że input jest już czystym stringiem bez cudzysłowów
+			return `String input = "${input}";`;
 		case "number":
 			return `int input = ${input};`;
 		case "matrix":

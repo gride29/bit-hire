@@ -2,6 +2,7 @@ interface ParsedFunction {
 	name: string;
 	params: string[];
 	body: string;
+	returnType: string;
 }
 
 export function parseFunction(code: string, language: string): ParsedFunction {
@@ -12,6 +13,7 @@ export function parseFunction(code: string, language: string): ParsedFunction {
 				name: "",
 				params: [],
 				body: "",
+				returnType: "",
 			};
 		}
 
@@ -28,6 +30,7 @@ export function parseFunction(code: string, language: string): ParsedFunction {
 		let functionMatch = null;
 		let functionName = "";
 		let params: string[] = [];
+		let returnType = "";
 
 		switch (language.toLowerCase()) {
 			case "python":
@@ -38,8 +41,16 @@ export function parseFunction(code: string, language: string): ParsedFunction {
 
 			case "java":
 				functionMatch = cleanCode.match(
-					/(?:public|private|protected)?\s+(?:static\s+)?[a-zA-Z_][a-zA-Z0-9_<>]*\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\((.*?)\)/
+					/(?:public|private|protected)?\s+(?:static\s+)?([a-zA-Z_][a-zA-Z0-9_<>]*(?:\[\])*)\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\((.*?)\)/
 				);
+				if (functionMatch) {
+					returnType = functionMatch[1];
+					functionName = functionMatch[2];
+					params = (functionMatch[3] || "")
+						.split(",")
+						.map((p) => p.trim())
+						.filter((p) => p);
+				}
 				break;
 
 			case "c++":
@@ -62,11 +73,14 @@ export function parseFunction(code: string, language: string): ParsedFunction {
 		}
 
 		if (functionMatch) {
-			functionName = functionMatch[1];
-			params = (functionMatch[2] || "")
-				.split(",")
-				.map((p) => p.trim())
-				.filter((p) => p);
+			if (language.toLowerCase() !== "java") {
+				functionName = functionMatch[1];
+				params = (functionMatch[2] || "")
+					.split(",")
+					.map((p) => p.trim())
+					.filter((p) => p);
+				returnType = functionName;
+			}
 		}
 
 		// Jeśli nie znaleziono nazwy funkcji, ale kod nie jest pusty,
@@ -76,6 +90,7 @@ export function parseFunction(code: string, language: string): ParsedFunction {
 				name: "",
 				params: [],
 				body: cleanCode,
+				returnType: "",
 			};
 		}
 
@@ -83,12 +98,14 @@ export function parseFunction(code: string, language: string): ParsedFunction {
 			name: functionName,
 			params: params,
 			body: cleanCode,
+			returnType: returnType,
 		};
 	} catch (error) {
 		return {
 			name: "",
 			params: [],
 			body: "",
+			returnType: "",
 		};
 	}
 }

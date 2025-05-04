@@ -121,6 +121,8 @@ export default function SubmissionPage({ params }: any) {
 	const [editingFunctionName, setEditingFunctionName] = useState("");
 	const [newTaskInputType, setNewTaskInputType] = useState("array");
 	const [newTaskOutputType, setNewTaskOutputType] = useState("number");
+	const [taskInputType, setTaskInputType] = useState("");
+	const [taskOutputType, setTaskOutputType] = useState("");
 	const token = getCookie("authToken");
 	const username = getCookie("username");
 
@@ -204,6 +206,8 @@ export default function SubmissionPage({ params }: any) {
 			setCode(response.data.codeScaffold);
 			setTestCases(response.data.testCases);
 			setFunctionName(response.data.functionName);
+			setTaskInputType(response.data.inputType);
+			setTaskOutputType(response.data.outputType);
 			const taskLanguage = languageOptions.find(
 				(lang) => lang.id === parseInt(response.data.language)
 			);
@@ -379,8 +383,8 @@ export default function SubmissionPage({ params }: any) {
 			setEvaluationProcessing,
 			id,
 			timeLeft,
-			newTaskInputType,
-			newTaskOutputType
+			taskInputType,
+			taskOutputType
 		);
 		setEvaluationResults(results);
 		setResultsModalVisible(true);
@@ -1405,8 +1409,8 @@ export default function SubmissionPage({ params }: any) {
 															functionName,
 															setProcessing,
 															setOutputDetails,
-															newTaskInputType,
-															newTaskOutputType
+															taskInputType,
+															taskOutputType
 														)
 													}
 													disabled={!code}
