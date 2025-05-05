@@ -470,7 +470,57 @@ export default function SubmissionPage({ params }: any) {
 				return;
 			}
 
-			setNewTestCases(parsedTestCases);
+			// Formatowanie przypadków testowych tak samo jak przy edycji
+			const formattedTestCases = parsedTestCases.map((testCase: any) => {
+				let input = testCase.input;
+				let output = testCase.expectedOutput;
+
+				switch (newTaskInputType) {
+					case "string":
+						input =
+							typeof input === "string"
+								? `"${input.replace(/^"|"$/g, "")}"`
+								: `"${input}"`;
+						break;
+					case "array":
+					case "matrix":
+						input = typeof input === "string" ? input : JSON.stringify(input);
+						break;
+					case "boolean":
+						input = typeof input === "boolean" ? input.toString() : input;
+						break;
+					case "number":
+						input = input.toString();
+						break;
+				}
+
+				switch (newTaskOutputType) {
+					case "string":
+						output =
+							typeof output === "string"
+								? `"${output.replace(/^"|"$/g, "")}"`
+								: `"${output}"`;
+						break;
+					case "array":
+					case "matrix":
+						output =
+							typeof output === "string" ? output : JSON.stringify(output);
+						break;
+					case "boolean":
+						output = typeof output === "boolean" ? output.toString() : output;
+						break;
+					case "number":
+						output = output.toString();
+						break;
+				}
+
+				return {
+					input,
+					expectedOutput: output,
+				};
+			});
+
+			setNewTestCases(formattedTestCases);
 			setTestCasesJson("");
 			setTestCasesError("");
 		} catch (error) {
@@ -586,10 +636,7 @@ export default function SubmissionPage({ params }: any) {
 					difficulty: newTaskDifficulty,
 					codeScaffold: newTaskCodeScaffold,
 					functionName: newTaskFunctionName,
-					testCases: newTestCases.map((testCase: any) => ({
-						input: JSON.stringify(testCase.input),
-						expectedOutput: JSON.stringify(testCase.expectedOutput),
-					})),
+					testCases: newTestCases,
 					author: username,
 					language: newTaskLanguage.id,
 					inputType: newTaskInputType,
@@ -605,7 +652,7 @@ export default function SubmissionPage({ params }: any) {
 			const createdTask = response.data;
 
 			// Update the state to include the newly created task
-			setTasks((prevTasks: any) => [createdTask, ...prevTasks]);
+			setTasks((prevTasks: any) => [...prevTasks, createdTask]);
 
 			// Clear the form inputs
 			setNewTaskDescription("");
@@ -1096,14 +1143,12 @@ export default function SubmissionPage({ params }: any) {
 										</label>
 										<Editor
 											height="300px"
-											language={
-												newTaskLanguage.value ||
-												getEditorLanguage(newTaskLanguage.name)
-											}
+											language={getEditorLanguage(
+												newTaskLanguage.id.toString()
+											)}
 											value={newTaskCodeScaffold}
 											onChange={(value) => {
 												setNewTaskCodeScaffold(value || "");
-												// Jeśli kod jest pusty, resetuj nazwę funkcji
 												if (!value || value.trim() === "") {
 													setNewTaskFunctionName("");
 													return;
