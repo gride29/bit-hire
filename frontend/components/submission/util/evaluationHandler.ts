@@ -1,9 +1,7 @@
 import axios from "axios";
 import { getCookie } from "cookies-next";
 
-// Nowa funkcja pomocnicza do formatowania inputu
 const formatInput = (input: string | any[], type: string) => {
-	// If input is already an array and type is array, return it directly
 	if (Array.isArray(input)) {
 		return input;
 	}
@@ -11,14 +9,11 @@ const formatInput = (input: string | any[], type: string) => {
 	switch (type) {
 		case "array":
 			try {
-				// For array type, just return the input as is if it's already in array format
-				// This will handle inputs like "[1,8,6,2,5,4,8,3,7]"
 				return input;
 			} catch {
 				return input;
 			}
 		case "string":
-			// Usuń wszystkie cudzysłowy i zwróć czysty string
 			return input.toString().replace(/^"|"$/g, "");
 		case "number":
 			return input.toString();
@@ -35,11 +30,9 @@ const formatInput = (input: string | any[], type: string) => {
 	}
 };
 
-// Nowa funkcja do formatowania outputu
 const formatOutput = (output: string, type: string) => {
 	let parsedOutput;
 	try {
-		// Usuń whitespace i newlines z outputu
 		const cleanOutput = output.trim();
 		parsedOutput = JSON.parse(cleanOutput);
 	} catch {
@@ -48,7 +41,6 @@ const formatOutput = (output: string, type: string) => {
 
 	switch (type) {
 		case "array":
-			// Konwertuj output do standardowego formatu JSON array
 			return Array.isArray(parsedOutput)
 				? JSON.stringify(parsedOutput)
 				: `[${parsedOutput}]`;
@@ -59,7 +51,6 @@ const formatOutput = (output: string, type: string) => {
 		case "boolean":
 			return parsedOutput.toString().toLowerCase();
 		case "matrix":
-			// Upewnij się, że macierz jest w poprawnym formacie JSON
 			return Array.isArray(parsedOutput)
 				? JSON.stringify(parsedOutput)
 				: parsedOutput;
@@ -68,7 +59,6 @@ const formatOutput = (output: string, type: string) => {
 	}
 };
 
-// Zmodyfikowana funkcja getLanguageOutputStatement aby obsługiwać różne typy outputu
 const getLanguageOutputStatement = (
 	language: any,
 	code: string,
@@ -112,6 +102,19 @@ const getLanguageOutputStatement = (
 					#include <vector>
 					#include <string>
 					#include <algorithm>
+					#include <unordered_set>
+					#include <unordered_map>
+					#include <map>
+					#include <set>
+					#include <queue>
+					#include <deque>
+					#include <stack>
+					#include <list>
+					#include <numeric>
+					#include <climits>
+					#include <cmath>
+					#include <cstring>
+					#include <sstream>
 					using namespace std;
 
 					class Solution {
@@ -134,7 +137,6 @@ const getLanguageOutputStatement = (
 	}
 };
 
-// Funkcje pomocnicze dla różnych języków i typów outputu
 const getJavaOutputStatement = (functionName: string, outputType: string) => {
 	switch (outputType) {
 		case "array":
@@ -225,24 +227,22 @@ const getCppOutputStatement = (functionName: string, outputType: string) => {
 					if(i < result.size()-1) cout << ",";
 				}
 				cout << "]" << endl;`;
+		case "boolean":
+			return `cout << std::boolalpha << solution.${functionName}(input) << endl;`;
 		default:
 			return `cout << solution.${functionName}(input) << endl;`;
 	}
 };
 
-// Funkcje pomocnicze dla różnych języków
 const getJavaInputSetup = (type: string, input: string | any[]) => {
 	switch (type) {
 		case "array":
-			// If input is already an array, convert it to string and remove brackets
 			if (Array.isArray(input)) {
 				return `int[] input = {${input.join(",")}};`;
 			}
-			// If input is a string, remove brackets and any quotes
 			const cleanInput = input.toString().replace(/[\[\]'"]/g, "");
 			return `int[] input = {${cleanInput}};`;
 		case "string":
-			// Zakładamy, że input jest już czystym stringiem bez cudzysłowów
 			return `String input = "${input}";`;
 		case "number":
 			return `int input = ${input};`;
@@ -262,42 +262,26 @@ const getJavaInputSetup = (type: string, input: string | any[]) => {
 	}
 };
 
-const getJavaMethodParam = (type: string) => {
-	switch (type) {
-		case "array":
-		case "matrix":
-		case "string":
-		case "number":
-			return "input";
-		default:
-			return "input";
-	}
-};
-
-const getCppInputSetup = (type: string, input: string) => {
+const getCppInputSetup = (type: string, input: string | any[]) => {
 	switch (type) {
 		case "array":
 			return `vector<int> input{${input.slice(1, -1)}};`;
 		case "string":
-			return `string input = ${input};`;
+			return `string input = "${input}";`;
 		case "number":
 			return `int input = ${input};`;
+		case "boolean":
+			return `bool input = ${input.toString().toLowerCase()};`;
 		case "matrix":
-			return `vector<vector<int>> input = ${input};`;
+			try {
+				const matrix = Array.isArray(input) ? input : JSON.parse(input);
+				const rows = matrix.map((row: any) => `{${row.join(",")}}`).join(",");
+				return `vector<vector<int>> input{${rows}};`;
+			} catch {
+				return input;
+			}
 		default:
 			return `auto input = ${input};`;
-	}
-};
-
-const getCppMethodParam = (type: string) => {
-	switch (type) {
-		case "array":
-		case "matrix":
-		case "string":
-		case "number":
-			return "input";
-		default:
-			return "input";
 	}
 };
 
