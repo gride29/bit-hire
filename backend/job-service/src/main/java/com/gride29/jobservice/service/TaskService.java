@@ -1,5 +1,6 @@
 package com.gride29.jobservice.service;
 
+import com.gride29.jobservice.client.UserServiceClient;
 import com.gride29.jobservice.dto.TaskDto;
 import com.gride29.jobservice.model.Submission;
 import com.gride29.jobservice.model.Task;
@@ -11,6 +12,7 @@ import com.gride29.jobservice.request.task.TaskCreateRequest;
 import com.gride29.jobservice.request.task.TaskUpdateRequest;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,6 +25,21 @@ public class TaskService {
     private final TaskRepository taskRepository;
     private final SubmissionRepository submissionRepository;
     private final ModelMapper modelMapper;
+    private final UserServiceClient userServiceClient;
+
+    public boolean isCompanyUser(String username) {
+        ResponseEntity<Boolean> response = userServiceClient.isCompanyUser(username);
+        return response.getBody() != null && response.getBody();
+    }
+
+    public boolean isTaskAuthor(String taskId, String username) {
+        if (!isCompanyUser(username)) {
+            return false;
+        }
+        Task task = taskRepository.findById(taskId)
+            .orElseThrow(() -> new RuntimeException("Task not found"));
+        return task.getAuthor().equals(username);
+    }
 
     public TaskDto createTask(TaskCreateRequest request) {
         Task task = modelMapper.map(request, Task.class);

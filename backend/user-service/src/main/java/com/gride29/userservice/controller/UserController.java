@@ -53,6 +53,7 @@ public class UserController {
     }
 
     @GetMapping("/getUserSubmissions/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#id).username == authentication.name")
     public ResponseEntity<List<SubmissionDto>> getUserSubmissions(@PathVariable String id) {
         return ResponseEntity.ok(userService.getSubmissionsByUserId(id));
     }
@@ -67,20 +68,25 @@ public class UserController {
         return ResponseEntity.ok(modelMapper.map(userService.getUserByUsername(username), AuthUserDto.class));
     }
 
+    @GetMapping("/getByUsername/{username}")
+    public ResponseEntity<UserDto> getByUsername(@PathVariable String username) {
+        return ResponseEntity.ok(modelMapper.map(userService.getUserByUsername(username), UserDto.class));
+    }
+
     @PutMapping("/update")
-    @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#request.id).username == principal")
+    @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#request.id).username == authentication.name")
     public ResponseEntity<UserDto> updateUserById(@Valid @RequestBody UserUpdateRequest request) {
         return ResponseEntity.ok(modelMapper.map(userService.updateUserById(request), UserDto.class));
     }
 
     @PutMapping("/updateCompanyDetails")
-    // @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#id).username == principal")
+    @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#request.id).username == authentication.name")
     public ResponseEntity<UserDto> updateCompanyDetails(@Valid @RequestBody UserUpdateRequest request) {
         return ResponseEntity.ok(modelMapper.map(userService.updateCompanyDetails(request), UserDto.class));
     }
 
     @DeleteMapping("/deleteUserById/{id}")
-    @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#id).username == principal")
+    @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#id).username == authentication.name")
     public ResponseEntity<Void> deleteUserById(@PathVariable String id) {
         userService.deleteUserById(id);
         return ResponseEntity.ok().build();
@@ -92,25 +98,28 @@ public class UserController {
     }
 
     @GetMapping("/{userId}/favorites")
+    @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#userId).username == authentication.name")
     public List<String> getFavorites(@PathVariable String userId) {
         return userService.getFavorites(userId);
     }
 
     @GetMapping("/{userId}/favorites/{jobId}")
+    @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#userId).username == authentication.name")
     public ResponseEntity<Void> addFavorite(@PathVariable String userId, @PathVariable String jobId) {
         userService.addFavorite(userId, jobId);
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{userId}/favorites/{jobId}")
+    @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#userId).username == authentication.name")
     public ResponseEntity<Void> removeFavorite(@PathVariable String userId, @PathVariable String jobId) {
         userService.removeFavorite(userId, jobId);
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{userId}/submissions/{submissionId}")
-    public ResponseEntity<Void> removeUserSubmission(@PathVariable String userId,
-                                                     @PathVariable String submissionId) {
+    @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#userId).username == authentication.name")
+    public ResponseEntity<Void> removeUserSubmission(@PathVariable String userId, @PathVariable String submissionId) {
         userService.removeSubmissionFromUser(userId, submissionId);
         return ResponseEntity.ok().build();
     }

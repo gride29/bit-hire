@@ -20,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.http.ResponseEntity;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -31,6 +32,24 @@ public class JobService {
     private final CategoryRepository categoryRepository;
     private final UserServiceClient userServiceClient;
     private final ModelMapper modelMapper;
+
+    public boolean isCompanyUser(String username) {
+        ResponseEntity<Boolean> response = userServiceClient.isCompanyUser(username);
+        return response.getBody() != null && response.getBody();
+    }
+
+    public boolean isJobOwner(String jobId, String username) {
+        if (!isCompanyUser(username)) {
+            return false;
+        }
+        Job job = findJobById(jobId);
+        ResponseEntity<UserDto> userResponse = userServiceClient.getByUsername(username);
+        if (userResponse.getBody() == null) {
+            return false;
+        }
+        String userId = userResponse.getBody().getId();
+        return job.getUserId().equals(userId);
+    }
 
     public Job createJob(JobCreateRequest request) {
         if (request.getSalaryMax() < request.getSalaryMin()) {

@@ -13,4 +13,10 @@ public interface UserServiceClient {
 
     @GetMapping("/getUserCompany/{id}")
     ResponseEntity<UserDto> getUserCompany(@PathVariable String id);
+
+    @GetMapping("/isCompanyUser/{username}")
+    ResponseEntity<Boolean> isCompanyUser(@PathVariable String username);
+
+    @GetMapping("/getByUsername/{username}")
+    ResponseEntity<UserDto> getByUsername(@PathVariable String username);
 }
