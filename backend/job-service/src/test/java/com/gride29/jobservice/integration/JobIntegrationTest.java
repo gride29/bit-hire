@@ -71,7 +71,8 @@ public class JobIntegrationTest {
         request.setLocation("New York");
         request.setJobType("Full-time");
         request.setWorkingHours("9-5");
-        request.setSalary("80000-100000");
+        request.setSalaryMin(80000);
+        request.setSalaryMax(100000);
         request.setResponsibilities("Develop software");
         request.setRequirements("Java, Spring");
         request.setAboutProject("Exciting project");
@@ -104,7 +105,8 @@ public class JobIntegrationTest {
         request.setLocation("New York");
         request.setJobType("Full-time");
         request.setWorkingHours("9-5");
-        request.setSalary("80000-100000");
+        request.setSalaryMin(80000);
+        request.setSalaryMax(100000);
         request.setResponsibilities("Develop software");
         request.setRequirements("Java, Spring");
         request.setAboutProject("Exciting project");

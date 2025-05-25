@@ -192,13 +192,15 @@ public class JobServiceTest {
         job1.setCategory(category);
         job1.setTechnologies(List.of("Java"));
         job1.setLocation("New York");
-        job1.setSalary("80000-100000");
+        job1.setSalaryMin(80000);
+        job1.setSalaryMax(100000);
 
         Job job2 = new Job();
         job2.setCategory(category);
         job2.setTechnologies(List.of("Java"));
         job2.setLocation("New York");
-        job2.setSalary("90000-110000");
+        job2.setSalaryMin(90000);
+        job1.setSalaryMax(110000);
 
         List<Job> jobs = List.of(job1, job2);
 
