@@ -1,5 +1,5 @@
 import React from "react";
-import { dataTypes } from "@/app/submission/[id]/page";
+import { dataTypes } from "@/components/submission/util/taskOptions";
 
 interface TestCaseExampleProps {
 	inputType: string;

@@ -30,6 +30,7 @@ import { languageOptions } from "@/components/submission/util/languageOptions";
 import {
 	categories,
 	difficulties,
+	dataTypes,
 } from "@/components/submission/util/taskOptions";
 import { statusTranslations } from "@/components/submission/util/statusTranslations";
 import {
@@ -44,39 +45,6 @@ import { parseFunction } from "@/utils/codeParser";
 import { Language } from "@/components/submission/LanguagesDropdown";
 import TestCaseExample from "@/components/task/TestCaseExample";
 import { validateTestCases } from "@/utils/testCaseValidator";
-
-export const dataTypes = [
-	{
-		value: "array",
-		label: "Tablica liczb całkowitych",
-		description: "np. [1, 2, 3] - tablica liczb całkowitych",
-		example: "[1, 2, 3]",
-	},
-	{
-		value: "string",
-		label: "Tekst",
-		description: 'np. "hello" - ciąg znaków',
-		example: '"hello"',
-	},
-	{
-		value: "number",
-		label: "Liczba",
-		description: "np. 42 - pojedyncza liczba całkowita",
-		example: "42",
-	},
-	{
-		value: "matrix",
-		label: "Macierz (tablica 2D)",
-		description: "np. [[1, 2], [3, 4]] - tablica dwuwymiarowa",
-		example: "[[1, 2], [3, 4]]",
-	},
-	{
-		value: "boolean",
-		label: "Boolean",
-		description: "true/false - wartość logiczna",
-		example: "true",
-	},
-];
 
 export default function SubmissionPage({ params }: any) {
 	const { id } = params;
