@@ -120,3 +120,14 @@ public:
         return maxWater;
     }
 };
+
+public static int maxArea(int[] height) {
+    
+}
+
+[
+  {
+    "input": "[1, 8, 6, 2, 5, 4, 8, 3, 7]",
+    "expectedOutput": 49
+  }
+]
