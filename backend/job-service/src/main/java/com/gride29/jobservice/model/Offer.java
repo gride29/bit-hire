@@ -3,7 +3,7 @@ package com.gride29.jobservice.model;
 import com.gride29.jobservice.enums.OfferStatus;
 import lombok.*;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity(name = "offers")
 @Builder

@@ -3,7 +3,7 @@ package com.gride29.jobservice.model;
 import com.gride29.jobservice.enums.SubmissionStatus;
 import lombok.*;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Collections;
 import java.util.List;
 

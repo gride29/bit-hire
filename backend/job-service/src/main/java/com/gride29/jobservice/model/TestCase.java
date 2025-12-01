@@ -2,7 +2,7 @@ package com.gride29.jobservice.model;
 
 import lombok.*;
 
-import javax.persistence.Embeddable;
+import jakarta.persistence.Embeddable;
 
 @Embeddable
 @Builder

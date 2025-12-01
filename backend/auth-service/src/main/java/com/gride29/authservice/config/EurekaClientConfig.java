@@ -1,6 +1,5 @@
 package com.gride29.authservice.config;
 
-import org.springframework.cloud.netflix.eureka.EnableEurekaClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -15,7 +14,7 @@ public class EurekaClientConfig {
     }
 
     @Bean
-    public void logEurekaClientProperties() {
+    public boolean logEurekaClientProperties() {
         String[] keys = {
                 "eureka.instance.prefer-ip-address",
                 "eureka.client.service-url.default-zone",
@@ -28,5 +27,7 @@ public class EurekaClientConfig {
             String value = environment.getProperty(key);
             System.out.println("Eureka Client Property - " + key + ": " + value);
         }
+
+        return true;
     }
 }

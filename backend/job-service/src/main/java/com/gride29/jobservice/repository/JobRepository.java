@@ -50,7 +50,7 @@ public interface JobRepository extends JpaRepository<Job, String> {
            "AND ( (:specializations) IS NULL OR EXISTS (SELECT s FROM j.specializations s WHERE s IN (:specializations)) ) " +
            "AND ( (:salaryMin) IS NULL OR j.salaryMax >= :salaryMin ) " +
            "AND ( (:salaryMax) IS NULL OR j.salaryMin <= :salaryMax ) " +
-           "AND ( (:searchTerm) IS NULL OR " +
+           "AND ( " +
            "     LOWER(j.position) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
            "     LOWER(j.companyName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
            "     LOWER(j.requirements) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
@@ -61,7 +61,8 @@ public interface JobRepository extends JpaRepository<Job, String> {
            "     LOWER(j.jobType) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
            "     LOWER(j.category.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
            "     EXISTS (SELECT t3 FROM j.technologies t3 WHERE LOWER(t3) LIKE LOWER(CONCAT('%', :searchTerm, '%'))) OR " +
-           "     EXISTS (SELECT s FROM j.specializations s WHERE LOWER(s) LIKE LOWER(CONCAT('%', :searchTerm, '%'))))")
+           "     EXISTS (SELECT s FROM j.specializations s WHERE LOWER(s) LIKE LOWER(CONCAT('%', :searchTerm, '%'))) OR " +
+           "     (:searchTerm) IS NULL )")
     Page<Job> findWithFilters(
         @Param("categories") List<String> categories,
         @Param("locations") List<String> locations,
