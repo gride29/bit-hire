@@ -97,6 +97,11 @@ public class UserController {
         return ResponseEntity.ok(userService.isCompanyUser(username));
     }
 
+    @PostMapping("/getUsersByIds")
+    public ResponseEntity<List<UserCompanyDto>> getUsersByIds(@RequestBody List<String> ids) {
+        return ResponseEntity.ok(userService.getUsersByIds(ids));
+    }
+
     @GetMapping("/{userId}/favorites")
     @PreAuthorize("hasRole('ADMIN') or @userService.getUserById(#userId).username == authentication.name")
     public List<String> getFavorites(@PathVariable String userId) {
