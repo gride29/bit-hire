@@ -227,43 +227,34 @@ public class JobService {
     }
 
     public Map<String, Object> generateSalaryReport(String category, String technology, String location) {
-        List<Job> jobs = jobRepository.findAll().stream()
-                .filter(job -> job.getCategory().getName().equalsIgnoreCase(category))
-                .filter(job -> job.getTechnologies().contains(technology))
-                .filter(job -> job.getLocation().equalsIgnoreCase(location))
-                .toList();
+        List<Object[]> salaryData = jobRepository.findSalariesForReport(category, technology, location);
 
-        if (jobs.isEmpty()) {
+        if (salaryData.isEmpty()) {
             return Collections.singletonMap("message", "Brak ofert pracy dla podanych preferencji.");
         }
 
-        double minSalary;
-        double maxSalary;
-        double medianSalary;
+        List<Double> allSalaries = new ArrayList<>();
+        double minSalary = Double.MAX_VALUE;
+        double maxSalary = Double.MIN_VALUE;
 
-        if (jobs.size() == 1) {
-            Job job = jobs.get(0);
-            minSalary = job.getSalaryMin();
-            maxSalary = job.getSalaryMax();
-            medianSalary = (minSalary + maxSalary) / 2;
-        } else {
-            List<Double> averageSalaries = jobs.stream()
-                    .map(job -> (job.getSalaryMin() + job.getSalaryMax()) / 2.0)
-                    .sorted()
-                    .collect(Collectors.toList());
-
-            minSalary = jobs.stream()
-                    .mapToInt(Job::getSalaryMin)
-                    .min()
-                    .orElse(0);
+        for (Object[] row : salaryData) {
+            Integer min = (Integer) row[0];
+            Integer max = (Integer) row[1];
             
-            maxSalary = jobs.stream()
-                    .mapToInt(Job::getSalaryMax)
-                    .max()
-                    .orElse(0);
+            if (min == null) min = 0;
+            if (max == null) max = 0;
 
-            medianSalary = calculateMedian(averageSalaries);
+            if (min < minSalary) minSalary = min;
+            if (max > maxSalary) maxSalary = max;
+
+            allSalaries.add((min + max) / 2.0);
         }
+        
+        if (minSalary == Double.MAX_VALUE) minSalary = 0;
+        if (maxSalary == Double.MIN_VALUE) maxSalary = 0;
+
+        Collections.sort(allSalaries);
+        double medianSalary = calculateMedian(allSalaries);
 
         Map<String, Object> report = new HashMap<>();
         report.put("category", category);

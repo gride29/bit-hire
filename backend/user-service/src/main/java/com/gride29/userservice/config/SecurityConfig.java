@@ -26,13 +26,14 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http.csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/v1/user/save",
-                                "/v1/user/getUserByUsername/**",
-                                "/v1/user/isCompanyUser/**",
-                                "/v1/user/getUserCompany/**",
-                                "/v1/user/getAllCompanyUsers"
-                        ).permitAll()
+                            .requestMatchers(
+                                    "/v1/user/save",
+                                    "/v1/user/getUserByUsername/**",
+                                    "/v1/user/isCompanyUser/**",
+                                    "/v1/user/getUserCompany/**",
+                                    "/v1/user/getAllCompanyUsers",
+                                    "/v1/user/getUsersByIds"
+                            ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

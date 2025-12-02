@@ -75,4 +75,11 @@ public interface JobRepository extends JpaRepository<Job, String> {
         @Param("searchTerm") String searchTerm,
         Pageable pageable
     );
+    @Query("SELECT j.salaryMin, j.salaryMax FROM jobs j " +
+           "WHERE LOWER(j.category.name) = LOWER(:category) " +
+           "AND LOWER(j.location) = LOWER(:location) " +
+           "AND EXISTS (SELECT t FROM j.technologies t WHERE LOWER(t) = LOWER(:technology))")
+    List<Object[]> findSalariesForReport(@Param("category") String category, 
+                                         @Param("technology") String technology, 
+                                         @Param("location") String location);
 }
