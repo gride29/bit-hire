@@ -79,8 +79,8 @@ public class JobIntegrationTest {
         request.setSpecializations(List.of("Backend"));
         request.setTechnologies(List.of("Java", "Spring"));
         request.setBenefits(List.of("Health insurance", "401k"));
-        request.setCategoryId("99784346-6734-4834-8bde-63af31f31d40"); // Existing category ID
-        request.setUserId("eafd530a-ce48-4c85-bcc4-ea66c1911eea"); // Existing user ID
+        request.setCategoryId("99784346-6734-4834-8bde-63af31f31d40");
+        request.setUserId("eafd530a-ce48-4c85-bcc4-ea66c1911eea");
 
         String responseString = mockMvc.perform(post(baseUrl + "/create")
                         .contentType(MediaType.APPLICATION_JSON)

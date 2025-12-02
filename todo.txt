@@ -1,7 +1,0 @@
-- zrobic sortowanie / paginacje w GUI 
-- jezyk programowania w GUI zapisywany do bazy danych i przesylany pozniej do platformy Judge0
-- ustalic jak sie skaluje aplikacja (dokladny opisow mechanizmow w Google Cloud)
-- modyfikacja zadania
-- poprawic dzialanie nazwa wywolywanej funkcji
-
-- poprawic filtry (wyszukiwanie strukturalne)

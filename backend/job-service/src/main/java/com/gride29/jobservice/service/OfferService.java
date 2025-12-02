@@ -32,25 +32,21 @@ public class OfferService {
     private final ModelMapper modelMapper;
 
     public Offer makeAnOffer(MakeAnOfferRequest request) {
-        // Sprawdź czy użytkownik składający ofertę istnieje
         UserDto companyUser = getUserById(request.getCompanyUserId());
         if (companyUser == null) {
             throw new NotFoundException("Company user not found");
         }
 
-        // Sprawdź czy kandydat istnieje
         UserDto candidate = getUserById(request.getCandidateUserId());
         if (candidate == null) {
             throw new NotFoundException("Candidate not found");
         }
 
-        // Pobierz submission
         SubmissionDto submission = submissionService.getSubmissionById(request.getSubmissionId());
         if (submission == null) {
             throw new NotFoundException("Submission not found");
         }
 
-        // Sprawdź czy submission należy do kandydata
         if (!submission.getUserId().equals(request.getCandidateUserId())) {
             throw new IllegalArgumentException("Submission does not belong to the specified candidate");
         }
@@ -67,7 +63,6 @@ public class OfferService {
 
         offerRepository.save(toSave);
 
-        // Wyślij powiadomienie do kandydata
         SendNotificationRequest notification = SendNotificationRequest.builder()
                 .message("You have received a job offer from " + companyUser.getCompanyName())
                 .userId(candidate.getId())
@@ -93,7 +88,6 @@ public class OfferService {
     public Offer updateOfferStatus(String offerId, OfferStatus newStatus, String userId) {
         Offer offer = findOfferById(offerId);
         
-        // Sprawdź uprawnienia do aktualizacji
         if (!canUpdateOfferStatus(offer, userId, newStatus)) {
             throw new IllegalArgumentException("User not authorized to update offer status");
         }
@@ -103,13 +97,11 @@ public class OfferService {
     }
 
     private boolean canUpdateOfferStatus(Offer offer, String userId, OfferStatus newStatus) {
-        // Firma może wycofać ofertę
         if (offer.getCompanyUserId().equals(userId) && 
             newStatus == OfferStatus.WITHDRAWN) {
             return true;
         }
         
-        // Kandydat może zaakceptować lub odrzucić ofertę
         if (offer.getCandidateUserId().equals(userId) && 
             (newStatus == OfferStatus.ACCEPTED || newStatus == OfferStatus.REJECTED)) {
             return true;
@@ -120,8 +112,7 @@ public class OfferService {
 
     public void deleteOfferById(String id, String userId) {
         Offer offer = findOfferById(id);
-        
-        // Tylko firma, która złożyła ofertę może ją usunąć
+            
         if (!offer.getCompanyUserId().equals(userId)) {
             throw new IllegalArgumentException("Only the company that made the offer can delete it");
         }

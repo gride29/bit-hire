@@ -7,7 +7,6 @@ interface ParsedFunction {
 
 export function parseFunction(code: string, language: string): ParsedFunction {
 	try {
-		// Jeśli kod jest pusty, zwróć pusty obiekt
 		if (!code || code.trim() === "") {
 			return {
 				name: "",
@@ -17,7 +16,6 @@ export function parseFunction(code: string, language: string): ParsedFunction {
 			};
 		}
 
-		// Usuń komentarze i białe znaki odpowiednio do języka
 		let cleanCode = code;
 		switch (language.toLowerCase()) {
 			case "python":
@@ -83,8 +81,6 @@ export function parseFunction(code: string, language: string): ParsedFunction {
 			}
 		}
 
-		// Jeśli nie znaleziono nazwy funkcji, ale kod nie jest pusty,
-		// zwróć pusty obiekt zamiast rzucania błędu
 		if (!functionName) {
 			return {
 				name: "",

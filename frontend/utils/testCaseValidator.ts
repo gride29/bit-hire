@@ -24,7 +24,6 @@ export function validateTestCases(testCases: string): {
 		for (let i = 0; i < parsed.length; i++) {
 			const testCase = parsed[i];
 
-			// Sprawdź strukturę
 			if (
 				!testCase.hasOwnProperty("input") ||
 				!testCase.hasOwnProperty("expectedOutput")
@@ -37,7 +36,6 @@ export function validateTestCases(testCases: string): {
 				};
 			}
 
-			// Sprawdź czy input i output są stringami lub liczbami
 			if (
 				typeof testCase.input !== "string" &&
 				typeof testCase.input !== "number"
@@ -62,7 +60,6 @@ export function validateTestCases(testCases: string): {
 				};
 			}
 
-			// Konwertuj liczby na stringi
 			if (typeof testCase.input === "number") {
 				testCase.input = String(testCase.input);
 			}

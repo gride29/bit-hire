@@ -12,8 +12,8 @@ export const AuthProvider = ({ children }: any) => {
 	const [isLoading, setIsLoading] = useState(true);
 
 	const login = async (token: any, username: any) => {
-		setCookie("authToken", token, { maxAge: 60 * 60 }); // 1 hour
-		setCookie("username", username, { maxAge: 60 * 60 }); // 1 hour
+		setCookie("authToken", token, { maxAge: 60 * 60 });
+		setCookie("username", username, { maxAge: 60 * 60 });
 		setAuthToken(token);
 
 		try {
@@ -26,7 +26,7 @@ export const AuthProvider = ({ children }: any) => {
 				}
 			);
 			const fetchedUserId = response.data.id;
-			setCookie("userId", fetchedUserId, { maxAge: 60 * 60 }); // 1 hour
+			setCookie("userId", fetchedUserId, { maxAge: 60 * 60 });
 		} catch (error) {
 			console.error("Error fetching user ID:", error);
 		}

@@ -14,7 +14,6 @@ const TestCaseExample: React.FC<TestCaseExampleProps> = ({
 		let inputExample = dataTypes.find((t) => t.value === inputType)?.example;
 		let outputExample = dataTypes.find((t) => t.value === outputType)?.example;
 
-		// Upewnij się, że stringi są w pojedynczych cudzysłowach
 		if (inputType === "string") {
 			inputExample = `"${inputExample?.replace(/^"|"$/g, "")}"`;
 		}

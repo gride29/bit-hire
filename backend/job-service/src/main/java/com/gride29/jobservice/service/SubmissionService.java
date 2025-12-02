@@ -118,7 +118,7 @@ public class SubmissionService {
     }
 
     public SubmissionDto getSubmissionByIdOrNull(String id) {
-        return submissionRepository.findById(id)                     // Optional<Submission>
+        return submissionRepository.findById(id)                     
                 .map(sub -> modelMapper.map(sub, SubmissionDto.class))
                 .orElse(null);
     }

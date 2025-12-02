@@ -197,7 +197,6 @@ const CompanyPanel = () => {
 					};
 				})
 			);
-			// Sort submissions by creationTimestamp
 			submissionsWithDetails.sort(
 				(a, b) =>
 					new Date(a.creationTimestamp).getTime() -
@@ -214,7 +213,6 @@ const CompanyPanel = () => {
 
 	const handleDeleteSubmission = async (submissionId: string) => {
 		try {
-			// Sprawdź czy submission ma przypisane zadanie używając właściwego endpointu
 			const taskResponse = await axios.get(
 				`/v1/job-service/task/submission/${submissionId}`,
 				{
@@ -224,9 +222,7 @@ const CompanyPanel = () => {
 				}
 			);
 
-			// Jeśli znaleziono zadanie dla tego submission
 			if (taskResponse.data) {
-				// Usuń powiązanie task-submission
 				await axios.delete(
 					`/v1/job-service/task/${taskResponse.data.id}/removeSubmission/${submissionId}`,
 					{
@@ -237,7 +233,6 @@ const CompanyPanel = () => {
 				);
 			}
 
-			// Teraz możemy bezpiecznie usunąć submission
 			await axios.delete(
 				`/v1/job-service/submission/deleteSubmissionById/${submissionId}`,
 				{

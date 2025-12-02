@@ -19,7 +19,6 @@ public class TimerService {
     public void startTimer(String submissionId) {
         long endTime = Instant.now().getEpochSecond() + 3600;
 
-        // Save to memory and database
         timers.put(submissionId, endTime);
         Timer timer = Timer.builder()
                 .submissionId(submissionId)
@@ -32,10 +31,9 @@ public class TimerService {
         Long endTime = timers.get(submissionId);
 
         if (endTime == null) {
-            // Load from database if not in memory
             endTime = timerRepository.findById(submissionId)
                     .map(Timer::getEndTime)
-                    .orElse(Instant.now().getEpochSecond() + 3600); // Default to 1 hour
+                    .orElse(Instant.now().getEpochSecond() + 3600);
 
             timers.put(submissionId, endTime);
         }
@@ -58,6 +56,6 @@ public class TimerService {
             }
         });
 
-        timers.clear(); // Clear in-memory timers after syncing
+        timers.clear();
     }
 }

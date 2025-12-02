@@ -438,7 +438,6 @@ export default function SubmissionPage({ params }: any) {
 				return;
 			}
 
-			// Formatowanie przypadków testowych tak samo jak przy edycji
 			const formattedTestCases = parsedTestCases.map((testCase: any) => {
 				let input = testCase.input;
 				let output = testCase.expectedOutput;
@@ -504,7 +503,6 @@ export default function SubmissionPage({ params }: any) {
 			"C++": "cpp",
 		};
 
-		// Znajdź język po ID
 		const languageOption = languageOptions.find(
 			(lang) => lang.id.toString() === language
 		);
@@ -512,13 +510,12 @@ export default function SubmissionPage({ params }: any) {
 			return languageMap[languageOption.name] || "javascript";
 		}
 
-		return "javascript"; // domyślny język
+		return "javascript";
 	}
 
 	const handleNewTaskLanguageChange = (newLanguage: Language) => {
 		setNewTaskLanguage(newLanguage);
 
-		// Parsuj kod dla nowego języka
 		if (newTaskCodeScaffold) {
 			try {
 				const parsedFunction = parseFunction(
@@ -556,7 +553,6 @@ export default function SubmissionPage({ params }: any) {
 	};
 
 	const handleSubmit = async () => {
-		// Walidacja wszystkich wymaganych pól
 		if (!newTaskDescription?.trim()) {
 			alert("Wprowadź opis zadania.");
 			return;
@@ -619,10 +615,8 @@ export default function SubmissionPage({ params }: any) {
 
 			const createdTask = response.data;
 
-			// Update the state to include the newly created task
 			setTasks((prevTasks: any) => [...prevTasks, createdTask]);
 
-			// Clear the form inputs
 			setNewTaskDescription("");
 			setNewTaskCategory(categories[0]);
 			setNewTaskDifficulty(difficulties[0]);
@@ -647,7 +641,6 @@ export default function SubmissionPage({ params }: any) {
 			return;
 		}
 
-		// Parse wartości z bazy do obiektów JavaScript
 		const formattedTestCases = task.testCases.map((testCase: any) => ({
 			input: JSON.parse(testCase.input),
 			expectedOutput: JSON.parse(testCase.expectedOutput),
@@ -658,7 +651,6 @@ export default function SubmissionPage({ params }: any) {
 			testCases: formattedTestCases,
 		});
 		setEditingFunctionName(task.functionName);
-		// Format z wcięciami dla lepszej czytelności
 		setEditingTestCasesJson(
 			JSON.stringify(
 				formattedTestCases,
@@ -668,13 +660,11 @@ export default function SubmissionPage({ params }: any) {
 						(key === "input" || key === "expectedOutput")
 					) {
 						if (value.length > 0 && Array.isArray(value[0])) {
-							// Dla tablic dwuwymiarowych
 							const formattedArray = value
 								.map((subArray) => `[${subArray.join(", ")}]`)
 								.join(", ");
 							return `[${formattedArray}]`;
 						} else {
-							// Dla zwykłych tablic jednowymiarowych
 							return value.length > 0 ? `[${value.join(", ")}]` : "[]";
 						}
 					}
@@ -1567,7 +1557,6 @@ export default function SubmissionPage({ params }: any) {
 											...editingTask,
 											codeScaffold: value || "",
 										});
-										// Parsuj nazwę funkcji przy każdej zmianie kodu
 										if (value) {
 											try {
 												const parsedFunction = parseFunction(
@@ -1675,7 +1664,6 @@ export default function SubmissionPage({ params }: any) {
 												<div className="space-y-2">
 													{editingTask.testCases.map(
 														(testCase: any, index: number) => {
-															// Parsujemy dane przed wyświetleniem
 															const displayInput =
 																typeof testCase.input === "string"
 																	? testCase.input === "true" ||
