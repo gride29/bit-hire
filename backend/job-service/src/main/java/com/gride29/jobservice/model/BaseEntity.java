@@ -18,6 +18,7 @@ public abstract class BaseEntity implements Serializable {
     @Id
     @GeneratedValue(generator = "UUID")
     @GenericGenerator(name = "UUID", strategy = "org.hibernate.id.UUIDGenerator")
+    @Getter
     private String id;
 
     @CreationTimestamp

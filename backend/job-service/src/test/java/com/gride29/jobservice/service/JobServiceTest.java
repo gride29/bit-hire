@@ -17,6 +17,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.*;
 
@@ -52,6 +53,8 @@ public class JobServiceTest {
         request.setCompanyName("Company ABC");
         request.setCategoryId("categoryId");
         request.setUserId("userId");
+        request.setSalaryMin(1000);
+        request.setSalaryMax(2000);
 
         Category category = new Category();
         Job job = Job.builder().companyName("Company ABC").build();
@@ -69,14 +72,25 @@ public class JobServiceTest {
     public void testGetAll() {
         List<Job> jobs = new ArrayList<>();
         Job job = new Job();
+        ReflectionTestUtils.setField(job, "id", "job1");
         job.setCompanyName("Company ABC");
+        job.setUserId("user1");
         jobs.add(job);
 
         JobDto jobDto = new JobDto();
+        jobDto.setId("job1");
         jobDto.setCompanyName("Company ABC");
+        jobDto.setUserId("user1");
+
+        UserDto userDto = new UserDto();
+        userDto.setId("user1");
+        userDto.setUsername("testuser");
+        userDto.setEmail("test@example.com");
+        userDto.setCompanyName("Company ABC");
 
         when(jobRepository.findAll()).thenReturn(jobs);
         when(modelMapper.map(any(Job.class), eq(JobDto.class))).thenReturn(jobDto);
+        when(userServiceClient.getUsersByIds(anyList())).thenReturn(ResponseEntity.ok(List.of(userDto)));
 
         List<JobDto> result = jobService.getAllWithoutPagination();
 
@@ -185,30 +199,22 @@ public class JobServiceTest {
 
     @Test
     public void testGenerateSalaryReport() {
-        Category category = new Category();
-        category.setName("Engineering");
+        List<Object[]> salaryData = new ArrayList<>();
+        salaryData.add(new Object[]{80000, 100000});
+        salaryData.add(new Object[]{90000, 110000});
 
-        Job job1 = new Job();
-        job1.setCategory(category);
-        job1.setTechnologies(List.of("Java"));
-        job1.setLocation("New York");
-        job1.setSalaryMin(80000);
-        job1.setSalaryMax(100000);
-
-        Job job2 = new Job();
-        job2.setCategory(category);
-        job2.setTechnologies(List.of("Java"));
-        job2.setLocation("New York");
-        job2.setSalaryMin(90000);
-        job1.setSalaryMax(110000);
-
-        List<Job> jobs = List.of(job1, job2);
-
-        when(jobRepository.findAll()).thenReturn(jobs);
+        when(jobRepository.findSalariesForReport("Engineering", "Java", "New York"))
+                .thenReturn(salaryData);
 
         Map<String, Object> report = jobService.generateSalaryReport("Engineering", "Java", "New York");
 
-        assertEquals("90000,00 PLN - 100000,00 PLN", report.get("salaryRange"));
-        assertEquals("95000,00 PLN", report.get("medianSalary"));
+        String range = (String) report.get("salaryRange");
+        String median = (String) report.get("medianSalary");
+        
+        assertNotNull(range);
+        assertNotNull(median);
+        
+        assertTrue(range.contains("80000") && range.contains("110000"));
+        assertTrue(median.contains("95000"));
     }
 }

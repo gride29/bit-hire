@@ -21,12 +21,32 @@ import java.util.List;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import com.gride29.jobservice.client.UserServiceClient;
+import com.gride29.jobservice.dto.UserDto;
+import com.gride29.jobservice.model.Category;
+import com.gride29.jobservice.repository.CategoryRepository;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.ResponseEntity;
+import org.springframework.kafka.core.KafkaTemplate;
+
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {"spring.profiles.active=test"})
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class JobIntegrationTest {
 
+    @MockBean
+    private KafkaTemplate<String, Object> kafkaTemplate;
+
+    @MockBean
+    private UserServiceClient userServiceClient;
+
     @Autowired
     private WebApplicationContext context;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
 
     private MockMvc mockMvc;
 
@@ -63,24 +83,29 @@ public class JobIntegrationTest {
 
     @WithMockUser(roles = "ADMIN")
     private void setupTestData() throws Exception {
+        Category category = new Category();
+        category.setName("Backend");
+        category.setDescription("Category for backend development");
+        category = categoryRepository.save(category);
+
         JobCreateRequest request = new JobCreateRequest();
-        request.setCompanyName("Company ABC");
-        request.setCompanyLogo("logo.png");
-        request.setPosition("Software Engineer");
-        request.setWorkMode("Remote");
-        request.setLocation("New York");
-        request.setJobType("Full-time");
-        request.setWorkingHours("9-5");
-        request.setSalaryMin(80000);
-        request.setSalaryMax(100000);
-        request.setResponsibilities("Develop software");
-        request.setRequirements("Java, Spring");
-        request.setAboutProject("Exciting project");
-        request.setSpecializations(List.of("Backend"));
-        request.setTechnologies(List.of("Java", "Spring"));
-        request.setBenefits(List.of("Health insurance", "401k"));
-        request.setCategoryId("99784346-6734-4834-8bde-63af31f31d40");
-        request.setUserId("eafd530a-ce48-4c85-bcc4-ea66c1911eea");
+        request.setCompanyName("Meta");
+        request.setCompanyLogo("https://cdn.pixabay.com/photo/2021/12/14/22/29/meta-6871457_1280.png");
+        request.setPosition("Backend Developer");
+        request.setWorkMode("Hybrydowy");
+        request.setLocation("Warszawa");
+        request.setJobType("Pełny etat");
+        request.setWorkingHours("40 godzin tygodniowo");
+        request.setSalaryMin(15000);
+        request.setSalaryMax(20000);
+        request.setResponsibilities("Rozwój i utrzymanie aplikacji backendowych.");
+        request.setRequirements("Doświadczenie w pracy z Node.js i MongoDB.");
+        request.setAboutProject("Praca nad wewnętrznymi systemami firmy.");
+        request.setSpecializations(List.of("Backend Development"));
+        request.setTechnologies(List.of("Node.js", "MongoDB", "Express.js"));
+        request.setBenefits(List.of("Elastyczne godziny pracy, Praca zdalna"));
+        request.setCategoryId(category.getId());
+        request.setUserId("cf8901ec-dbcb-4dfc-b40f-1c0d4b2dc13a");
 
         String responseString = mockMvc.perform(post(baseUrl + "/create")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -98,32 +123,32 @@ public class JobIntegrationTest {
     @WithMockUser(roles = "ADMIN")
     public void testCreateJob() throws Exception {
         JobCreateRequest request = new JobCreateRequest();
-        request.setCompanyName("New Company ABC");
-        request.setCompanyLogo("logo.png");
-        request.setPosition("Software Engineer");
-        request.setWorkMode("Remote");
-        request.setLocation("New York");
-        request.setJobType("Full-time");
-        request.setWorkingHours("9-5");
-        request.setSalaryMin(80000);
-        request.setSalaryMax(100000);
-        request.setResponsibilities("Develop software");
-        request.setRequirements("Java, Spring");
-        request.setAboutProject("Exciting project");
-        request.setSpecializations(List.of("Backend"));
-        request.setTechnologies(List.of("Java", "Spring"));
-        request.setBenefits(List.of("Health insurance", "401k"));
-        request.setCategoryId("99784346-6734-4834-8bde-63af31f31d40");
-        request.setUserId("eafd530a-ce48-4c85-bcc4-ea66c1911eea");
+        request.setCompanyName("Meta");
+        request.setCompanyLogo("https://cdn.pixabay.com/photo/2021/12/14/22/29/meta-6871457_1280.png");
+        request.setPosition("Backend Developer");
+        request.setWorkMode("Zdalny");
+        request.setLocation("Warszawa");
+        request.setJobType("Pełny etat");
+        request.setWorkingHours("40 godzin tygodniowo");
+        request.setSalaryMin(15000);
+        request.setSalaryMax(20000);
+        request.setResponsibilities("Rozwój i utrzymanie aplikacji backendowych.");
+        request.setRequirements("Doświadczenie w pracy z Java i Spring Boot.");
+        request.setAboutProject("Praca nad skalowalnymi systemami.");
+        request.setSpecializations(List.of("Backend Development"));
+        request.setTechnologies(List.of("Java", "Spring Boot", "MySQL"));
+        request.setBenefits(List.of("Elastyczne godziny pracy, Praca zdalna"));
+        // Retrieve valid category ID from existing data or setup new one
+        String categoryId = categoryRepository.findAll().get(0).getId();
+        request.setCategoryId(categoryId);
+        request.setUserId("cf8901ec-dbcb-4dfc-b40f-1c0d4b2dc13a");
 
         mockMvc.perform(post(baseUrl + "/create")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.companyName").value("New Company ABC"))
-                .andExpect(jsonPath("$.position").value("Software Engineer"));
-
-
+                .andExpect(jsonPath("$.companyName").value("Meta"))
+                .andExpect(jsonPath("$.position").value("Backend Developer"));
     }
 
     @Test
@@ -150,7 +175,7 @@ public class JobIntegrationTest {
         JobUpdateRequest request = new JobUpdateRequest();
         request.setId(jobId);
         request.setCompanyName("Updated Company");
-        request.setPosition("Senior Software Engineer");
+        request.setPosition("Senior Backend Developer");
         request.setLocation("San Francisco");
 
         mockMvc.perform(put(baseUrl + "/update")
@@ -158,7 +183,7 @@ public class JobIntegrationTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.companyName").value("Updated Company"))
-                .andExpect(jsonPath("$.position").value("Senior Software Engineer"))
+                .andExpect(jsonPath("$.position").value("Senior Backend Developer"))
                 .andExpect(jsonPath("$.location").value("San Francisco"));
     }
 
@@ -167,13 +192,19 @@ public class JobIntegrationTest {
     public void testUpdateJobOwner() throws Exception {
         JobOwnerUpdateRequest request = new JobOwnerUpdateRequest();
         request.setId(jobId);
-        request.setUserId("eafd530a-ce48-4c85-bcc4-ea66c1911eea");
+        request.setUserId("cf8901ec-dbcb-4dfc-b40f-1c0d4b2dc13a");
+
+        UserDto mockUser = new UserDto();
+        mockUser.setId("cf8901ec-dbcb-4dfc-b40f-1c0d4b2dc13a");
+        mockUser.setUsername("testuser");
+        
+        when(userServiceClient.getUserById(anyString())).thenReturn(ResponseEntity.ok(mockUser));
 
         mockMvc.perform(put(baseUrl + "/update/job-owner")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.userId").value("eafd530a-ce48-4c85-bcc4-ea66c1911eea"));
+                .andExpect(jsonPath("$.userId").value("cf8901ec-dbcb-4dfc-b40f-1c0d4b2dc13a"));
     }
 
     @Test
@@ -187,7 +218,8 @@ public class JobIntegrationTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     public void testGetJobsByCategoryId() throws Exception {
-        mockMvc.perform(get(baseUrl + "/getJobsByCategoryId/{id}", "99784346-6734-4834-8bde-63af31f31d40")
+        String categoryId = categoryRepository.findAll().get(0).getId();
+        mockMvc.perform(get(baseUrl + "/getJobsByCategoryId/{id}", categoryId)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.length()").isNotEmpty());
@@ -196,7 +228,7 @@ public class JobIntegrationTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     public void testGetJobsByUserId() throws Exception {
-        mockMvc.perform(get(baseUrl + "/getJobsByUserId/{id}", "eafd530a-ce48-4c85-bcc4-ea66c1911eea")
+        mockMvc.perform(get(baseUrl + "/getJobsByUserId/{id}", "cf8901ec-dbcb-4dfc-b40f-1c0d4b2dc13a")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.length()").isNotEmpty());

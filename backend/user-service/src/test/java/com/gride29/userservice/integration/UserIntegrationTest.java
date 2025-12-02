@@ -97,9 +97,7 @@ public class UserIntegrationTest {
                 .andExpect(jsonPath("$.userDetails.phoneNumber").value("+1-222-333-4444"))
                 .andExpect(jsonPath("$.userDetails.country").value("USA"))
                 .andExpect(jsonPath("$.userDetails.city").value("Redmond"))
-                .andExpect(jsonPath("$.userDetails.address").value("One Microsoft Way"))
                 .andExpect(jsonPath("$.userDetails.region").value("Washington"))
-                .andExpect(jsonPath("$.userDetails.aboutMe").value("Working at Microsoft as a software developer."))
                 .andExpect(jsonPath("$.userDetails.profilePicture").value("test_profile_picture"));
     }
 

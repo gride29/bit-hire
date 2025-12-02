@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.*;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.ArrayList;
@@ -186,8 +187,8 @@ public class UserServiceTest {
         submissionDto2.setId("submission2");
 
         when(userRepository.findById(anyString())).thenReturn(Optional.of(user));
-        when(jobServiceClient.getSubmissionById("submission1")).thenReturn(ResponseEntity.ok(submissionDto1));
-        when(jobServiceClient.getSubmissionById("submission2")).thenReturn(ResponseEntity.ok(submissionDto2));
+        when(jobServiceClient.getSubmissionByIdOrNull("submission1")).thenReturn(ResponseEntity.ok(submissionDto1));
+        when(jobServiceClient.getSubmissionByIdOrNull("submission2")).thenReturn(ResponseEntity.ok(submissionDto2));
 
         List<SubmissionDto> result = userService.getSubmissionsByUserId("1");
 
@@ -220,5 +221,22 @@ public class UserServiceTest {
 
         assertFalse(user.getSubmissions().contains("submission1"));
         verify(userRepository, times(1)).save(user);
+    }
+
+    @Test
+    public void testGetUsersByIds() {
+        List<String> ids = List.of("1", "2");
+        User user1 = User.builder().username("user1").email("user1@example.com").build();
+        ReflectionTestUtils.setField(user1, "id", "1");
+        User user2 = User.builder().username("user2").email("user2@example.com").build();
+        ReflectionTestUtils.setField(user2, "id", "2");
+
+        when(userRepository.findAllById(ids)).thenReturn(List.of(user1, user2));
+
+        List<com.gride29.userservice.dto.UserCompanyDto> result = userService.getUsersByIds(ids);
+
+        assertEquals(2, result.size());
+        assertEquals("user1", result.get(0).getUsername());
+        assertEquals("user2", result.get(1).getUsername());
     }
 }
