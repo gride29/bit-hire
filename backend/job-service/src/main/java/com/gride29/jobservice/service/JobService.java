@@ -13,6 +13,7 @@ import com.gride29.jobservice.request.job.JobOwnerUpdateRequest;
 import com.gride29.jobservice.request.job.JobUpdateRequest;
 import com.gride29.jobservice.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -27,6 +28,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class JobService {
     private final JobRepository jobRepository;
     private final CategoryRepository categoryRepository;
@@ -90,7 +92,43 @@ public class JobService {
         Sort sort = Sort.by(direction, field);
         Pageable pageable = PageRequest.of(page, size, sort);
         
-        return jobRepository.findAll(pageable).map(this::convertToJobDto);
+        Page<Job> jobs = jobRepository.findAll(pageable);
+        return mapJobsToDtos(jobs);
+    }
+
+    private Page<JobDto> mapJobsToDtos(Page<Job> jobs) {
+        if (jobs.isEmpty()) {
+            return Page.empty();
+        }
+
+        List<String> userIds = jobs.stream()
+                .map(Job::getUserId)
+                .distinct()
+                .toList();
+
+        Map<String, UserDto> userMap = new HashMap<>();
+        try {
+            List<UserDto> users = userServiceClient.getUsersByIds(userIds).getBody();
+            if (users != null) {
+                userMap = users.stream()
+                        .collect(Collectors.toMap(UserDto::getId, user -> user));
+            }
+        } catch (Exception e) {
+            log.error("Failed to fetch user details for jobs", e);
+        }
+
+        Map<String, UserDto> finalUserMap = userMap;
+        return jobs.map(job -> {
+            JobDto jobDto = modelMapper.map(job, JobDto.class);
+            jobDto.setFormattedSalary(job.getFormattedSalary());
+
+            UserDto user = finalUserMap.get(job.getUserId());
+            if (user != null) {
+                jobDto.setCompanyName(user.getCompanyName());
+                jobDto.setCompanyLogo(user.getCompanyLogo());
+            }
+            return jobDto;
+        });
     }
 
     public Page<JobDto> getAll(int page, int size) {
@@ -98,9 +136,9 @@ public class JobService {
     }
 
     public List<JobDto> getAllWithoutPagination() {
-        return jobRepository.findAll().stream()
-                .map(this::convertToJobDto)
-                .collect(Collectors.toList());
+        List<Job> jobs = jobRepository.findAll();
+        Page<Job> jobPage = new PageImpl<>(jobs);
+        return mapJobsToDtos(jobPage).getContent();
     }
 
     public Job getJobById(String id) {
@@ -248,7 +286,7 @@ public class JobService {
 
     public Page<JobDto> getFilteredJobs(JobFilterRequest request) {
         if ("technologies".equals(request.getSortBy())) {
-            Page<JobDto> filteredJobs = jobRepository
+            Page<Job> filteredJobs = jobRepository
                 .findWithFilters(
                     request.getCategories(),
                     request.getLocations(),
@@ -260,10 +298,9 @@ public class JobService {
                     request.getSalaryMax(),
                     request.getSearchTerm(),
                     PageRequest.of(0, Integer.MAX_VALUE) 
-                )
-                .map(this::convertToJobDto);
+                );
 
-            List<JobDto> sortedJobs = new ArrayList<>(filteredJobs.getContent());
+            List<JobDto> sortedJobs = new ArrayList<>(mapJobsToDtos(filteredJobs).getContent());
             if ("asc".equalsIgnoreCase(request.getSortDir())) {
                 sortedJobs.sort((a, b) -> {
                     String techA = String.join(",", a.getTechnologies());
@@ -326,7 +363,7 @@ public class JobService {
         List<String> specializations = request.getSpecializations() != null && !request.getSpecializations().isEmpty() ? 
             request.getSpecializations() : null;
         
-        return jobRepository
+        Page<Job> jobPage = jobRepository
             .findWithFilters(
                 categories,
                 locations,
@@ -338,16 +375,15 @@ public class JobService {
                 request.getSalaryMax(),
                 request.getSearchTerm(),
                 pageable
-            )
-            .map(this::convertToJobDto);
+            );
+            
+        return mapJobsToDtos(jobPage);
     }
 
     public List<JobDto> getJobsSortedByTechnologies(String direction) {
         List<Job> jobs = jobRepository.findAll();
         
-        List<JobDto> jobDtos = jobs.stream()
-            .map(this::convertToJobDto)
-            .collect(Collectors.toList());
+        List<JobDto> jobDtos = mapJobsToDtos(new PageImpl<>(jobs)).getContent();
 
         if ("asc".equalsIgnoreCase(direction)) {
             jobDtos.sort((a, b) -> {

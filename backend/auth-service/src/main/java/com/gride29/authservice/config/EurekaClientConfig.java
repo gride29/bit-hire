@@ -1,10 +1,12 @@
 package com.gride29.authservice.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
 @Configuration
+@Slf4j
 public class EurekaClientConfig {
 
     private final Environment environment;
@@ -25,7 +27,7 @@ public class EurekaClientConfig {
 
         for (String key : keys) {
             String value = environment.getProperty(key);
-            System.out.println("Eureka Client Property - " + key + ": " + value);
+            log.info("Eureka Client Property - {}: {}", key, value);
         }
 
         return true;

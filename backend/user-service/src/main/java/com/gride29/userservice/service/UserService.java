@@ -154,6 +154,24 @@ public class UserService {
         return user.getCompanyDetails() != null && user.getCompanyDetails().getNip() != null;
     }
 
+    public List<UserCompanyDto> getUsersByIds(List<String> ids) {
+        return userRepository.findAllById(ids).stream()
+                .map(user -> {
+                    UserCompanyDto dto = new UserCompanyDto();
+                    dto.setId(user.getId());
+                    dto.setUsername(user.getUsername());
+                    dto.setEmail(user.getEmail());
+                    if (user.getCompanyDetails() != null) {
+                        dto.setCompanyName(user.getCompanyDetails().getCompanyName());
+                    }
+                    if (user.getUserDetails() != null) {
+                        dto.setCompanyLogo(user.getUserDetails().getProfilePicture());
+                    }
+                    return dto;
+                })
+                .toList();
+    }
+
     public List<String> getFavorites(String userId) {
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
         return user.getFavorites();
