@@ -43,8 +43,8 @@ public class CategoryController {
 
     @PutMapping("/update")
     // @PreAuthorize("hasRole('ADMIN')")
-    ResponseEntity<JobDto> updateCategoryById(@Valid @RequestBody CategoryUpdateRequest request) {
-        return ResponseEntity.ok(modelMapper.map(categoryService.updateCategoryById(request), JobDto.class));
+    ResponseEntity<CategoryDto> updateCategoryById(@Valid @RequestBody CategoryUpdateRequest request) {
+        return ResponseEntity.ok(modelMapper.map(categoryService.updateCategoryById(request), CategoryDto.class));
     }
 
     @DeleteMapping("/deleteCategoryById/{id}")

@@ -1,8 +1,10 @@
 package com.gride29.jobservice.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gride29.jobservice.dto.JobDto;
 import com.gride29.jobservice.model.Job;
 import com.gride29.jobservice.request.job.JobCreateRequest;
+import com.gride29.jobservice.request.job.JobFilterRequest;
 import com.gride29.jobservice.request.job.JobOwnerUpdateRequest;
 import com.gride29.jobservice.request.job.JobUpdateRequest;
 import com.gride29.jobservice.service.JobService;
@@ -12,17 +14,19 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.modelmapper.ModelMapper;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 public class JobControllerTest {
 
@@ -35,182 +39,182 @@ public class JobControllerTest {
     @InjectMocks
     private JobController jobController;
 
+    private MockMvc mockMvc;
+    private ObjectMapper objectMapper = new ObjectMapper();
+
     @BeforeEach
     public void setUp() {
         MockitoAnnotations.openMocks(this);
+        mockMvc = MockMvcBuilders.standaloneSetup(jobController).build();
     }
 
     @Test
-    public void testCreateJob() {
+    public void testCreateJob() throws Exception {
         JobCreateRequest request = new JobCreateRequest();
         request.setCompanyName("Company ABC");
+        request.setCompanyLogo("logo.png");
         request.setPosition("Software Engineer");
+        request.setWorkMode("Remote");
+        request.setLocation("NY");
+        request.setJobType("Full-time");
+        request.setWorkingHours("40");
+        request.setSalaryMin(1000);
+        request.setSalaryMax(2000);
+        request.setResponsibilities("Dev");
+        request.setRequirements("Java");
+        request.setAboutProject("Project");
+        request.setCategoryId("1");
+        request.setUserId("1");
 
         Job job = new Job();
-        job.setCompanyName("Company ABC");
-        job.setPosition("Software Engineer");
-
         JobDto jobDto = new JobDto();
-        jobDto.setId("1");
         jobDto.setCompanyName("Company ABC");
-        jobDto.setPosition("Software Engineer");
 
         when(jobService.createJob(any(JobCreateRequest.class))).thenReturn(job);
-        when(modelMapper.map(any(Job.class), any())).thenReturn(jobDto);
+        when(modelMapper.map(any(Job.class), eq(JobDto.class))).thenReturn(jobDto);
 
-        ResponseEntity<JobDto> response = jobController.createJob(request);
-
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertEquals("Company ABC", Objects.requireNonNull(response.getBody()).getCompanyName());
-        assertEquals("Software Engineer", response.getBody().getPosition());
+        mockMvc.perform(post("/v1/job-service/job/create")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.companyName").value("Company ABC"));
     }
 
     @Test
-    public void testGetJobById() {
+    public void testGetAllJobs() {
+        Page<JobDto> page = new PageImpl<>(List.of(new JobDto()));
+
+        when(jobService.getAll(anyInt(), anyInt(), any(), any())).thenReturn(page);
+
+        var response = jobController.getAllJobs(0, 10, null, null);
+        
+        assert response.getStatusCode().is2xxSuccessful();
+        assert response.getBody() != null;
+        assert response.getBody().getContent().size() == 1;
+    }
+
+    @Test
+    public void testGetJobById() throws Exception {
         JobDto jobDto = new JobDto();
         jobDto.setId("1");
-        jobDto.setCompanyName("Company ABC");
-        jobDto.setPosition("Software Engineer");
-
         when(jobService.getJobDtoById("1")).thenReturn(jobDto);
 
-        ResponseEntity<JobDto> response = jobController.getJobById("1");
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("Company ABC", Objects.requireNonNull(response.getBody()).getCompanyName());
-        assertEquals("Software Engineer", response.getBody().getPosition());
+        mockMvc.perform(get("/v1/job-service/job/getJobById/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("1"));
     }
 
     @Test
-    public void testGetJobsByCategoryId() {
-        List<Job> jobs = new ArrayList<>();
+    public void testGetJobsByCategoryId() throws Exception {
         Job job = new Job();
-        job.setCompanyName("Company ABC");
-        job.setPosition("Software Engineer");
-        jobs.add(job);
-
         JobDto jobDto = new JobDto();
-        jobDto.setCompanyName("Company ABC");
-        jobDto.setPosition("Software Engineer");
+        when(jobService.getJobsByCategoryId("1")).thenReturn(List.of(job));
+        when(modelMapper.map(job, JobDto.class)).thenReturn(jobDto);
 
-        when(jobService.getJobsByCategoryId("1")).thenReturn(jobs);
-        when(modelMapper.map(any(Job.class), any())).thenReturn(jobDto);
-
-        ResponseEntity<List<JobDto>> response = jobController.getJobsByCategoryId("1");
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(1, Objects.requireNonNull(response.getBody()).size());
-        assertEquals("Company ABC", response.getBody().get(0).getCompanyName());
-        assertEquals("Software Engineer", response.getBody().get(0).getPosition());
+        mockMvc.perform(get("/v1/job-service/job/getJobsByCategoryId/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
     }
 
     @Test
-    public void testGetJobsByUserId() {
-        List<Job> jobs = new ArrayList<>();
+    public void testGetJobsByUserId() throws Exception {
         Job job = new Job();
-        job.setCompanyName("Company ABC");
-        job.setPosition("Software Engineer");
-        jobs.add(job);
-
         JobDto jobDto = new JobDto();
-        jobDto.setCompanyName("Company ABC");
-        jobDto.setPosition("Software Engineer");
+        when(jobService.getJobsByUserId("1")).thenReturn(List.of(job));
+        when(modelMapper.map(job, JobDto.class)).thenReturn(jobDto);
 
-        when(jobService.getJobsByUserId("1")).thenReturn(jobs);
-        when(modelMapper.map(any(Job.class), any())).thenReturn(jobDto);
-
-        ResponseEntity<List<JobDto>> response = jobController.getJobsByUserId("1");
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(1, Objects.requireNonNull(response.getBody()).size());
-        assertEquals("Company ABC", response.getBody().get(0).getCompanyName());
-        assertEquals("Software Engineer", response.getBody().get(0).getPosition());
+        mockMvc.perform(get("/v1/job-service/job/getJobsByUserId/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
     }
 
     @Test
-    public void testUpdateJob() {
+    public void testUpdateJob() throws Exception {
         JobUpdateRequest request = new JobUpdateRequest();
         request.setId("1");
-        request.setCompanyName("Company XYZ");
-        request.setPosition("Updated Job");
-
+        
         Job job = new Job();
-        job.setCompanyName("Company XYZ");
-        job.setPosition("Updated Job");
-
         JobDto jobDto = new JobDto();
         jobDto.setId("1");
-        jobDto.setCompanyName("Company XYZ");
-        jobDto.setPosition("Updated Job");
 
         when(jobService.updateJob(any(JobUpdateRequest.class))).thenReturn(job);
-        when(modelMapper.map(any(Job.class), any())).thenReturn(jobDto);
+        when(modelMapper.map(job, JobDto.class)).thenReturn(jobDto);
 
-        ResponseEntity<JobDto> response = jobController.updateJob(request);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("Company XYZ", Objects.requireNonNull(response.getBody()).getCompanyName());
-        assertEquals("Updated Job", response.getBody().getPosition());
+        mockMvc.perform(put("/v1/job-service/job/update")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("1"));
     }
 
     @Test
-    public void testUpdateJobOwner() {
+    public void testUpdateJobOwner() throws Exception {
         JobOwnerUpdateRequest request = new JobOwnerUpdateRequest();
         request.setId("1");
         request.setUserId("2");
-
+        
         Job job = new Job();
-        job.setUserId("2");
-
         JobDto jobDto = new JobDto();
         jobDto.setId("1");
-        jobDto.setUserId("2");
 
         when(jobService.updateJobOwner(any(JobOwnerUpdateRequest.class))).thenReturn(job);
-        when(modelMapper.map(any(Job.class), any())).thenReturn(jobDto);
+        when(modelMapper.map(job, JobDto.class)).thenReturn(jobDto);
 
-        ResponseEntity<JobDto> response = jobController.updateJobOwner(request);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("2", Objects.requireNonNull(response.getBody()).getUserId());
+        mockMvc.perform(put("/v1/job-service/job/update/job-owner")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("1"));
     }
 
     @Test
-    public void testDeleteJobById() {
-        ResponseEntity<Void> response = jobController.deleteJobById("1");
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
+    public void testDeleteJobById() throws Exception {
+        mockMvc.perform(delete("/v1/job-service/job/deleteJobById/1"))
+                .andExpect(status().isOk());
     }
 
     @Test
-    public void testGetFilters() {
-        Map<String, List<String>> filters = Map.of(
-                "category", List.of("Engineering", "Marketing"),
-                "location", List.of("New York", "San Francisco")
-        );
+    public void testGetFilters() throws Exception {
+        when(jobService.getAllFilters()).thenReturn(Map.of("category", List.of("Tech")));
 
-        when(jobService.getAllFilters()).thenReturn(filters);
-
-        Map<String, List<String>> response = jobController.getFilters();
-
-        assertEquals(2, response.size());
-        assertEquals(List.of("Engineering", "Marketing"), response.get("category"));
-        assertEquals(List.of("New York", "San Francisco"), response.get("location"));
+        mockMvc.perform(get("/v1/job-service/job/filters"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.category[0]").value("Tech"));
     }
 
     @Test
-    public void testGenerateSalaryReport() {
-        Map<String, Object> report = Map.of(
-                "averageSalary", 120000,
-                "medianSalary", 115000
-        );
+    public void testGenerateSalaryReport() throws Exception {
+        when(jobService.generateSalaryReport("Tech", "Java", "NY"))
+                .thenReturn(Map.of("medianSalary", 100000));
 
-        when(jobService.generateSalaryReport("Engineering", "Java", "New York")).thenReturn(report);
+        mockMvc.perform(get("/v1/job-service/job/generate-report")
+                        .param("category", "Tech")
+                        .param("technology", "Java")
+                        .param("location", "NY"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.medianSalary").value(100000));
+    }
 
-        ResponseEntity<Map<String, Object>> response = jobController.generateSalaryReport("Engineering", "Java", "New York");
+    @Test
+    public void testFilterJobs() {
+        JobFilterRequest request = new JobFilterRequest();
+        Page<JobDto> page = new PageImpl<>(List.of(new JobDto()));
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(120000, response.getBody().get("averageSalary"));
-        assertEquals(115000, response.getBody().get("medianSalary"));
+        when(jobService.getFilteredJobs(any(JobFilterRequest.class))).thenReturn(page);
+
+        var response = jobController.filterJobs(request);
+
+        assert response.getStatusCode().is2xxSuccessful();
+        assert response.getBody() != null;
+        assert response.getBody().getContent().size() == 1;
+    }
+
+    @Test
+    public void testGetAllWithoutPagination() throws Exception {
+        when(jobService.getAllWithoutPagination()).thenReturn(List.of(new JobDto()));
+
+        mockMvc.perform(get("/v1/job-service/job/all"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
     }
 }
