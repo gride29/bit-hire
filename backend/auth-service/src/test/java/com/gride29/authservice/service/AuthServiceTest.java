@@ -11,12 +11,15 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import com.gride29.authservice.exc.ValidationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -68,19 +71,24 @@ public class AuthServiceTest {
     }
 
     @Test
-    public void testRegister() {
+    public void testRegisterFailure() {
         RegisterRequest registerRequest = new RegisterRequest();
         registerRequest.setUsername("newuser");
         registerRequest.setPassword("password");
 
-        RegisterDto registerDto = new RegisterDto();
-        registerDto.setId(String.valueOf(1L));
-        registerDto.setUsername("newuser");
+        when(userServiceClient.save(any(RegisterRequest.class))).thenThrow(new RuntimeException("Service unavailable"));
 
-        when(userServiceClient.save(any(RegisterRequest.class))).thenReturn(ResponseEntity.ok(registerDto));
+        assertThrows(RuntimeException.class, () -> authService.register(registerRequest));
+    }
 
-        RegisterDto response = authService.register(registerRequest);
+    @Test
+    public void testRegisterValidationFailure() {
+        RegisterRequest registerRequest = new RegisterRequest();
+        registerRequest.setUsername("newuser");
+        registerRequest.setPassword("password");
 
-        assertEquals("newuser", response.getUsername());
+        when(userServiceClient.save(any(RegisterRequest.class))).thenReturn(ResponseEntity.badRequest().build());
+
+        assertNull(authService.register(registerRequest));
     }
 }

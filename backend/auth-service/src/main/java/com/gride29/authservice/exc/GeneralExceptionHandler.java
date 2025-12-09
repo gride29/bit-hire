@@ -2,6 +2,7 @@ package com.gride29.authservice.exc;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -20,6 +21,11 @@ public class GeneralExceptionHandler {
     @ExceptionHandler(GenericErrorResponse.class)
     public ResponseEntity<?> genericError(GenericErrorResponse exception) {
         return buildErrorResponse(exception.getMessage(), exception.getHttpStatus());
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<?> badCredentialsException(BadCredentialsException exception) {
+        return buildErrorResponse(exception.getMessage(), HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(WrongCredentialsException.class)

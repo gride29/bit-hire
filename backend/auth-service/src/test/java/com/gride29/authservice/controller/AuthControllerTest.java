@@ -14,9 +14,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 
-import java.util.Objects;
+import com.gride29.authservice.exc.WrongCredentialsException;
+import org.junit.jupiter.api.Assertions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.util.Objects;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -63,5 +66,27 @@ public class AuthControllerTest {
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals("newuser", Objects.requireNonNull(response.getBody()).getUsername());
+    }
+
+    @Test
+    public void testLoginFailure() {
+        LoginRequest loginRequest = new LoginRequest();
+        loginRequest.setUsername("testuser");
+        loginRequest.setPassword("wrongpassword");
+
+        when(authService.login(any(LoginRequest.class))).thenThrow(new WrongCredentialsException("Wrong credentials"));
+
+        assertThrows(WrongCredentialsException.class, () -> authController.login(loginRequest));
+    }
+
+    @Test
+    public void testRegisterFailure() {
+        RegisterRequest registerRequest = new RegisterRequest();
+        registerRequest.setUsername("newuser");
+        registerRequest.setPassword("password");
+
+        when(authService.register(any(RegisterRequest.class))).thenThrow(new RuntimeException("Service unavailable"));
+
+        assertThrows(RuntimeException.class, () -> authController.register(registerRequest));
     }
 }
