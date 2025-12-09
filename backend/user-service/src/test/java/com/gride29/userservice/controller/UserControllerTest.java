@@ -246,6 +246,23 @@ public class UserControllerTest {
     }
 
     @Test
+    public void testGetUsersByIds() {
+        List<String> ids = List.of("1", "2");
+        List<UserCompanyDto> users = new ArrayList<>();
+        UserCompanyDto user1 = new UserCompanyDto();
+        user1.setUsername("user1");
+        users.add(user1);
+
+        when(userService.getUsersByIds(ids)).thenReturn(users);
+
+        ResponseEntity<List<UserCompanyDto>> response = userController.getUsersByIds(ids);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(1, Objects.requireNonNull(response.getBody()).size());
+        assertEquals("user1", response.getBody().get(0).getUsername());
+    }
+
+    @Test
     public void testGetFavorites() {
         List<String> favorites = List.of("job1", "job2");
 

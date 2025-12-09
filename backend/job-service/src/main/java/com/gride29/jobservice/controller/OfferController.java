@@ -9,7 +9,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import java.security.Principal;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
@@ -23,10 +23,9 @@ public class OfferController {
     private final ModelMapper modelMapper;
 
     @PostMapping("/make")
-    @PreAuthorize("hasRole('COMPANY_USER')")
+    @PreAuthorize("hasRole('ADMIN') or @jobService.isCompanyUser(authentication.name)")
     public ResponseEntity<OfferDto> makeOffer(
-            @Valid @RequestBody MakeAnOfferRequest request,
-            @AuthenticationPrincipal String principal) {
+            @Valid @RequestBody MakeAnOfferRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(modelMapper.map(offerService.makeAnOffer(request), OfferDto.class));
     }
@@ -52,18 +51,18 @@ public class OfferController {
     public ResponseEntity<OfferDto> updateOfferStatus(
             @PathVariable String offerId,
             @RequestParam OfferStatus status,
-            @AuthenticationPrincipal String principal) {
+            Principal principal) {
         return ResponseEntity.ok(modelMapper.map(
-                offerService.updateOfferStatus(offerId, status, principal), 
+                offerService.updateOfferStatus(offerId, status, principal.getName()),
                 OfferDto.class));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('COMPANY_USER')")
+    @PreAuthorize("hasRole('ADMIN') or @jobService.isCompanyUser(authentication.name)")
     public ResponseEntity<Void> deleteOffer(
             @PathVariable String id,
-            @AuthenticationPrincipal String principal) {
-        offerService.deleteOfferById(id, principal);
+            Principal principal) {
+        offerService.deleteOfferById(id, principal.getName());
         return ResponseEntity.ok().build();
     }
 }

@@ -8,6 +8,7 @@ import com.gride29.jobservice.exc.NotFoundException;
 import com.gride29.jobservice.model.Offer;
 import com.gride29.jobservice.model.Submission;
 import com.gride29.jobservice.repository.OfferRepository;
+import com.gride29.jobservice.repository.SubmissionRepository;
 import com.gride29.jobservice.request.notification.SendNotificationRequest;
 import com.gride29.jobservice.request.offer.MakeAnOfferRequest;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class OfferService {
     private final OfferRepository offerRepository;
+    private final SubmissionRepository submissionRepository;
     private final SubmissionService submissionService;
     private final UserServiceClient userServiceClient;
     private final KafkaTemplate<String, SendNotificationRequest> kafkaTemplate;
@@ -42,10 +44,8 @@ public class OfferService {
             throw new NotFoundException("Candidate not found");
         }
 
-        SubmissionDto submission = submissionService.getSubmissionById(request.getSubmissionId());
-        if (submission == null) {
-            throw new NotFoundException("Submission not found");
-        }
+        Submission submission = submissionRepository.findById(request.getSubmissionId())
+                .orElseThrow(() -> new NotFoundException("Submission not found"));
 
         if (!submission.getUserId().equals(request.getCandidateUserId())) {
             throw new IllegalArgumentException("Submission does not belong to the specified candidate");
@@ -58,7 +58,7 @@ public class OfferService {
                 .position(request.getPosition())
                 .description(request.getDescription())
                 .status(OfferStatus.PENDING)
-                .submission(modelMapper.map(submission, Submission.class))
+                .submission(submission)
                 .build();
 
         offerRepository.save(toSave);

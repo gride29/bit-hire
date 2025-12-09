@@ -7,7 +7,9 @@ import com.gride29.userservice.dto.SubmissionDto;
 import com.gride29.userservice.enums.Active;
 import com.gride29.userservice.enums.Role;
 import com.gride29.userservice.exc.NotFoundException;
+import com.gride29.userservice.model.CompanyDetails;
 import com.gride29.userservice.model.User;
+import com.gride29.userservice.model.UserDetails;
 import com.gride29.userservice.repository.UserRepository;
 import com.gride29.userservice.request.RegisterRequest;
 import com.gride29.userservice.request.UserUpdateRequest;
@@ -149,6 +151,19 @@ public class UserServiceTest {
     }
 
     @Test
+    public void testGetFavorites() {
+        List<String> favorites = List.of("job1", "job2");
+        User user = User.builder().username("user1").favorites(favorites).build();
+        when(userRepository.findById("1")).thenReturn(Optional.of(user));
+
+        List<String> result = userService.getFavorites("1");
+
+        assertEquals(2, result.size());
+        assertTrue(result.contains("job1"));
+        assertTrue(result.contains("job2"));
+    }
+
+    @Test
     public void testAddFavorite() {
         User user = User.builder().username("user1").favorites(new ArrayList<>()).build();
         JobDto jobDto = new JobDto();
@@ -238,5 +253,96 @@ public class UserServiceTest {
         assertEquals(2, result.size());
         assertEquals("user1", result.get(0).getUsername());
         assertEquals("user2", result.get(1).getUsername());
+    }
+
+    @Test
+    public void testGetAllCompanyUsers() {
+        List<User> users = List.of(
+                User.builder().username("company1").companyDetails(new CompanyDetails()).build()
+        );
+        when(userRepository.findAllByCompanyDetailsIsNotNull()).thenReturn(users);
+
+        List<User> result = userService.getAllCompanyUsers();
+
+        assertEquals(1, result.size());
+        assertEquals("company1", result.get(0).getUsername());
+    }
+
+    @Test
+    public void testGetUserCompany() {
+        User user = User.builder()
+                .username("companyUser")
+                .email("company@example.com")
+                .companyDetails(CompanyDetails.builder().companyName("Tech Corp").build())
+                .userDetails(new UserDetails())
+                .build();
+        ReflectionTestUtils.setField(user, "id", "1");
+
+        when(userRepository.findById("1")).thenReturn(Optional.of(user));
+
+        com.gride29.userservice.dto.UserCompanyDto result = userService.getUserCompany("1");
+
+        assertEquals("1", result.getId());
+        assertEquals("companyUser", result.getUsername());
+        assertEquals("Tech Corp", result.getCompanyName());
+    }
+
+    @Test
+    public void testGetUserByEmail() {
+        User user = User.builder().username("user1").email("user1@example.com").build();
+        when(userRepository.findByEmail("user1@example.com")).thenReturn(Optional.of(user));
+
+        User result = userService.getUserByEmail("user1@example.com");
+
+        assertEquals("user1", result.getUsername());
+    }
+
+    @Test
+    public void testGetUserByUsername() {
+        User user = User.builder().username("user1").build();
+        when(userRepository.findByUsername("user1")).thenReturn(Optional.of(user));
+
+        User result = userService.getUserByUsername("user1");
+
+        assertEquals("user1", result.getUsername());
+    }
+
+    @Test
+    public void testUpdateCompanyDetails() {
+        User user = User.builder().username("companyUser").companyDetails(new CompanyDetails()).build();
+        ReflectionTestUtils.setField(user, "id", "1");
+        
+        UserUpdateRequest request = new UserUpdateRequest();
+        request.setId("1");
+        CompanyDetails companyDetailsReq = CompanyDetails.builder().companyName("New Name").build();
+        request.setCompanyDetails(companyDetailsReq);
+
+        when(userRepository.findById("1")).thenReturn(Optional.of(user));
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User result = userService.updateCompanyDetails(request);
+
+        assertEquals("New Name", result.getCompanyDetails().getCompanyName());
+    }
+
+    @Test
+    public void testIsCompanyUser_True() {
+        CompanyDetails companyDetails = CompanyDetails.builder().nip("123").build();
+        User user = User.builder().username("companyUser").companyDetails(companyDetails).build();
+        when(userRepository.findByUsername("companyUser")).thenReturn(Optional.of(user));
+
+        boolean result = userService.isCompanyUser("companyUser");
+
+        assertTrue(result);
+    }
+
+    @Test
+    public void testIsCompanyUser_False() {
+        User user = User.builder().username("user1").build();
+        when(userRepository.findByUsername("user1")).thenReturn(Optional.of(user));
+
+        boolean result = userService.isCompanyUser("user1");
+
+        assertFalse(result);
     }
 }
