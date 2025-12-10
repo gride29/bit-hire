@@ -43,7 +43,6 @@ public class StorageServiceTest {
         fileId = UUID.randomUUID().toString();
         filePath = folderPath + "/" + fileId;
 
-        // Ensure the folder exists
         java.io.File targetFolder = new java.io.File(folderPath);
         if (!targetFolder.exists()) {
             targetFolder.mkdirs();
@@ -59,6 +58,18 @@ public class StorageServiceTest {
         assertNotNull(fileId);
         verify(multipartFile, times(1)).transferTo(any(java.io.File.class));
         verify(fileRepository, times(1)).save(any(File.class));
+    }
+
+    @Test
+    public void testUploadImageToFileSystemIOException() throws IOException {
+        doThrow(new IOException("Disk full")).when(multipartFile).transferTo(any(java.io.File.class));
+
+        GenericErrorResponse exception = assertThrows(GenericErrorResponse.class, () -> {
+            storageService.uploadImageToFileSystem(multipartFile);
+        });
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exception.getHttpStatus());
+        assertEquals("Unable to save file to storage", exception.getMessage());
     }
 
     @Test
@@ -112,32 +123,6 @@ public class StorageServiceTest {
     }
 
     @Test
-    public void testDeleteImageFromFileSystem() throws IOException {
-        File file = File.builder().id(fileId).filePath(filePath).build();
-        when(fileRepository.findById(fileId)).thenReturn(Optional.of(file));
-        java.io.File physicalFile = new java.io.File(filePath);
-        physicalFile.createNewFile();
-
-        storageService.deleteImageFromFileSystem(fileId);
-
-        verify(fileRepository, times(1)).deleteById(fileId);
-
-        physicalFile.delete();
-    }
-
-    @Test
-    public void testDeleteImageFromFileSystemFileNotFound() {
-        when(fileRepository.findById(fileId)).thenReturn(Optional.empty());
-
-        GenericErrorResponse exception = assertThrows(GenericErrorResponse.class, () -> {
-            storageService.deleteImageFromFileSystem(fileId);
-        });
-
-        assertEquals(HttpStatus.NOT_FOUND, exception.getHttpStatus());
-        assertEquals("File not found", exception.getMessage());
-    }
-
-    @Test
     public void testFindFileById() {
         File file = File.builder().id(fileId).filePath(filePath).build();
         when(fileRepository.findById(fileId)).thenReturn(Optional.of(file));
@@ -159,5 +144,47 @@ public class StorageServiceTest {
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getHttpStatus());
         assertEquals("File not found", exception.getMessage());
+    }
+
+    @Test
+    public void testDeleteImageFromFileSystem() throws IOException {
+        File file = File.builder().id(fileId).filePath(filePath).build();
+        when(fileRepository.findById(fileId)).thenReturn(Optional.of(file));
+        java.io.File physicalFile = new java.io.File(filePath);
+        physicalFile.createNewFile();
+
+        storageService.deleteImageFromFileSystem(fileId);
+
+        verify(fileRepository, times(1)).deleteById(fileId);
+    }
+
+    @Test
+    public void testDeleteImageFromFileSystemFileNotFound() {
+        when(fileRepository.findById(fileId)).thenReturn(Optional.empty());
+        
+        GenericErrorResponse exception = assertThrows(GenericErrorResponse.class, () -> {
+            storageService.deleteImageFromFileSystem(fileId);
+        });
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getHttpStatus());
+        assertEquals("File not found", exception.getMessage());
+    }
+
+    @Test
+    public void testDeleteImageFromFileSystemDeletionFailure() throws IOException {
+        File file = File.builder().id(fileId).filePath(filePath).build();
+        when(fileRepository.findById(fileId)).thenReturn(Optional.of(file));
+        
+        java.io.File physicalFile = new java.io.File(filePath);
+        if(physicalFile.exists()) {
+            physicalFile.delete();
+        }
+        
+        GenericErrorResponse exception = assertThrows(GenericErrorResponse.class, () -> {
+            storageService.deleteImageFromFileSystem(fileId);
+        });
+        
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exception.getHttpStatus());
+        assertEquals("Unable to delete file from storage", exception.getMessage());
     }
 }

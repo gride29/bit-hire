@@ -16,11 +16,13 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {"spring.profiles.active=test"})
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -49,20 +51,17 @@ public class StorageIntegrationTest {
     @AfterEach
     public void tearDown() throws Exception {
         if (fileId != null) {
-            MvcResult result = mockMvc.perform(delete(baseUrl + "/delete/" + fileId)
-                            .contentType(MediaType.APPLICATION_JSON))
-                    .andReturn();
+            mockMvc.perform(delete(baseUrl + "/delete/" + fileId)
+                            .contentType(MediaType.APPLICATION_JSON));
 
-            int status = result.getResponse().getStatus();
-            String responseBody = result.getResponse().getContentAsString();
-
-            if (status != 200) {
-                System.err.println("Failed to delete file. Status: " + status + " Response: " + responseBody);
-            } else {
-                System.out.println("File deleted successfully. Response: " + responseBody);
+            if (fileRepository.existsById(fileId)) {
+                fileRepository.deleteById(fileId);
             }
+            
+            String basePath = System.getProperty("user.dir") + "/file-storage/src/main/resources/attachments/" + fileId;
+            Files.deleteIfExists(Paths.get(basePath));
+            Files.deleteIfExists(Paths.get(basePath + ".pdf"));
 
-            fileRepository.deleteById(fileId);
             fileId = null;
         }
     }
@@ -94,6 +93,15 @@ public class StorageIntegrationTest {
     }
 
     @Test
+    public void testUploadInvalidFileType() throws Exception {
+        MockMultipartFile file = new MockMultipartFile("pdf", "image.jpg", "image/jpeg", "content".getBytes());
+
+        mockMvc.perform(multipart(baseUrl + "/upload-pdf")
+                        .file(file))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     public void testDownloadPdfFromFileSystem() throws Exception {
         MockMultipartFile file = new MockMultipartFile("pdf", "file.pdf", "application/pdf", "pdf content".getBytes());
 
@@ -112,6 +120,13 @@ public class StorageIntegrationTest {
     }
 
     @Test
+    public void testDownloadNonExistentFile() throws Exception {
+        mockMvc.perform(get(baseUrl + "/download/{id}", "non-existent-id")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     public void testDeleteImageFromFileSystem() throws Exception {
         MockMultipartFile file = new MockMultipartFile("image", "image.jpg", "image/jpeg", "image content".getBytes());
 
@@ -127,5 +142,14 @@ public class StorageIntegrationTest {
                 .andExpect(status().isOk());
 
         assertTrue(Files.notExists(Paths.get(System.getProperty("user.dir") + "/file-storage/src/main/resources/attachments/" + fileId)));
+
+        fileId = null; 
+    }
+
+    @Test
+    public void testDeleteNonExistentFile() throws Exception {
+        mockMvc.perform(delete(baseUrl + "/delete/{id}", "non-existent-id")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
     }
 }

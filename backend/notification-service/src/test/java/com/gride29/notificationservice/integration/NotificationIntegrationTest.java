@@ -5,6 +5,8 @@ import com.gride29.notificationservice.email.MailgunEmailSender;
 import com.gride29.notificationservice.email.model.MailgunResponse;
 import com.gride29.notificationservice.email.request.EmailRequest;
 import com.gride29.notificationservice.listeners.NotificationListener;
+import com.gride29.notificationservice.model.Notification;
+import com.gride29.notificationservice.repository.NotificationRepository;
 import com.gride29.notificationservice.request.SendTaskAssignmentNotificationRequest;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,9 +14,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+
+import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -28,6 +31,9 @@ public class NotificationIntegrationTest {
     @Autowired
     private WebApplicationContext context;
 
+    @Autowired
+    private NotificationRepository notificationRepository;
+
     private MockMvc mockMvc;
 
     @Autowired
@@ -37,7 +43,7 @@ public class NotificationIntegrationTest {
     private MailgunEmailSender mailgunEmailSender;
 
     @MockBean
-    private NotificationListener notificationListener; // Mock to prevent Kafka connection attempts
+    private NotificationListener notificationListener;
 
     private String baseUrl;
 
@@ -46,29 +52,11 @@ public class NotificationIntegrationTest {
         this.mockMvc = MockMvcBuilders.webAppContextSetup(this.context).build();
         baseUrl = "/v1/notification";
 
-        // Mock email sender behavior
         MailgunResponse mockResponse = new MailgunResponse();
         mockResponse.setMessage("Queued. Thank you.");
         when(mailgunEmailSender.sendEmail(any())).thenReturn(mockResponse);
 
-        setupTestData();
-    }
-
-    private void setupTestData() throws Exception {
-        SendTaskAssignmentNotificationRequest request = SendTaskAssignmentNotificationRequest.builder()
-                .jobName("Job Title")
-                .submissionId("submission1")
-                .candidateName("Candidate")
-                .candidateEmail("candidate@example.com")
-                .build();
-
-        mockMvc.perform(post(baseUrl + "/sendTaskAssignmentEmail")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
+        notificationRepository.deleteAll();
     }
 
     @Test
@@ -104,9 +92,20 @@ public class NotificationIntegrationTest {
 
     @Test
     public void testGetAllByUserId() throws Exception {
-        mockMvc.perform(get(baseUrl + "/getAllByUserId/{userId}", "eafd530a-ce48-4c85-bcc4-ea66c1911eea")
+        String userId = "test-user-id";
+        Notification notification = Notification.builder()
+                .id(UUID.randomUUID().toString())
+                .userId(userId)
+                .message("Integration Test Notification")
+                .offerId("offer-123")
+                .build();
+        notificationRepository.save(notification);
+
+        mockMvc.perform(get(baseUrl + "/getAllByUserId/{userId}", userId)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.length()").exists()); // Just check if array exists, might be empty if no notifications saved
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].userId").value(userId))
+                .andExpect(jsonPath("$[0].message").value("Integration Test Notification"));
     }
 }
