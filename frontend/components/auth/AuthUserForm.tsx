@@ -16,8 +16,9 @@ import {
 import { useAuth } from "./AuthContext";
 import { useRouter } from "next/navigation";
 import axios from "axios";
+import { AuthUserFormProps } from "@/types";
 
-const AuthUserForm = ({ isCompany }: any) => {
+const AuthUserForm = ({ isCompany }: AuthUserFormProps) => {
 	const [isLogin, setIsLogin] = useState(true);
 	const [username, setUsername] = useState("");
 	const [email, setEmail] = useState("");
@@ -25,12 +26,13 @@ const AuthUserForm = ({ isCompany }: any) => {
 	const [confirmPassword, setConfirmPassword] = useState("");
 	const [nip, setNip] = useState("");
 	const [companyName, setCompanyName] = useState("");
-	const { login }: any = useAuth();
+	const auth = useAuth();
+	const login = auth?.login;
 	const router = useRouter();
 	const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
 	const [responseMsg, setResponseMsg] = useState("");
 
-	const handleSubmit = async (e: any) => {
+	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 
 		const endpoint = isLogin ? "login" : "register";
@@ -52,8 +54,8 @@ const AuthUserForm = ({ isCompany }: any) => {
 						username,
 						password,
 					});
-					if (loginResponse.data.token) {
-						login(loginResponse.data.token, username);
+					if (loginResponse.data.token && login) {
+						await login(loginResponse.data.token, username);
 						router.push("/");
 					}
 				} else if (response.data.token) {
@@ -66,8 +68,8 @@ const AuthUserForm = ({ isCompany }: any) => {
 								},
 							}
 						);
-						if (companyCheck.data) {
-							login(response.data.token, username);
+						if (companyCheck.data && login) {
+							await login(response.data.token, username);
 							router.push("/");
 						} else {
 							setResponseMsg("To nie jest konto firmowe.");
@@ -85,8 +87,8 @@ const AuthUserForm = ({ isCompany }: any) => {
 						if (companyCheck.data) {
 							setResponseMsg("To jest konto firmowe.");
 							setStatus("error");
-						} else {
-							login(response.data.token, username);
+						} else if (login) {
+							await login(response.data.token, username);
 							router.push("/");
 						}
 					}

@@ -1,7 +1,12 @@
 import { Card, CardHeader, CardBody, Image } from "@nextui-org/react";
 import NextLink from "next/link";
+import { Company } from "@/types";
 
-const CompanyCard = ({ company }: any) => {
+interface CompanyCardProps {
+	company: Company;
+}
+
+const CompanyCard = ({ company }: CompanyCardProps) => {
 	return (
 		<NextLink href={`/company-profiles/${company.id}`} legacyBehavior>
 			<a className="block">

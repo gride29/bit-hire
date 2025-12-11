@@ -14,8 +14,15 @@ import {
 	Spinner,
 } from "@nextui-org/react";
 import { useAuth } from "@/components/auth/AuthContext";
+import { Job } from "@/types";
 
-const fetchJobById = async (id: any) => {
+interface JobPageProps {
+	params: {
+		id: string;
+	};
+}
+
+const fetchJobById = async (id: string) => {
 	try {
 		const response = await axios.get(`/v1/job-service/job/getJobById/${id}`, {
 			headers: {
@@ -29,11 +36,12 @@ const fetchJobById = async (id: any) => {
 	}
 };
 
-export default function JobPage({ params }: any) {
+export default function JobPage({ params }: JobPageProps) {
 	const { id } = params;
-	const [job, setJob] = useState(null as any);
+	const [job, setJob] = useState<Job | null>(null);
 	const router = useRouter();
-	const { isCompanyUser }: any = useAuth();
+	const auth = useAuth();
+	const isCompanyUser = auth?.isCompanyUser;
 
 	useEffect(() => {
 		if (id) {
@@ -116,15 +124,15 @@ export default function JobPage({ params }: any) {
 					</div>
 					<div>
 						<h3 className="text-xl font-semibold">Specjalizacje</h3>
-						<p>{job.specializations.join(", ")}</p>
+						<p>{job.specializations?.join(", ") || "Nie podano"}</p>
 					</div>
 					<div>
 						<h3 className="text-xl font-semibold">Technologie</h3>
-						<p>{job.technologies.join(", ")}</p>
+						<p>{job.technologies?.join(", ") || "Nie podano"}</p>
 					</div>
 					<div>
 						<h3 className="text-xl font-semibold">Benefity</h3>
-						<p>{job.benefits.join(", ")}</p>
+						<p>{job.benefits?.join(", ") || "Nie podano"}</p>
 					</div>
 				</CardBody>
 				<CardFooter className="flex justify-center mt-6">

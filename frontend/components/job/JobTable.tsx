@@ -23,9 +23,20 @@ import axios from "axios";
 import { BiSortAlt2 } from "react-icons/bi";
 import { TiSortAlphabetically } from "react-icons/ti";
 import { getCookie } from "cookies-next";
+import { Job, ActiveFilters } from "@/types";
 
-const JobTable = ({ searchText, filters }: any) => {
-	const [jobs, setJobs] = useState<any>(null);
+interface JobTableProps {
+	searchText: string;
+	filters: ActiveFilters;
+}
+
+interface JobsResponse {
+	content: Job[];
+	totalPages: number;
+}
+
+const JobTable = ({ searchText, filters }: JobTableProps) => {
+	const [jobs, setJobs] = useState<JobsResponse | null>(null);
 	const [favorites, setFavorites] = useState<string[]>([]);
 	const [page, setPage] = useState(1);
 	const [loading, setLoading] = useState(false);
@@ -60,8 +71,14 @@ const JobTable = ({ searchText, filters }: any) => {
 				size: rowsPerPage,
 				sortBy: sortKey,
 				sortDir: sortOrder,
-				categories: filters?.categories?.length > 0 ? filters.categories : null,
-				locations: filters?.locations?.length > 0 ? filters.locations : null,
+				categories:
+					filters?.categories && filters.categories.length > 0
+						? filters.categories
+						: null,
+				locations:
+					filters?.locations && filters.locations.length > 0
+						? filters.locations
+						: null,
 				technologies:
 					filters?.technologies?.length > 0 ? filters.technologies : null,
 				workModes: filters?.workModes?.length > 0 ? filters.workModes : null,
@@ -172,7 +189,7 @@ const JobTable = ({ searchText, filters }: any) => {
 		}
 	};
 
-	const renderCell = (job: any, columnKey: any) => {
+	const renderCell = (job: Job, columnKey: string) => {
 		const cellValue = job[columnKey];
 
 		switch (columnKey) {
@@ -196,7 +213,7 @@ const JobTable = ({ searchText, filters }: any) => {
 			case "categoryName":
 				return job.categoryName;
 			case "technologies":
-				return job.technologies.join(", ");
+				return job.technologies?.join(", ") || "";
 			case "salary":
 				if (job.salaryMin && job.salaryMax) {
 					return `${job.salaryMin.toLocaleString()} - ${job.salaryMax.toLocaleString()} PLN`;
@@ -239,7 +256,7 @@ const JobTable = ({ searchText, filters }: any) => {
 
 	const router = useRouter();
 
-	const handleRowClick = (id: number) => {
+	const handleRowClick = (id: string) => {
 		router.push(`/job/${id}`);
 	};
 
@@ -320,7 +337,7 @@ const JobTable = ({ searchText, filters }: any) => {
 					}
 					items={items}
 				>
-					{items.map((item: any) => (
+					{items.map((item) => (
 						<TableRow
 							key={item.id}
 							onClick={() => handleRowClick(item.id)}

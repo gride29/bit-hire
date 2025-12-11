@@ -41,7 +41,10 @@ import { getCookie } from "cookies-next";
 
 export default function Navbar() {
 	const [isMenuOpen, setIsMenuOpen] = React.useState(false);
-	const { authToken, logout, isCompanyUser }: any = useAuth();
+	const auth = useAuth();
+	const authToken = auth?.authToken;
+	const logout = auth?.logout;
+	const isCompanyUser = auth?.isCompanyUser;
 	const router = useRouter();
 
 	const handleMenuClick = (path: string) => {
@@ -50,7 +53,7 @@ export default function Navbar() {
 	};
 
 	const handleLogout = () => {
-		logout();
+		logout?.();
 		setIsMenuOpen(false);
 		router.push("/");
 	};

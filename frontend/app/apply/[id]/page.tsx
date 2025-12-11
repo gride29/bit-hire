@@ -22,13 +22,20 @@ import { title } from "@/components/primitives";
 import { getCookie } from "cookies-next";
 import { useAuth } from "@/components/auth/AuthContext";
 
-const ApplyPage = ({ params }: any) => {
+interface ApplyPageProps {
+	params: {
+		id: string;
+	};
+}
+
+const ApplyPage = ({ params }: ApplyPageProps) => {
 	const [mounted, setMounted] = useState(false);
 	const { id } = params;
 	const router = useRouter();
 	const token = getCookie("authToken");
 	const username = getCookie("username");
-	const { isCompanyUser }: any = useAuth();
+	const auth = useAuth();
+	const isCompanyUser = auth?.isCompanyUser;
 
 	const [formData, setFormData] = useState({
 		name: "",
@@ -106,7 +113,7 @@ const ApplyPage = ({ params }: any) => {
 		return null;
 	}
 
-	const handleChange = (key: string, value: any) => {
+	const handleChange = (key: string, value: string) => {
 		setFormData({ ...formData, [key]: value });
 	};
 

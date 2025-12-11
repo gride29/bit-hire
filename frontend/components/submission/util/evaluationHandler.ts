@@ -314,20 +314,8 @@ export const handleCompile = (
 		),
 	};
 
-	const options = {
-		method: "POST",
-		url: process.env.NEXT_PUBLIC_RAPID_API_URL,
-		params: { base64_encoded: "true", fields: "*" },
-		headers: {
-			"content-type": "application/json",
-			"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
-			"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
-		},
-		data: formData,
-	};
-
 	axios
-		.request(options)
+		.post("/api/code-execution/submit", formData)
 		.then(function (response) {
 			const token = response.data.token;
 			console.log(token);
@@ -345,17 +333,8 @@ export const checkStatus = async (
 	setProcessing: any,
 	setOutputDetails: any
 ) => {
-	const options = {
-		method: "GET",
-		url: `${process.env.NEXT_PUBLIC_RAPID_API_URL}/${token}`,
-		params: { base64_encoded: "true", fields: "*" },
-		headers: {
-			"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
-			"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
-		},
-	};
 	try {
-		let response = await axios.request(options);
+		let response = await axios.get(`/api/code-execution/result/${token}`);
 		console.log(response.data, "status");
 		let statusId = response.data.status?.id;
 
@@ -402,21 +381,10 @@ export const handleEvaluate = async (
 		),
 	}));
 
-	const options = {
-		method: "POST",
-		url: `${process.env.NEXT_PUBLIC_RAPID_API_URL}/batch?base64_encoded=true`,
-		headers: {
-			"content-type": "application/json",
-			"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
-			"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
-		},
-		data: {
-			submissions,
-		},
-	};
-
 	try {
-		const response = await axios.request(options);
+		const response = await axios.post("/api/code-execution/batch", {
+			submissions,
+		});
 		const tokens = response.data.map((submission: any) => submission.token);
 		const results = await checkBatchStatus(
 			tokens,
@@ -438,25 +406,15 @@ export const checkBatchStatus = async (
 	setEvaluationProcessing: any,
 	testCasesLocal: any
 ) => {
-	const options = {
-		method: "GET",
-		url: `${process.env.NEXT_PUBLIC_RAPID_API_URL}/batch`,
-		params: {
-			tokens: tokens.join(","),
-			base64_encoded: "true",
-			fields: "stdout,status_id",
-		},
-		headers: {
-			"X-RapidAPI-Host": process.env.NEXT_PUBLIC_RAPID_API_HOST,
-			"X-RapidAPI-Key": process.env.NEXT_PUBLIC_RAPID_API_KEY,
-		},
-	};
-
 	try {
 		let allCompleted = false;
 		let response;
 		while (!allCompleted) {
-			response = await axios.request(options);
+			response = await axios.get("/api/code-execution/batch", {
+				params: {
+					tokens: tokens.join(","),
+				},
+			});
 			allCompleted = response.data.submissions.every(
 				(submission: any) =>
 					submission.status_id !== 1 && submission.status_id !== 2

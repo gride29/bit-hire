@@ -45,29 +45,48 @@ import { parseFunction } from "@/utils/codeParser";
 import { Language } from "@/components/submission/LanguagesDropdown";
 import TestCaseExample from "@/components/task/TestCaseExample";
 import { validateTestCases } from "@/utils/testCaseValidator";
+import { Submission, Task, TestCase, EvaluationResult } from "@/types";
 
-export default function SubmissionPage({ params }: any) {
+interface SubmissionPageProps {
+	params: {
+		id: string;
+	};
+}
+
+interface OutputDetails {
+	status?: { id: number; description: string };
+	memory?: number;
+	time?: string;
+	stdout?: string;
+	stderr?: string;
+	compile_output?: string;
+}
+
+export default function SubmissionPage({ params }: SubmissionPageProps) {
 	const { id } = params;
 	const router = useRouter();
-	const [submission, setSubmission] = useState(null as any);
-	const [code, setCode] = useState(null as any);
+	const [submission, setSubmission] = useState<Submission | null>(null);
+	const [code, setCode] = useState<string | null>(null);
 	const [customInput, setCustomInput] = useState("");
-	const [outputDetails, setOutputDetails] = useState(null as any);
-	const [processing, setProcessing] = useState(null as any);
-	const [evaluationProcessing, setEvaluationProcessing] = useState(null as any);
+	const [outputDetails, setOutputDetails] = useState<OutputDetails | null>(
+		null
+	);
+	const [processing, setProcessing] = useState<boolean>(false);
+	const [evaluationProcessing, setEvaluationProcessing] =
+		useState<boolean>(false);
 	const [language, setLanguage] = useState(languageOptions[0]);
 	const [taskDescription, setTaskDescription] = useState("");
 	const [taskCategory, setTaskCategory] = useState("");
 	const [taskDifficulty, setTaskDifficulty] = useState("");
 	const [isCompanyUser, setIsCompanyUser] = useState(false);
-	const [tasks, setTasks] = useState([] as any);
+	const [tasks, setTasks] = useState<Task[]>([]);
 	const [newTaskDescription, setNewTaskDescription] = useState("");
 	const [newTaskCategory, setNewTaskCategory] = useState(categories[0]);
 	const [newTaskDifficulty, setNewTaskDifficulty] = useState(difficulties[0]);
 	const [newTaskCodeScaffold, setNewTaskCodeScaffold] = useState("");
 	const [newTaskFunctionName, setNewTaskFunctionName] = useState("");
-	const [testCases, setTestCases] = useState([] as any);
-	const [newTestCases, setNewTestCases] = useState([] as any);
+	const [testCases, setTestCases] = useState<TestCase[]>([]);
+	const [newTestCases, setNewTestCases] = useState<TestCase[]>([]);
 	const [testCasesJson, setTestCasesJson] = useState("");
 	const [testCasesError, setTestCasesError] = useState("");
 	const [functionName, setFunctionName] = useState("");
@@ -75,7 +94,9 @@ export default function SubmissionPage({ params }: any) {
 	const [currentPage, setCurrentPage] = useState(1);
 	const [tasksPerPage] = useState(5);
 	const [resultsModalVisible, setResultsModalVisible] = useState(false);
-	const [evaluationResults, setEvaluationResults] = useState([] as any);
+	const [evaluationResults, setEvaluationResults] = useState<
+		EvaluationResult[]
+	>([]);
 	const [timeLeft, setTimeLeft] = useState(3600);
 	const [newTaskLanguage, setNewTaskLanguage] = useState<Language>(
 		languageOptions[0]
@@ -83,7 +104,7 @@ export default function SubmissionPage({ params }: any) {
 	const [syntaxErrors, setSyntaxErrors] = useState<string[]>([]);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-	const [editingTask, setEditingTask] = useState(null) as any;
+	const [editingTask, setEditingTask] = useState<Task | null>(null);
 	const [editingTestCasesJson, setEditingTestCasesJson] = useState("");
 	const [editingTestCasesError, setEditingTestCasesError] = useState("");
 	const [editingFunctionName, setEditingFunctionName] = useState("");
@@ -112,7 +133,7 @@ export default function SubmissionPage({ params }: any) {
 		}
 	}, [submission]);
 
-	const fetchSubmission = async (id: any) => {
+	const fetchSubmission = async (id: string) => {
 		try {
 			const response = await axios.get(
 				`/v1/job-service/submission/getSubmissionById/${id}`,
@@ -185,7 +206,7 @@ export default function SubmissionPage({ params }: any) {
 		}
 	};
 
-	const handleDownloadCV = async (cvFileId: any) => {
+	const handleDownloadCV = async (cvFileId: string | undefined) => {
 		try {
 			const response = await axios.get(
 				`/v1/file-storage/download/${cvFileId}`,
@@ -237,7 +258,7 @@ export default function SubmissionPage({ params }: any) {
 	const handleAssignTask = async (selectedTaskId: string) => {
 		try {
 			await axios.get(
-				`/v1/job-service/task/${selectedTaskId}/addSubmission/${submission.id}`,
+				`/v1/job-service/task/${selectedTaskId}/addSubmission/${submission?.id}`,
 				{
 					headers: {
 						Authorization: `Bearer ${token}`,
@@ -246,10 +267,11 @@ export default function SubmissionPage({ params }: any) {
 			);
 
 			const notificationData = {
-				jobName: submission.jobPosition,
-				submissionId: submission.id,
-				candidateName: submission.name + " " + submission.surname,
-				candidateEmail: submission.email,
+				jobName: submission?.jobPosition,
+				submissionId: submission?.id,
+				candidateName:
+					(submission?.name || "") + " " + (submission?.surname || ""),
+				candidateEmail: submission?.email,
 			};
 
 			await axios.post(
@@ -262,9 +284,12 @@ export default function SubmissionPage({ params }: any) {
 				}
 			);
 
-			handleStatusChange(submission.id, "ASSIGN_TASK");
-		} catch (error: any) {
-			if (error.response.status === 400) {
+			if (submission?.id) {
+				handleStatusChange(submission.id, "ASSIGN_TASK");
+			}
+		} catch (error: unknown) {
+			const axiosError = error as { response?: { status: number } };
+			if (axiosError.response?.status === 400 && submission?.id) {
 				const response = await axios.get(
 					`/v1/job-service/task/submission/${submission.id}`,
 					{
@@ -277,7 +302,7 @@ export default function SubmissionPage({ params }: any) {
 				const taskIdToRemove = response.data.id;
 
 				await axios.delete(
-					`/v1/job-service/task/${taskIdToRemove}/removeSubmission/${submission.id}`,
+					`/v1/job-service/task/${taskIdToRemove}/removeSubmission/${submission?.id}`,
 					{
 						headers: {
 							Authorization: `Bearer ${token}`,
@@ -286,7 +311,7 @@ export default function SubmissionPage({ params }: any) {
 				);
 
 				await axios.get(
-					`/v1/job-service/task/${selectedTaskId}/addSubmission/${submission.id}`,
+					`/v1/job-service/task/${selectedTaskId}/addSubmission/${submission?.id}`,
 					{
 						headers: {
 							Authorization: `Bearer ${token}`,
@@ -294,14 +319,16 @@ export default function SubmissionPage({ params }: any) {
 					}
 				);
 			}
-			handleStatusChange(submission.id, "ASSIGN_TASK");
+			if (submission?.id) {
+				handleStatusChange(submission.id, "ASSIGN_TASK");
+			}
 		}
 	};
 
 	const handleDeleteTask = async (taskId: string) => {
 		try {
-			const task = tasks.find((t: any) => t.id === taskId);
-			if (task.author !== username) {
+			const task = tasks.find((t) => t.id === taskId);
+			if (task?.author !== username) {
 				alert(
 					"Nie możesz usunąć tego zadania, ponieważ nie jesteś jego autorem."
 				);
@@ -315,9 +342,7 @@ export default function SubmissionPage({ params }: any) {
 			});
 
 			alert("Zadanie zostało pomyślnie usunięte.");
-			setTasks((prevTasks: any) =>
-				prevTasks.filter((t: any) => t.id !== taskId)
-			);
+			setTasks((prevTasks) => prevTasks.filter((t) => t.id !== taskId));
 		} catch (error) {
 			console.error("Error deleting task:", error);
 			alert("Wystąpił błąd podczas usuwania zadania.");
@@ -327,16 +352,18 @@ export default function SubmissionPage({ params }: any) {
 	const handleRemoveTaskSubmission = async () => {
 		try {
 			console.log(taskId, "taskId");
-			console.log(submission.id, "submission");
+			console.log(submission?.id, "submission");
 			await axios.delete(
-				`/v1/job-service/task/${taskId}/removeSubmission/${submission.id}`,
+				`/v1/job-service/task/${taskId}/removeSubmission/${submission?.id}`,
 				{
 					headers: {
 						Authorization: `Bearer ${token}`,
 					},
 				}
 			);
-			handleStatusChange(submission.id, "UNDER_REVIEW");
+			if (submission?.id) {
+				handleStatusChange(submission.id, "UNDER_REVIEW");
+			}
 		} catch (error) {
 			console.error("Error removing task from submission:", error);
 		}
@@ -344,7 +371,7 @@ export default function SubmissionPage({ params }: any) {
 
 	const handleEvaluation = async () => {
 		const results = await handleEvaluate(
-			code,
+			code || "",
 			language,
 			testCases,
 			functionName,
@@ -360,7 +387,9 @@ export default function SubmissionPage({ params }: any) {
 
 	const handleCloseResultsModal = () => {
 		setResultsModalVisible(false);
-		handleStatusChange(submission.id, "TASK_COMPLETED");
+		if (submission?.id) {
+			handleStatusChange(submission.id, "TASK_COMPLETED");
+		}
 		router.push("/profile");
 	};
 
@@ -387,7 +416,7 @@ export default function SubmissionPage({ params }: any) {
 
 	const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
 
-	const displayTask = (submission: any, isCompanyUser: any) => {
+	const displayTask = (submission: Submission, isCompanyUser: boolean) => {
 		if (!isCompanyUser && submission.status === "TASK_OPENED") {
 			return true;
 		} else if (
@@ -402,7 +431,10 @@ export default function SubmissionPage({ params }: any) {
 		}
 	};
 
-	const displayCreateTask = (submission: any, isCompanyUser: any) => {
+	const displayCreateTask = (
+		submission: Submission,
+		isCompanyUser: boolean
+	) => {
 		if (isCompanyUser && submission.status !== "ASSIGN_TASK") {
 			return true;
 		} else {
@@ -411,11 +443,11 @@ export default function SubmissionPage({ params }: any) {
 	};
 
 	const correctCount = evaluationResults.filter(
-		(result: any) => result.isCorrect
+		(result) => result.isCorrect
 	).length;
 	const totalCount = evaluationResults.length;
 
-	const formatTime = (seconds: any) => {
+	const formatTime = (seconds: number) => {
 		const minutes = Math.floor(seconds / 60);
 		const remainingSeconds = seconds % 60;
 		return `${minutes.toString().padStart(2, "0")}:${remainingSeconds
@@ -427,8 +459,9 @@ export default function SubmissionPage({ params }: any) {
 		try {
 			const parsedTestCases = JSON.parse(testCasesJson);
 
-			const isValid = parsedTestCases.every((testCase: any) =>
-				validateTestCaseTypes(testCase, newTaskInputType, newTaskOutputType)
+			const isValid = parsedTestCases.every(
+				(testCase: { input: unknown; expectedOutput: unknown }) =>
+					validateTestCaseTypes(testCase, newTaskInputType, newTaskOutputType)
 			);
 
 			if (!isValid) {
@@ -438,54 +471,69 @@ export default function SubmissionPage({ params }: any) {
 				return;
 			}
 
-			const formattedTestCases = parsedTestCases.map((testCase: any) => {
-				let input = testCase.input;
-				let output = testCase.expectedOutput;
+			const formattedTestCases = parsedTestCases.map(
+				(testCase: { input: unknown; expectedOutput: unknown }) => {
+					let input: string = testCase.input as string;
+					let output: string = testCase.expectedOutput as string;
 
-				switch (newTaskInputType) {
-					case "string":
-						input =
-							typeof input === "string"
-								? `"${input.replace(/^"|"$/g, "")}"`
-								: `"${input}"`;
-						break;
-					case "array":
-					case "matrix":
-						input = typeof input === "string" ? input : JSON.stringify(input);
-						break;
-					case "boolean":
-						input = typeof input === "boolean" ? input.toString() : input;
-						break;
-					case "number":
-						input = input.toString();
-						break;
+					switch (newTaskInputType) {
+						case "string":
+							input =
+								typeof testCase.input === "string"
+									? `"${testCase.input.replace(/^"|"$/g, "")}"`
+									: `"${testCase.input}"`;
+							break;
+						case "array":
+						case "matrix":
+							input =
+								typeof testCase.input === "string"
+									? testCase.input
+									: JSON.stringify(testCase.input);
+							break;
+						case "boolean":
+							input =
+								typeof testCase.input === "boolean"
+									? testCase.input.toString()
+									: String(testCase.input);
+							break;
+						case "number":
+							input = String(testCase.input);
+							break;
+					}
+
+					switch (newTaskOutputType) {
+						case "string":
+							output =
+								typeof testCase.expectedOutput === "string"
+									? `"${testCase.expectedOutput.replace(/^"|"$/g, "")}"`
+									: `"${testCase.expectedOutput}"`;
+							break;
+						case "array":
+						case "matrix":
+							output =
+								typeof testCase.expectedOutput === "string"
+									? testCase.expectedOutput
+									: JSON.stringify(testCase.expectedOutput);
+							break;
+						case "boolean":
+							output =
+								typeof testCase.expectedOutput === "boolean"
+									? testCase.expectedOutput.toString()
+									: String(testCase.expectedOutput);
+							break;
+						case "number":
+							output = String(testCase.expectedOutput);
+							break;
+					}
+
+					return {
+						input,
+						expectedOutput: output,
+						inputType: newTaskInputType,
+						outputType: newTaskOutputType,
+					};
 				}
-
-				switch (newTaskOutputType) {
-					case "string":
-						output =
-							typeof output === "string"
-								? `"${output.replace(/^"|"$/g, "")}"`
-								: `"${output}"`;
-						break;
-					case "array":
-					case "matrix":
-						output =
-							typeof output === "string" ? output : JSON.stringify(output);
-						break;
-					case "boolean":
-						output = typeof output === "boolean" ? output.toString() : output;
-						break;
-					case "number":
-						output = output.toString();
-						break;
-				}
-
-				return {
-					input,
-					expectedOutput: output,
-				};
-			});
+			);
 
 			setNewTestCases(formattedTestCases);
 			setTestCasesJson("");
@@ -615,7 +663,7 @@ export default function SubmissionPage({ params }: any) {
 
 			const createdTask = response.data;
 
-			setTasks((prevTasks: any) => [...prevTasks, createdTask]);
+			setTasks((prevTasks) => [...prevTasks, createdTask]);
 
 			setNewTaskDescription("");
 			setNewTaskCategory(categories[0]);
@@ -633,7 +681,7 @@ export default function SubmissionPage({ params }: any) {
 		}
 	};
 
-	const handleEditTask = (task: any) => {
+	const handleEditTask = (task: Task) => {
 		if (task.author !== username) {
 			alert(
 				"Nie możesz edytować tego zadania, ponieważ nie jesteś jego autorem."
@@ -641,9 +689,11 @@ export default function SubmissionPage({ params }: any) {
 			return;
 		}
 
-		const formattedTestCases = task.testCases.map((testCase: any) => ({
+		const formattedTestCases = task.testCases.map((testCase: TestCase) => ({
 			input: JSON.parse(testCase.input),
 			expectedOutput: JSON.parse(testCase.expectedOutput),
+			inputType: testCase.inputType,
+			outputType: testCase.outputType,
 		}));
 
 		setEditingTask({
@@ -680,12 +730,13 @@ export default function SubmissionPage({ params }: any) {
 		try {
 			const parsedTestCases = JSON.parse(editingTestCasesJson);
 
-			const isValid = parsedTestCases.every((testCase: any) =>
-				validateTestCaseTypes(
-					testCase,
-					editingTask.inputType,
-					editingTask.outputType
-				)
+			const isValid = parsedTestCases.every(
+				(testCase: { input: unknown; expectedOutput: unknown }) =>
+					validateTestCaseTypes(
+						testCase,
+						editingTask?.inputType || "",
+						editingTask?.outputType || ""
+					)
 			);
 
 			if (!isValid) {
@@ -695,17 +746,19 @@ export default function SubmissionPage({ params }: any) {
 				return;
 			}
 
-			setEditingTask({
-				...editingTask,
-				testCases: parsedTestCases,
-			});
+			if (editingTask) {
+				setEditingTask({
+					...editingTask,
+					testCases: parsedTestCases,
+				});
+			}
 			setEditingTestCasesError("");
 		} catch (error) {
 			setEditingTestCasesError("Błąd podczas parsowania JSON");
 		}
 	};
 
-	const handleSaveTask = async (editedTask: any) => {
+	const handleSaveTask = async (editedTask: Task | null) => {
 		if (!editingFunctionName) {
 			alert(
 				"Nie wykryto nazwy funkcji w kodzie. Upewnij się, że kod zawiera definicję funkcji."
@@ -720,12 +773,13 @@ export default function SubmissionPage({ params }: any) {
 				return;
 			}
 
-			const isValid = testCases.every((testCase: any) =>
-				validateTestCaseTypes(
-					testCase,
-					editingTask.inputType,
-					editingTask.outputType
-				)
+			const isValid = testCases.every(
+				(testCase: { input: unknown; expectedOutput: unknown }) =>
+					validateTestCaseTypes(
+						testCase,
+						editingTask?.inputType || "",
+						editingTask?.outputType || ""
+					)
 			);
 
 			if (!isValid) {
@@ -735,54 +789,71 @@ export default function SubmissionPage({ params }: any) {
 				return;
 			}
 
-			const formattedTestCases = testCases.map((testCase: any) => {
-				let input = testCase.input;
-				let output = testCase.expectedOutput;
+			const formattedTestCases = testCases.map(
+				(testCase: { input: unknown; expectedOutput: unknown }) => {
+					let input: string = testCase.input as string;
+					let output: string = testCase.expectedOutput as string;
 
-				switch (editingTask.inputType) {
-					case "string":
-						input =
-							typeof input === "string"
-								? `"${input.replace(/^"|"$/g, "")}"`
-								: `"${input}"`;
-						break;
-					case "array":
-					case "matrix":
-						input = typeof input === "string" ? input : JSON.stringify(input);
-						break;
-					case "boolean":
-						input = typeof input === "boolean" ? input.toString() : input;
-						break;
-					case "number":
-						input = input.toString();
-						break;
+					switch (editingTask?.inputType) {
+						case "string":
+							input =
+								typeof testCase.input === "string"
+									? `"${testCase.input.replace(/^"|"$/g, "")}"`
+									: `"${testCase.input}"`;
+							break;
+						case "array":
+						case "matrix":
+							input =
+								typeof testCase.input === "string"
+									? testCase.input
+									: JSON.stringify(testCase.input);
+							break;
+						case "boolean":
+							input =
+								typeof testCase.input === "boolean"
+									? testCase.input.toString()
+									: String(testCase.input);
+							break;
+						case "number":
+							input = String(testCase.input);
+							break;
+					}
+
+					switch (editingTask?.outputType) {
+						case "string":
+							output =
+								typeof testCase.expectedOutput === "string"
+									? `"${testCase.expectedOutput.replace(/^"|"$/g, "")}"`
+									: `"${testCase.expectedOutput}"`;
+							break;
+						case "array":
+						case "matrix":
+							output =
+								typeof testCase.expectedOutput === "string"
+									? testCase.expectedOutput
+									: JSON.stringify(testCase.expectedOutput);
+							break;
+						case "boolean":
+							output =
+								typeof testCase.expectedOutput === "boolean"
+									? testCase.expectedOutput.toString()
+									: String(testCase.expectedOutput);
+							break;
+						case "number":
+							output = String(testCase.expectedOutput);
+							break;
+					}
+
+					return {
+						input,
+						expectedOutput: output,
+						inputType: editingTask?.inputType || "",
+						outputType: editingTask?.outputType || "",
+					};
 				}
+			);
 
-				switch (editingTask.outputType) {
-					case "string":
-						output =
-							typeof output === "string"
-								? `"${output.replace(/^"|"$/g, "")}"`
-								: `"${output}"`;
-						break;
-					case "array":
-					case "matrix":
-						output =
-							typeof output === "string" ? output : JSON.stringify(output);
-						break;
-					case "boolean":
-						output = typeof output === "boolean" ? output.toString() : output;
-						break;
-					case "number":
-						output = output.toString();
-						break;
-				}
-
-				return {
-					input,
-					expectedOutput: output,
-				};
-			});
+			if (!editedTask) return;
 
 			const updateRequest = {
 				id: editedTask.id,
@@ -810,9 +881,7 @@ export default function SubmissionPage({ params }: any) {
 			);
 
 			setTasks(
-				tasks.map((task: any) =>
-					task.id === editedTask.id ? response.data : task
-				)
+				tasks.map((task) => (task.id === editedTask?.id ? response.data : task))
 			);
 
 			setIsEditModalOpen(false);
@@ -825,7 +894,7 @@ export default function SubmissionPage({ params }: any) {
 	};
 
 	const validateTestCaseTypes = (
-		testCase: any,
+		testCase: { input: unknown; expectedOutput: unknown },
 		inputType: string,
 		outputType: string
 	) => {
@@ -958,7 +1027,9 @@ export default function SubmissionPage({ params }: any) {
 					<div className="p-4 rounded-lg shadow-sm">
 						<p className="font-bold text-lg">Data aplikacji:</p>
 						<p className="text-base">
-							{new Date(submission?.creationTimestamp).toLocaleString()}
+							{submission?.creationTimestamp
+								? new Date(submission.creationTimestamp).toLocaleString()
+								: "Nie podano"}
 						</p>
 					</div>
 					<div className="p-4 rounded-lg shadow-sm">
@@ -990,12 +1061,12 @@ export default function SubmissionPage({ params }: any) {
 							<Divider className="mt-12 mb-10" />
 							<h2 className="text-2xl font-bold mb-4">Przydziel zadanie</h2>
 							<div className="mb-4 space-y-4">
-								{currentTasks.map((task: any) => (
+								{currentTasks.map((task) => (
 									<Card
 										key={task.id}
 										className="p-4 mb-2 text-left cursor-pointer relative w-full"
 										isPressable
-										onPress={(e: any) => handleEditTask(task)}
+										onPress={() => handleEditTask(task)}
 									>
 										<p className="text-base mb-4">{task.description}</p>
 										<div className="text-sm text-gray-500">
@@ -1266,7 +1337,7 @@ export default function SubmissionPage({ params }: any) {
 												Dodane przypadki testowe:
 											</h3>
 											<div className="space-y-2">
-												{newTestCases.map((testCase: any, index: any) => (
+												{newTestCases.map((testCase, index) => (
 													<div
 														key={index}
 														className="p-3 bg-gray-50 rounded-lg flex justify-between items-start"
@@ -1290,9 +1361,7 @@ export default function SubmissionPage({ params }: any) {
 															size="sm"
 															onClick={() =>
 																setNewTestCases(
-																	newTestCases.filter(
-																		(_: any, i: any) => i !== index
-																	)
+																	newTestCases.filter((_, i) => i !== index)
 																)
 															}
 														>
@@ -1360,7 +1429,9 @@ export default function SubmissionPage({ params }: any) {
 										{submission.testCasesPassed} / {submission.totalTestCases}
 									</p>
 									<p className="font-bold text-lg mt-6">Wykorzystany czas:</p>
-									<p className="text-base">{formatTime(submission.timeUsed)}</p>
+									<p className="text-base">
+										{formatTime(submission.timeUsed || 0)}
+									</p>
 								</div>
 							</>
 						)}
@@ -1382,7 +1453,9 @@ export default function SubmissionPage({ params }: any) {
 											{code !== null && (
 												<CodeEditorWindow
 													code={code}
-													onChange={(_: any, data: any) => setCode(data)}
+													onChange={(_action: string, data: string) =>
+														setCode(data)
+													}
 													language={language}
 												/>
 											)}
@@ -1406,7 +1479,7 @@ export default function SubmissionPage({ params }: any) {
 												<Button
 													onClick={() =>
 														handleCompile(
-															code as any,
+															code || "",
 															language,
 															testCases,
 															functionName,
@@ -1456,7 +1529,7 @@ export default function SubmissionPage({ params }: any) {
 							Pomyślnie wykonane testy: {correctCount} / {totalCount}
 						</p>
 						<Divider className="" />
-						{evaluationResults.map((result: any, index: any) => (
+						{evaluationResults.map((result, index) => (
 							<div key={index} className="flex flex-row space-x-1">
 								<p className="text-sm font-mono">Wynik testu {index + 1}:</p>
 								{result.isCorrect ? (
@@ -1663,7 +1736,7 @@ export default function SubmissionPage({ params }: any) {
 												</h4>
 												<div className="space-y-2">
 													{editingTask.testCases.map(
-														(testCase: any, index: number) => {
+														(testCase: TestCase, index: number) => {
 															const displayInput =
 																typeof testCase.input === "string"
 																	? testCase.input === "true" ||

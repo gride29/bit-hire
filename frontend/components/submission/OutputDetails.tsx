@@ -1,6 +1,7 @@
 import React from "react";
+import { OutputDetailsProps } from "@/types";
 
-const OutputDetails = ({ outputDetails }: any) => {
+const OutputDetails = ({ outputDetails }: OutputDetailsProps) => {
 	return (
 		<div className="metrics-container ml-1 mt-5 flex flex-col space-y-4">
 			<p className="text-sm">

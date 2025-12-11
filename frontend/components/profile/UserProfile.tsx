@@ -23,17 +23,19 @@ import { getCookie } from "cookies-next";
 import { useRouter } from "next/navigation";
 import { FaTrash, FaUser } from "react-icons/fa";
 import { useAuth } from "@/components/auth/AuthContext";
+import { User, Job, Submission } from "@/types";
 
 const UserProfile = () => {
 	const [isClient, setIsClient] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
-	const [userData, setUserData] = useState(null as any);
-	const [favoriteJobs, setFavoriteJobs] = useState([] as any[]);
-	const [submissions, setSubmissions] = useState([] as any[]);
+	const [userData, setUserData] = useState<User | null>(null);
+	const [favoriteJobs, setFavoriteJobs] = useState<Job[]>([]);
+	const [submissions, setSubmissions] = useState<Submission[]>([]);
 	const [isEditing, setIsEditing] = useState(false);
 	const [isLoadingFavoriteJobs, setIsLoadingFavoriteJobs] = useState(true);
 	const [isLoadingSubmissions, setIsLoadingSubmissions] = useState(true);
-	const { isCompanyUser }: any = useAuth();
+	const auth = useAuth();
+	const isCompanyUser = auth?.isCompanyUser;
 	const token = getCookie("authToken");
 	const username = getCookie("username");
 	const router = useRouter();
@@ -100,7 +102,7 @@ const UserProfile = () => {
 		try {
 			const response = await axios.get("/v1/job-service/job/all");
 			const allJobs = response.data;
-			const favoriteJobs = allJobs.filter((job: any) =>
+			const favoriteJobs = allJobs.filter((job: Job) =>
 				favoriteJobIds.includes(job.id)
 			);
 			setFavoriteJobs(favoriteJobs);
@@ -122,7 +124,7 @@ const UserProfile = () => {
 				}
 			);
 			const submissionsWithDetails = await Promise.all(
-				response.data.map(async (submission: any) => {
+				response.data.map(async (submission: Submission) => {
 					const jobResponse = await axios.get(
 						`/v1/job-service/job/getJobById/${submission.jobId}`,
 						{
@@ -151,6 +153,7 @@ const UserProfile = () => {
 	};
 
 	const handleDeleteSubmission = async (submissionId: string) => {
+		if (!userData) return;
 		try {
 			await axios.delete(
 				`/v1/user/${userData.id}/submissions/${submissionId}`,
@@ -169,6 +172,7 @@ const UserProfile = () => {
 	};
 
 	const handleDeleteFavorite = async (jobId: string) => {
+		if (!userData) return;
 		try {
 			await axios.delete(`/v1/user/${userData.id}/favorites/${jobId}`, {
 				headers: {
@@ -181,37 +185,52 @@ const UserProfile = () => {
 		}
 	};
 
-	const handleInputChange = (e: any) => {
+	const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const { name, value } = e.target;
-		setUserData((prevData: any) => ({
-			...prevData,
-			[name]: value,
-		}));
+		setUserData((prevData) =>
+			prevData
+				? {
+						...prevData,
+						[name]: value,
+				  }
+				: null
+		);
 	};
 
-	const handleDetailsChange = (e: any) => {
+	const handleDetailsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const { name, value } = e.target;
-		setUserData((prevData: any) => ({
-			...prevData,
-			userDetails: {
-				...prevData.userDetails,
-				[name]: value,
-			},
-		}));
+		setUserData((prevData) =>
+			prevData
+				? {
+						...prevData,
+						userDetails: {
+							...prevData.userDetails,
+							[name]: value,
+						},
+				  }
+				: null
+		);
 	};
 
-	const handleCompanyDetailsChange = (e: any) => {
+	const handleCompanyDetailsChange = (
+		e: React.ChangeEvent<HTMLInputElement>
+	) => {
 		const { name, value } = e.target;
-		setUserData((prevData: any) => ({
-			...prevData,
-			companyDetails: {
-				...prevData.companyDetails,
-				[name]: value,
-			},
-		}));
+		setUserData((prevData) =>
+			prevData
+				? {
+						...prevData,
+						companyDetails: {
+							...prevData.companyDetails,
+							[name]: value,
+						},
+				  }
+				: null
+		);
 	};
 
 	const handleSave = async () => {
+		if (!userData) return;
 		try {
 			await axios.put(
 				`/v1/user/update`,
@@ -442,7 +461,7 @@ const UserProfile = () => {
 									<TableCell>{job.formattedSalary}</TableCell>
 									<TableCell>{job.categoryName}</TableCell>
 									<TableCell>{job.location}</TableCell>
-									<TableCell>{job.technologies.join(", ")}</TableCell>
+									<TableCell>{job.technologies?.join(", ") || ""}</TableCell>
 									<TableCell>
 										<Button
 											className="w-1/2"

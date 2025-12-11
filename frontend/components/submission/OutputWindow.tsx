@@ -1,7 +1,8 @@
 import React from "react";
 import { Card, CardBody } from "@nextui-org/react";
+import { OutputWindowProps } from "@/types";
 
-const OutputWindow = ({ outputDetails }: any) => {
+const OutputWindow = ({ outputDetails }: OutputWindowProps) => {
 	const getOutput = () => {
 		let statusId = outputDetails?.status?.id;
 

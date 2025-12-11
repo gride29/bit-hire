@@ -1,17 +1,22 @@
 "use client";
 
-import React, { createContext, useState, useContext, useEffect } from "react";
+import React, { createContext, useState, useContext, useEffect, ReactNode } from "react";
 import { setCookie, getCookie, deleteCookie } from "cookies-next";
 import axios from "axios";
+import { AuthContextType } from "@/types";
 
-const AuthContext = createContext(null);
+const AuthContext = createContext<AuthContextType | null>(null);
 
-export const AuthProvider = ({ children }: any) => {
-	const [authToken, setAuthToken] = useState(null);
+interface AuthProviderProps {
+	children: ReactNode;
+}
+
+export const AuthProvider = ({ children }: AuthProviderProps) => {
+	const [authToken, setAuthToken] = useState<string | null>(null);
 	const [isCompanyUser, setIsCompanyUser] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
 
-	const login = async (token: any, username: any) => {
+	const login = async (token: string, username: string) => {
 		setCookie("authToken", token, { maxAge: 60 * 60 });
 		setCookie("username", username, { maxAge: 60 * 60 });
 		setAuthToken(token);
@@ -27,8 +32,8 @@ export const AuthProvider = ({ children }: any) => {
 			);
 			const fetchedUserId = response.data.id;
 			setCookie("userId", fetchedUserId, { maxAge: 60 * 60 });
-		} catch (error) {
-			console.error("Error fetching user ID:", error);
+		} catch {
+			// Error fetching user ID
 		}
 
 		try {
@@ -46,8 +51,8 @@ export const AuthProvider = ({ children }: any) => {
 				});
 				setIsCompanyUser(true);
 			}
-		} catch (error) {
-			console.error("Error fetching company user data", error);
+		} catch {
+			// Error fetching company user data
 		}
 	};
 
@@ -62,11 +67,11 @@ export const AuthProvider = ({ children }: any) => {
 
 	useEffect(() => {
 		const token = getCookie("authToken");
-		const isCompanyUser = getCookie("isCompanyUser");
+		const isCompanyUserCookie = getCookie("isCompanyUser");
 		if (token) {
-			setAuthToken(token as any);
+			setAuthToken(token as string);
 		}
-		if (isCompanyUser) {
+		if (isCompanyUserCookie) {
 			setIsCompanyUser(true);
 		}
 		setIsLoading(false);
@@ -74,11 +79,11 @@ export const AuthProvider = ({ children }: any) => {
 
 	return (
 		<AuthContext.Provider
-			value={{ authToken, login, logout, isLoading, isCompanyUser } as any}
+			value={{ authToken, login, logout, isLoading, isCompanyUser }}
 		>
 			{children}
 		</AuthContext.Provider>
 	);
 };
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = (): AuthContextType | null => useContext(AuthContext);

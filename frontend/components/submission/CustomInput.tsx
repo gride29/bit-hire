@@ -1,7 +1,8 @@
 import React from "react";
 import { Textarea } from "@nextui-org/react";
+import { CustomInputProps } from "@/types";
 
-const CustomInput = ({ customInput, setCustomInput }: any) => {
+const CustomInput = ({ customInput, setCustomInput }: CustomInputProps) => {
 	return (
 		<>
 			<Textarea
