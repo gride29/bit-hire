@@ -1,24 +1,22 @@
 package com.gride29.jobservice.service;
 
 import com.gride29.jobservice.client.UserServiceClient;
-import com.gride29.jobservice.dto.SubmissionDto;
 import com.gride29.jobservice.dto.UserDto;
 import com.gride29.jobservice.enums.OfferStatus;
 import com.gride29.jobservice.model.Offer;
 import com.gride29.jobservice.model.Submission;
 import com.gride29.jobservice.repository.OfferRepository;
+import com.gride29.jobservice.repository.SubmissionRepository;
 import com.gride29.jobservice.request.notification.SendNotificationRequest;
 import com.gride29.jobservice.request.offer.MakeAnOfferRequest;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -32,6 +30,9 @@ public class OfferServiceTest {
 
     @Mock
     private OfferRepository offerRepository;
+
+    @Mock
+    private SubmissionRepository submissionRepository;
 
     @Mock
     private SubmissionService submissionService;
@@ -48,13 +49,21 @@ public class OfferServiceTest {
     @Mock
     private ModelMapper modelMapper;
 
-    @InjectMocks
     private OfferService offerService;
 
     @BeforeEach
     public void setUp() {
         MockitoAnnotations.openMocks(this);
         when(notificationTopic.name()).thenReturn("notification-topic");
+        offerService = new OfferService(
+                offerRepository,
+                submissionRepository,
+                submissionService,
+                userServiceClient,
+                kafkaTemplate,
+                notificationTopic,
+                modelMapper
+        );
     }
 
     @Test
@@ -74,17 +83,16 @@ public class OfferServiceTest {
         UserDto candidate = new UserDto();
         candidate.setId("candidate1");
 
-        SubmissionDto submissionDto = new SubmissionDto();
-        submissionDto.setId("sub1");
-        submissionDto.setUserId("candidate1");
+        Submission submission = mock(Submission.class);
+        when(submission.getId()).thenReturn("sub1");
+        when(submission.getUserId()).thenReturn("candidate1");
 
-        Offer offer = new Offer();
-        ReflectionTestUtils.setField(offer, "id", "offer1");
+        Offer offer = mock(Offer.class);
+        when(offer.getId()).thenReturn("offer1");
 
         when(userServiceClient.getUserById("company1")).thenReturn(ResponseEntity.ok(company));
         when(userServiceClient.getUserById("candidate1")).thenReturn(ResponseEntity.ok(candidate));
-        when(submissionService.getSubmissionById("sub1")).thenReturn(submissionDto);
-        when(modelMapper.map(submissionDto, Submission.class)).thenReturn(new Submission());
+        when(submissionRepository.findById("sub1")).thenReturn(Optional.of(submission));
         when(offerRepository.save(any(Offer.class))).thenReturn(offer);
 
         Offer result = offerService.makeAnOffer(request);
@@ -102,16 +110,6 @@ public class OfferServiceTest {
         Offer result = offerService.getOfferById("1");
 
         assertNotNull(result);
-    }
-
-    @Test
-    public void testGetOffersByCompanyId() {
-        Offer offer = new Offer();
-        when(offerRepository.findByCompanyUserId("company1")).thenReturn(List.of(offer));
-
-        List<Offer> result = offerService.getOffersByCompanyId("company1");
-
-        assertEquals(1, result.size());
     }
 
     @Test

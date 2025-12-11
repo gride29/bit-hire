@@ -12,7 +12,6 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.MediaType;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -20,7 +19,7 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -54,9 +53,9 @@ public class OfferControllerTest {
         request.setSalary(50000);
         request.setPosition("Senior Dev");
         request.setDescription("Great Job");
-        
-        Offer offer = new Offer();
-        ReflectionTestUtils.setField(offer, "id", "1");
+
+        Offer offer = mock(Offer.class);
+        when(offer.getId()).thenReturn("1");
         OfferDto offerDto = new OfferDto();
         offerDto.setId("1");
 
@@ -72,8 +71,8 @@ public class OfferControllerTest {
 
     @Test
     public void testGetOfferById() throws Exception {
-        Offer offer = new Offer();
-        ReflectionTestUtils.setField(offer, "id", "1");
+        Offer offer = mock(Offer.class);
+        when(offer.getId()).thenReturn("1");
         OfferDto offerDto = new OfferDto();
         offerDto.setId("1");
 
@@ -113,25 +112,27 @@ public class OfferControllerTest {
 
     @Test
     public void testUpdateOfferStatus() throws Exception {
-        Offer offer = new Offer();
-        ReflectionTestUtils.setField(offer, "id", "1");
+        Offer offer = mock(Offer.class);
+        when(offer.getId()).thenReturn("1");
         OfferDto offerDto = new OfferDto();
         offerDto.setId("1");
 
-        when(offerService.updateOfferStatus(eq("1"), eq(OfferStatus.ACCEPTED), any())).thenReturn(offer);
+        when(offerService.updateOfferStatus(eq("1"), eq(OfferStatus.ACCEPTED), eq("testUser"))).thenReturn(offer);
         when(modelMapper.map(offer, OfferDto.class)).thenReturn(offerDto);
 
         mockMvc.perform(put("/v1/job-service/offer/1/status")
-                        .param("status", "ACCEPTED"))
+                        .param("status", "ACCEPTED")
+                        .principal(() -> "testUser"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("1"));
     }
 
     @Test
     public void testDeleteOffer() throws Exception {
-        mockMvc.perform(delete("/v1/job-service/offer/1"))
+        mockMvc.perform(delete("/v1/job-service/offer/1")
+                        .principal(() -> "testUser"))
                 .andExpect(status().isOk());
-        
-        verify(offerService).deleteOfferById(eq("1"), any());
+
+        verify(offerService).deleteOfferById(eq("1"), eq("testUser"));
     }
 }

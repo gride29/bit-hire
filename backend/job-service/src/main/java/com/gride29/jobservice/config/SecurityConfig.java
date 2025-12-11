@@ -28,6 +28,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/v1/job-service/job/getAll",
+                                "/v1/job-service/job/all",
                                 "/v1/job-service/job/getJobById/**",
                                 "/v1/job-service/job/filters",
                                 "/v1/job-service/job/filter",
