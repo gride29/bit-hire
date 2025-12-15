@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Select, Button, SelectItem } from "@nextui-org/react";
 import axios from "axios";
+import { handleError } from "@/utils/errorHandler";
 
 const SalaryAnalysisForm = ({ onGenerateReport }: any) => {
 	const [categories, setCategories] = useState<string[]>([]);
@@ -21,7 +22,7 @@ const SalaryAnalysisForm = ({ onGenerateReport }: any) => {
 				setTechnologies(technologies);
 				setLocations(locations);
 			} catch (error) {
-				console.error("Error fetching filters:", error);
+				handleError(error, "default");
 			}
 		};
 

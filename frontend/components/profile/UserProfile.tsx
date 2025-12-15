@@ -24,6 +24,7 @@ import { useRouter } from "next/navigation";
 import { FaTrash, FaUser } from "react-icons/fa";
 import { useAuth } from "@/components/auth/AuthContext";
 import { User, Job, Submission } from "@/types";
+import { handleError } from "@/utils/errorHandler";
 
 const UserProfile = () => {
 	const [isClient, setIsClient] = useState(false);
@@ -70,7 +71,7 @@ const UserProfile = () => {
 				await fetchFavoriteJobs(userData.data.id);
 				await fetchUserSubmissions(userData.data.id);
 			} catch (error) {
-				console.error("Error fetching user data:", error);
+				handleError(error, "fetchUserData");
 			} finally {
 				setIsLoading(false);
 			}
@@ -92,7 +93,7 @@ const UserProfile = () => {
 			const favoriteJobIds = response.data;
 			await fetchAllJobs(favoriteJobIds);
 		} catch (error) {
-			console.error("Error fetching favorite jobs:", error);
+			handleError(error, "fetchFavoriteJobs");
 		} finally {
 			setIsLoadingFavoriteJobs(false);
 		}
@@ -107,14 +108,13 @@ const UserProfile = () => {
 			);
 			setFavoriteJobs(favoriteJobs);
 		} catch (error) {
-			console.error("Error fetching all jobs:", error);
+			handleError(error, "fetchJobs");
 		}
 	};
 
 	const fetchUserSubmissions = async (userId: string) => {
 		try {
 			setIsLoadingSubmissions(true);
-			console.log(userId);
 			const response = await axios.get(
 				`/v1/user/getUserSubmissions/${userId}`,
 				{
@@ -145,8 +145,7 @@ const UserProfile = () => {
 			);
 			setSubmissions(submissionsWithDetails);
 		} catch (error) {
-			console.log(error);
-			console.error("Error fetching user submissions:", error);
+			handleError(error, "fetchSubmissions");
 		} finally {
 			setIsLoadingSubmissions(false);
 		}
@@ -167,7 +166,7 @@ const UserProfile = () => {
 				prevSubmissions.filter((submission) => submission.id !== submissionId)
 			);
 		} catch (error) {
-			console.error("Error deleting submission:", error);
+			handleError(error, "deleteSubmission");
 		}
 	};
 
@@ -181,7 +180,7 @@ const UserProfile = () => {
 			});
 			setFavoriteJobs((prevJobs) => prevJobs.filter((job) => job.id !== jobId));
 		} catch (error) {
-			console.error("Error deleting favorite:", error);
+			handleError(error, "deleteFavorite");
 		}
 	};
 
@@ -247,7 +246,7 @@ const UserProfile = () => {
 			);
 			setIsEditing(false);
 		} catch (error) {
-			console.error("Error updating user data:", error);
+			handleError(error, "updateUser");
 		}
 	};
 

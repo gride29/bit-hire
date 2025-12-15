@@ -298,8 +298,6 @@ export const handleCompile = (
 	if (!testCases && !functionName) return;
 	setProcessing(true);
 
-	console.log(inputType, outputType);
-
 	const formData = {
 		language_id: language.id,
 		source_code: btoa(
@@ -318,12 +316,9 @@ export const handleCompile = (
 		.post("/api/code-execution/submit", formData)
 		.then(function (response) {
 			const token = response.data.token;
-			console.log(token);
 			checkStatus(token, setProcessing, setOutputDetails);
 		})
-		.catch((err) => {
-			let error = err.response ? err.response.data : err;
-			console.log(error);
+		.catch(() => {
 			setProcessing(false);
 		});
 };
@@ -335,7 +330,6 @@ export const checkStatus = async (
 ) => {
 	try {
 		let response = await axios.get(`/api/code-execution/result/${token}`);
-		console.log(response.data, "status");
 		let statusId = response.data.status?.id;
 
 		if (statusId === 1 || statusId === 2) {
@@ -393,10 +387,8 @@ export const handleEvaluate = async (
 		);
 		setEvaluationProcessing(false);
 		await saveEvaluationResults(submissionId, code, results, timeLeft);
-		console.log(results);
 		return results;
 	} catch (error) {
-		console.log("Error during batched submission:", error);
 		setEvaluationProcessing(false);
 	}
 };
@@ -448,7 +440,6 @@ export const checkBatchStatus = async (
 		);
 		return results;
 	} catch (error) {
-		console.log("Error during batch status check:", error);
 		setEvaluationProcessing(false);
 		return testCasesLocal.map(() => ({ status: "ERROR", isCorrect: false }));
 	}
@@ -486,7 +477,5 @@ const saveEvaluationResults = async (
 				},
 			}
 		);
-	} catch (error) {
-		console.log("Error saving evaluation results:", error);
-	}
+	} catch (error) {}
 };

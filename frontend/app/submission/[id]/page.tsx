@@ -46,6 +46,7 @@ import { Language } from "@/components/submission/LanguagesDropdown";
 import TestCaseExample from "@/components/task/TestCaseExample";
 import { validateTestCases } from "@/utils/testCaseValidator";
 import { Submission, Task, TestCase, EvaluationResult } from "@/types";
+import { handleError } from "@/utils/errorHandler";
 
 interface SubmissionPageProps {
 	params: {
@@ -145,7 +146,7 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 			);
 			setSubmission(response.data);
 		} catch (error) {
-			console.error("Error fetching submission data:", error);
+			handleError(error, "fetchSubmissions");
 		}
 	};
 
@@ -161,7 +162,7 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 				fetchTasks();
 			}
 		} catch (error) {
-			console.error("Error checking user type:", error);
+			handleError(error, "fetchUserData");
 		}
 	};
 
@@ -174,7 +175,7 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 			});
 			setTasks(response.data);
 		} catch (error) {
-			console.error("Error fetching tasks:", error);
+			handleError(error, "default");
 		}
 	};
 
@@ -202,7 +203,7 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 			);
 			setLanguage(taskLanguage || languageOptions[0]);
 		} catch (error) {
-			console.error("Error fetching task description:", error);
+			handleError(error, "default");
 		}
 	};
 
@@ -219,7 +220,7 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 			);
 			window.open(url, "_blank");
 		} catch (error) {
-			console.error("Error downloading CV:", error);
+			handleError(error, "default");
 		}
 	};
 
@@ -236,7 +237,7 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 			);
 			fetchSubmission(submissionId);
 		} catch (error) {
-			console.error("Error updating submission status:", error);
+			handleError(error, "updateStatus");
 		}
 	};
 
@@ -251,7 +252,7 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 				},
 			});
 		} catch (error) {
-			console.error("Error fetching submission data:", error);
+			handleError(error, "fetchSubmissions");
 		}
 	};
 
@@ -344,15 +345,13 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 			alert("Zadanie zostało pomyślnie usunięte.");
 			setTasks((prevTasks) => prevTasks.filter((t) => t.id !== taskId));
 		} catch (error) {
-			console.error("Error deleting task:", error);
+			handleError(error, "default");
 			alert("Wystąpił błąd podczas usuwania zadania.");
 		}
 	};
 
 	const handleRemoveTaskSubmission = async () => {
 		try {
-			console.log(taskId, "taskId");
-			console.log(submission?.id, "submission");
 			await axios.delete(
 				`/v1/job-service/task/${taskId}/removeSubmission/${submission?.id}`,
 				{
@@ -365,7 +364,7 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 				handleStatusChange(submission.id, "UNDER_REVIEW");
 			}
 		} catch (error) {
-			console.error("Error removing task from submission:", error);
+			handleError(error, "default");
 		}
 	};
 
@@ -572,7 +571,6 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 				);
 				setNewTaskFunctionName(parsedFunction.name);
 			} catch (error) {
-				console.error("Error parsing function:", error);
 				setNewTaskFunctionName("");
 			}
 		}
@@ -594,7 +592,6 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 				);
 				setEditingFunctionName(parsedFunction.name);
 			} catch (error) {
-				console.error("Error parsing function:", error);
 				setEditingFunctionName("");
 			}
 		}
@@ -674,7 +671,7 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 
 			alert("Zadanie zostało pomyślnie utworzone.");
 		} catch (error) {
-			console.error("Error submitting task:", error);
+			handleError(error, "default");
 			alert("Wystąpił błąd podczas przesyłania zadania");
 		} finally {
 			setIsSubmitting(false);
@@ -868,8 +865,6 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 				outputType: editedTask.outputType,
 			};
 
-			console.log("Task to be updated:", updateRequest);
-
 			const response = await axios.put(
 				`/v1/job-service/task/update`,
 				updateRequest,
@@ -888,7 +883,7 @@ export default function SubmissionPage({ params }: SubmissionPageProps) {
 			setEditingTask(null);
 			alert("Zadanie zostało zaktualizowane.");
 		} catch (error) {
-			console.error("Error updating task:", error);
+			handleError(error, "default");
 			alert("Wystąpił błąd podczas aktualizacji zadania.");
 		}
 	};

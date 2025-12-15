@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Button, Slider } from "@nextui-org/react";
 import axios from "axios";
+import { handleError } from "@/utils/errorHandler";
 
 interface FilterOptions {
 	locations: string[];
@@ -79,7 +80,7 @@ export default function JobFilter({
 				const response = await axios.get("/v1/job-service/job/filters");
 				setFilterOptions(response.data);
 			} catch (error) {
-				console.error("Error fetching filters:", error);
+				handleError(error, "default");
 			}
 		};
 

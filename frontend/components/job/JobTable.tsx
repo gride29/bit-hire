@@ -24,10 +24,12 @@ import { BiSortAlt2 } from "react-icons/bi";
 import { TiSortAlphabetically } from "react-icons/ti";
 import { getCookie } from "cookies-next";
 import { Job, ActiveFilters } from "@/types";
+import { handleError } from "@/utils/errorHandler";
 
 interface JobTableProps {
 	searchText: string;
-	filters: ActiveFilters;
+	filters?: ActiveFilters;
+	enableSorting?: boolean;
 }
 
 interface JobsResponse {
@@ -35,7 +37,21 @@ interface JobsResponse {
 	totalPages: number;
 }
 
-const JobTable = ({ searchText, filters }: JobTableProps) => {
+const defaultFilters: ActiveFilters = {
+	specializations: [],
+	technologies: [],
+	workModes: [],
+	jobTypes: [],
+	salaryRange: [0, 50000],
+	categories: [],
+	locations: [],
+};
+
+const JobTable = ({
+	searchText,
+	filters = defaultFilters,
+	enableSorting = true,
+}: JobTableProps) => {
 	const [jobs, setJobs] = useState<JobsResponse | null>(null);
 	const [favorites, setFavorites] = useState<string[]>([]);
 	const [page, setPage] = useState(1);
@@ -102,7 +118,7 @@ const JobTable = ({ searchText, filters }: JobTableProps) => {
 				setJobs(response.data);
 			}
 		} catch (error) {
-			console.error("Error fetching jobs:", error);
+			handleError(error, "fetchJobs");
 		} finally {
 			setLoading(false);
 		}
@@ -129,7 +145,7 @@ const JobTable = ({ searchText, filters }: JobTableProps) => {
 				});
 				setFavorites(response.data);
 			} catch (error) {
-				console.error("Error fetching favorite jobs:", error);
+				handleError(error, "fetchFavoriteJobs");
 			}
 		};
 
@@ -185,7 +201,7 @@ const JobTable = ({ searchText, filters }: JobTableProps) => {
 				setFavorites((prevFavorites) => [...prevFavorites, jobId]);
 			}
 		} catch (error) {
-			console.error("Error updating favorites:", error);
+			handleError(error, "default");
 		}
 	};
 

@@ -15,6 +15,7 @@ import {
 } from "@nextui-org/react";
 import { useAuth } from "@/components/auth/AuthContext";
 import { Job } from "@/types";
+import { handleError } from "@/utils/errorHandler";
 
 interface JobPageProps {
 	params: {
@@ -31,7 +32,7 @@ const fetchJobById = async (id: string) => {
 		});
 		return response.data;
 	} catch (error) {
-		console.error("Error fetching job data:", error);
+		handleError(error, "fetchJobs");
 		return null;
 	}
 };

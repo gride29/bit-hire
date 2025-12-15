@@ -21,6 +21,7 @@ import { useRouter } from "next/navigation";
 import { title } from "@/components/primitives";
 import { getCookie } from "cookies-next";
 import { useAuth } from "@/components/auth/AuthContext";
+import { handleError } from "@/utils/errorHandler";
 
 interface ApplyPageProps {
 	params: {
@@ -96,7 +97,7 @@ const ApplyPage = ({ params }: ApplyPageProps) => {
 					recruitmentSource: "",
 				});
 			} catch (error) {
-				console.error("Error fetching user data:", error);
+				handleError(error, "fetchUserData");
 			}
 		};
 
@@ -158,7 +159,7 @@ const ApplyPage = ({ params }: ApplyPageProps) => {
 			});
 			setShowModal(true);
 		} catch (error) {
-			console.log(error);
+			handleError(error, "submitApplication");
 			setError("Nie udało się wysłać aplikacji. Spróbuj ponownie później.");
 		}
 	};

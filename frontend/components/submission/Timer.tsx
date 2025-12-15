@@ -4,6 +4,7 @@ import { Card, CardBody } from "@nextui-org/react";
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { getCookie } from "cookies-next";
+import { handleError } from "@/utils/errorHandler";
 
 const Timer = ({ submissionId, onTimeUpdate }: any) => {
 	const [seconds, setSeconds] = useState(3600);
@@ -22,7 +23,7 @@ const Timer = ({ submissionId, onTimeUpdate }: any) => {
 				);
 				setSeconds(response.data);
 			} catch (error) {
-				console.error("Error fetching timer:", error);
+				handleError(error, "default");
 			}
 		};
 

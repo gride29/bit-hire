@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import CompanyCard from "@/components/company/CompanyCard";
+import { handleError } from "@/utils/errorHandler";
 
 export default function CompanyProfilesPage() {
 	const [companies, setCompanies] = useState([]);
@@ -12,8 +13,6 @@ export default function CompanyProfilesPage() {
 			try {
 				const response = await axios.get("/v1/user/getAllCompanyUsers");
 
-				console.log("Company data:", response.data);
-
 				const companyDetailsList = response.data.map((user: any) => ({
 					id: user.id,
 					...user.companyDetails,
@@ -21,7 +20,7 @@ export default function CompanyProfilesPage() {
 				}));
 				setCompanies(companyDetailsList);
 			} catch (error) {
-				console.error("Error fetching company data:", error);
+				handleError(error, "default");
 			}
 		};
 

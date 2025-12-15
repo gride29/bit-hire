@@ -42,7 +42,6 @@ export default function Home() {
 	});
 
 	const handleSearch = (text: string, newFilters: ActiveFilters) => {
-		console.log("Search triggered with:", { text, newFilters });
 		setSearchText(text);
 		setFilters(newFilters);
 	};

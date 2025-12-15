@@ -17,6 +17,7 @@ import {
 	Spinner,
 } from "@nextui-org/react";
 import { useRouter } from "next/navigation";
+import { handleError } from "@/utils/errorHandler";
 
 export default function CompanyProfilePage({ params }: any) {
 	const { id } = params;
@@ -33,7 +34,7 @@ export default function CompanyProfilePage({ params }: any) {
 				companyData.logo = response.data.userDetails.profilePicture;
 				setCompany(companyData);
 			} catch (error) {
-				console.error("Error fetching company data:", error);
+				handleError(error, "default");
 			}
 		};
 
@@ -44,7 +45,7 @@ export default function CompanyProfilePage({ params }: any) {
 				);
 				setJobs(response.data);
 			} catch (error) {
-				console.error("Error fetching job data:", error);
+				handleError(error, "fetchJobs");
 			}
 		};
 
