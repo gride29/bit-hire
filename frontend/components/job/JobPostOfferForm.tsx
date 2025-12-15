@@ -15,64 +15,15 @@ import {
 import axios from "axios";
 import { getCookie } from "cookies-next";
 import { useRouter } from "next/navigation";
-
-const jobTypes = ["Umowa o pracę", "Umowa zlecenie", "Umowa o dzieło", "B2B"];
-const workModes = ["Stacjonarny", "Hybrydowy", "Zdalny"];
-const locations = [
-	"Warszawa",
-	"Kraków",
-	"Poznań",
-	"Gdańsk",
-	"Wrocław",
-	"Lublin",
-	"Łódź",
-	"Katowice",
-	"Szczecin",
-	"Bydgoszcz",
-];
-const workingHours = [
-	"Pełny etat",
-	"Część etatu",
-	"Praca tymczasowa",
-	"Staże/Praktyki",
-];
-const specializations = [
-	"Backend",
-	"Frontend",
-	"Fullstack",
-	"DevOps",
-	"Data Science",
-	"Machine Learning",
-	"PowerBI",
-	"Cybersecurity",
-	"Mobile Development",
-	"UI/UX Design",
-];
-const technologies = [
-	"Java",
-	"Python",
-	"JavaScript",
-	"React",
-	"Node.js",
-	"C#",
-	"SQL",
-	"Kotlin",
-	"TypeScript",
-	"Angular",
-	"Vue.js",
-	"Ruby",
-	"PHP",
-	"Go",
-	"Swift",
-	"Rust",
-];
-const benefits = [
-	"Ubezpieczenie zdrowotne",
-	"Elastyczne godziny pracy",
-	"Praca zdalna",
-	"Karnet na siłownię",
-	"Wyjazdy integracyjne",
-];
+import {
+	WORK_MODES,
+	JOB_TYPES,
+	WORKING_HOURS,
+	SPECIALIZATIONS,
+	TECHNOLOGIES,
+	BENEFITS,
+} from "@/constants/jobOptions";
+import { handleError } from "@/utils/errorHandler";
 
 const formatSalary = (value: number) => {
 	return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " PLN";
@@ -142,7 +93,7 @@ const JobPostOfferForm = () => {
 				}));
 				setIsLoading(false);
 			} catch (error) {
-				console.error("Error fetching user data:", error);
+				handleError(error, "fetchUserData");
 				setIsLoading(false);
 			}
 		};
@@ -152,7 +103,7 @@ const JobPostOfferForm = () => {
 				const response = await axios.get("/v1/job-service/category/getAll");
 				setCategories(response.data);
 			} catch (error) {
-				console.error("Error fetching categories:", error);
+				handleError(error, "fetchCategories");
 			}
 		};
 
@@ -205,10 +156,9 @@ const JobPostOfferForm = () => {
 					},
 				}
 			);
-			console.log("Job Posted Successfully: ", response.data);
 			router.push(`/job/${response.data.id}`);
 		} catch (error) {
-			console.error("Error posting job: ", error);
+			handleError(error, "createJob");
 		}
 	};
 
@@ -249,7 +199,7 @@ const JobPostOfferForm = () => {
 				onChange={(e) => handleChange("workMode", e.target.value)}
 				required
 			>
-				{workModes.map((mode) => (
+				{WORK_MODES.map((mode) => (
 					<SelectItem key={mode} value={mode}>
 						{mode}
 					</SelectItem>
@@ -263,7 +213,7 @@ const JobPostOfferForm = () => {
 				onChange={(e) => handleChange("jobType", e.target.value)}
 				required
 			>
-				{jobTypes.map((type) => (
+				{JOB_TYPES.map((type) => (
 					<SelectItem key={type} value={type}>
 						{type}
 					</SelectItem>
@@ -277,7 +227,7 @@ const JobPostOfferForm = () => {
 				onChange={(e) => handleChange("workingHours", e.target.value)}
 				required
 			>
-				{workingHours.map((hours) => (
+				{WORKING_HOURS.map((hours) => (
 					<SelectItem key={hours} value={hours}>
 						{hours}
 					</SelectItem>
@@ -339,7 +289,7 @@ const JobPostOfferForm = () => {
 				orientation="horizontal"
 				onChange={(value) => handleChange("specializations", value)}
 			>
-				{specializations.map((spec) => (
+				{SPECIALIZATIONS.map((spec) => (
 					<Checkbox key={spec} value={spec}>
 						{spec}
 					</Checkbox>
@@ -351,7 +301,7 @@ const JobPostOfferForm = () => {
 				orientation="horizontal"
 				onChange={(value) => handleChange("technologies", value)}
 			>
-				{technologies.map((tech) => (
+				{TECHNOLOGIES.map((tech) => (
 					<Checkbox key={tech} value={tech}>
 						{tech}
 					</Checkbox>
@@ -366,7 +316,7 @@ const JobPostOfferForm = () => {
 				orientation="horizontal"
 				onChange={(value) => handleChange("benefits", value)}
 			>
-				{benefits.map((benefit) => (
+				{BENEFITS.map((benefit) => (
 					<Checkbox key={benefit} value={benefit}>
 						{benefit}
 					</Checkbox>
