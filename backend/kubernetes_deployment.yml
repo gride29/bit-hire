@@ -58,6 +58,18 @@ spec:
           volumeMounts:
             - mountPath: /var/lib/postgresql/data
               name: postgres-data
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "100m"
@@ -127,6 +139,18 @@ spec:
             - mountPath: /bitnami/zookeeper
               name: zookeeper-data
               subPath: zookeeper
+          livenessProbe:
+            tcpSocket:
+              port: 2181
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 2181
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "100m"
@@ -185,6 +209,10 @@ spec:
       securityContext:
         fsGroup: 1001
         runAsUser: 1001
+      initContainers:
+        - name: wait-for-zookeeper
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z zookeeper 2181; do echo waiting for zookeeper; sleep 5; done']
       containers:
         - name: kafka
           image: bitnami/kafka:2-debian-10
@@ -208,6 +236,18 @@ spec:
             - mountPath: /bitnami/kafka
               name: kafka-data
               subPath: kafka
+          livenessProbe:
+            tcpSocket:
+              port: 9092
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 9092
+            initialDelaySeconds: 30
+            periodSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "200m"
@@ -280,6 +320,20 @@ spec:
               value: kafka:9093
             - name: KAFKA_CLUSTERS_0_ZOOKEEPER
               value: zookeeper:2181
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "100m"
@@ -330,6 +384,20 @@ spec:
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8761
+            initialDelaySeconds: 90
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8761
+            initialDelaySeconds: 60
+            periodSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "100m"
@@ -372,6 +440,10 @@ spec:
       labels:
         app: gateway
     spec:
+      initContainers:
+        - name: wait-for-eureka
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z eureka-server 8761; do echo waiting for eureka-server; sleep 5; done']
       containers:
         - name: gateway
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/gateway:latest
@@ -381,6 +453,20 @@ spec:
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 90
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "100m"
@@ -423,6 +509,10 @@ spec:
       labels:
         app: config-server
     spec:
+      initContainers:
+        - name: wait-for-postgres
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z postgres 5432; do echo waiting for postgres; sleep 5; done']
       containers:
         - name: config-server
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/config-server:latest
@@ -435,6 +525,18 @@ spec:
                 secretKeyRef:
                   name: bithire-config-server-token
                   key: BIT_HIRE_CONFIG_SERVER_TOKEN
+          livenessProbe:
+            tcpSocket:
+              port: 8888
+            initialDelaySeconds: 90
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 8888
+            initialDelaySeconds: 60
+            periodSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "100m"
@@ -477,6 +579,10 @@ spec:
       labels:
         app: auth-service
     spec:
+      initContainers:
+        - name: wait-for-config-server
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done']
       containers:
         - name: auth-service
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/auth-service:latest
@@ -488,6 +594,18 @@ spec:
               value: configserver:http://config-server:8888/
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+          livenessProbe:
+            tcpSocket:
+              port: 8081
+            initialDelaySeconds: 90
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 8081
+            initialDelaySeconds: 60
+            periodSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "50m"
@@ -530,6 +648,13 @@ spec:
       labels:
         app: user-service
     spec:
+      initContainers:
+        - name: wait-for-config-server
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done']
+        - name: wait-for-kafka
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z kafka 9092; do echo waiting for kafka; sleep 5; done']
       containers:
         - name: user-service
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/user-service:latest
@@ -541,6 +666,18 @@ spec:
               value: configserver:http://config-server:8888/
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+          livenessProbe:
+            tcpSocket:
+              port: 8082
+            initialDelaySeconds: 90
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 8082
+            initialDelaySeconds: 60
+            periodSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "200m"
@@ -583,6 +720,13 @@ spec:
       labels:
         app: job-service
     spec:
+      initContainers:
+        - name: wait-for-config-server
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done']
+        - name: wait-for-kafka
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z kafka 9092; do echo waiting for kafka; sleep 5; done']
       containers:
         - name: job-service
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/job-service:latest
@@ -604,6 +748,18 @@ spec:
                 secretKeyRef:
                   name: jedis-secret
                   key: JEDIS_PASSWORD
+          livenessProbe:
+            tcpSocket:
+              port: 8083
+            initialDelaySeconds: 90
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 8083
+            initialDelaySeconds: 60
+            periodSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "200m"
@@ -646,6 +802,13 @@ spec:
       labels:
         app: notification-service
     spec:
+      initContainers:
+        - name: wait-for-config-server
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done']
+        - name: wait-for-kafka
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z kafka 9092; do echo waiting for kafka; sleep 5; done']
       containers:
         - name: notification-service
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/notification-service:latest
@@ -667,6 +830,18 @@ spec:
                 secretKeyRef:
                   name: mailgun-secret
                   key: MAILGUN_DOMAIN
+          livenessProbe:
+            tcpSocket:
+              port: 8084
+            initialDelaySeconds: 90
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 8084
+            initialDelaySeconds: 60
+            periodSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "50m"
@@ -709,6 +884,10 @@ spec:
       labels:
         app: file-storage
     spec:
+      initContainers:
+        - name: wait-for-config-server
+          image: busybox:1.36
+          command: ['sh', '-c', 'until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done']
       containers:
         - name: file-storage
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/file-storage:latest
@@ -720,6 +899,18 @@ spec:
               value: configserver:http://config-server:8888/
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+          livenessProbe:
+            tcpSocket:
+              port: 8085
+            initialDelaySeconds: 90
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 8085
+            initialDelaySeconds: 60
+            periodSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "50m"
@@ -791,6 +982,20 @@ spec:
                 secretKeyRef:
                   name: rapidapi-secret
                   key: RAPID_API_KEY
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            failureThreshold: 3
           resources:
             requests:
               cpu: "50m"
