@@ -34,9 +34,6 @@ jobs:
         run: |
           cd frontend
           docker build \
-            --build-arg RAPID_API_URL=${{ secrets.RAPID_API_URL }} \
-            --build-arg RAPID_API_HOST=${{ secrets.RAPID_API_HOST }} \
-            --build-arg RAPID_API_KEY=${{ secrets.RAPID_API_KEY }} \
             -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/frontend:$GITHUB_SHA .
 
       - name: Push Frontend Docker image to Artifact Registry
@@ -122,7 +119,7 @@ jobs:
       - name: Build Job Service Docker image
         run: |
           cd backend/job-service
-          docker build --build-arg JEDIS_HOST=${{ secrets.JEDIS_HOST }} --build-arg JEDIS_PASSWORD=${{ secrets.JEDIS_PASSWORD }} -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/job-service:$GITHUB_SHA .
+          docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/job-service:$GITHUB_SHA .
 
       - name: Push Job Service Docker image to Artifact Registry
         run: |
@@ -131,7 +128,7 @@ jobs:
       - name: Build Notification Service Docker image
         run: |
           cd backend/notification-service
-          docker build --build-arg MAILGUN_API_KEY=${{ secrets.MAILGUN_API_KEY }} --build-arg MAILGUN_DOMAIN=${{ secrets.MAILGUN_DOMAIN }} -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/notification-service:$GITHUB_SHA .
+          docker build -t europe-central2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/bit-hire/notification-service:$GITHUB_SHA .
 
       - name: Push Notification Service Docker image to Artifact Registry
         run: |
@@ -188,6 +185,17 @@ jobs:
           kubectl create secret generic mailgun-secret \
             --from-literal=MAILGUN_API_KEY='${{ secrets.MAILGUN_API_KEY }}' \
             --from-literal=MAILGUN_DOMAIN='${{ secrets.MAILGUN_DOMAIN }}' \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+          kubectl create secret generic jedis-secret \
+            --from-literal=JEDIS_HOST='${{ secrets.JEDIS_HOST }}' \
+            --from-literal=JEDIS_PASSWORD='${{ secrets.JEDIS_PASSWORD }}' \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+          kubectl create secret generic rapidapi-secret \
+            --from-literal=RAPID_API_URL='${{ secrets.RAPID_API_URL }}' \
+            --from-literal=RAPID_API_HOST='${{ secrets.RAPID_API_HOST }}' \
+            --from-literal=RAPID_API_KEY='${{ secrets.RAPID_API_KEY }}' \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Apply Kubernetes Deployment

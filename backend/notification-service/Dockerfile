@@ -25,12 +25,5 @@ WORKDIR /opt/app
 # Copy the JAR file from the build stage
 COPY --from=build /app/target/notification-service-0.0.1-SNAPSHOT.jar .
 
-# Set the environment variables for Mailgun
-ARG MAILGUN_API_KEY
-ENV MAILGUN_API_KEY=$MAILGUN_API_KEY
-
-ARG MAILGUN_DOMAIN
-ENV MAILGUN_DOMAIN=$MAILGUN_DOMAIN
-
 # Set the command to run the Spring Boot application
 CMD ["java", "-jar", "notification-service-0.0.1-SNAPSHOT.jar"]

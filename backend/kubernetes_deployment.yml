@@ -594,6 +594,16 @@ spec:
               value: configserver:http://config-server:8888/
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+            - name: JEDIS_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: jedis-secret
+                  key: JEDIS_HOST
+            - name: JEDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: jedis-secret
+                  key: JEDIS_PASSWORD
           resources:
             requests:
               cpu: "200m"
@@ -765,6 +775,22 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
+          env:
+            - name: RAPID_API_URL
+              valueFrom:
+                secretKeyRef:
+                  name: rapidapi-secret
+                  key: RAPID_API_URL
+            - name: RAPID_API_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: rapidapi-secret
+                  key: RAPID_API_HOST
+            - name: RAPID_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rapidapi-secret
+                  key: RAPID_API_KEY
           resources:
             requests:
               cpu: "50m"

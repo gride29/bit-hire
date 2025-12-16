@@ -10,16 +10,6 @@ COPY package*.json ./
 # Download the project dependencies
 RUN npm ci
 
-# Set the environment variables for the Rapid API
-ARG RAPID_API_URL
-ENV RAPID_API_URL=$RAPID_API_URL
-
-ARG RAPID_API_HOST
-ENV RAPID_API_HOST=$RAPID_API_HOST
-
-ARG RAPID_API_KEY
-ENV RAPID_API_KEY=$RAPID_API_KEY
-
 # Copy the application source code
 COPY . .
 
