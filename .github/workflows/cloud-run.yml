@@ -153,7 +153,7 @@ jobs:
 
       - name: Replace SHA in Kubernetes manifests
         run: |
-          find backend/kubernetes -name '*.yml' -exec sed -i "s/:latest/:${{ github.sha }}/g" {} +
+          find backend/kubernetes -name '*.yml' -exec sed -i 's|europe-central2-docker.pkg.dev/\([^/]*\)/bit-hire/\([^:]*\):latest|europe-central2-docker.pkg.dev/\1/bit-hire/\2:${{ github.sha }}|g' {} +
 
       - name: Create/Update Kubernetes Secrets
         run: |
