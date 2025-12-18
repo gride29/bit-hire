@@ -43,7 +43,7 @@ spec:
               memory: "128Mi"
       containers:
         - name: postgres
-          image: postgres:16.3
+          image: postgres:latest
           env:
             - name: POSTGRES_USER
               value: "postgres"
@@ -211,7 +211,7 @@ spec:
         runAsUser: 1001
       initContainers:
         - name: wait-for-zookeeper
-          image: busybox:1.36
+          image: busybox
           command: ['sh', '-c', 'until nc -z zookeeper 2181; do echo waiting for zookeeper; sleep 5; done']
       containers:
         - name: kafka
@@ -442,7 +442,7 @@ spec:
     spec:
       initContainers:
         - name: wait-for-eureka
-          image: busybox:1.36
+          image: busybox
           command: ['sh', '-c', 'until nc -z eureka-server 8761; do echo waiting for eureka-server; sleep 5; done']
       containers:
         - name: gateway
@@ -511,7 +511,7 @@ spec:
     spec:
       initContainers:
         - name: wait-for-postgres
-          image: busybox:1.36
+          image: busybox
           command: ['sh', '-c', 'until nc -z postgres 5432; do echo waiting for postgres; sleep 5; done']
       containers:
         - name: config-server
@@ -581,7 +581,7 @@ spec:
     spec:
       initContainers:
         - name: wait-for-config-server
-          image: busybox:1.36
+          image: busybox
           command: ['sh', '-c', 'until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done']
       containers:
         - name: auth-service
@@ -650,10 +650,10 @@ spec:
     spec:
       initContainers:
         - name: wait-for-config-server
-          image: busybox:1.36
+          image: busybox
           command: ['sh', '-c', 'until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done']
         - name: wait-for-kafka
-          image: busybox:1.36
+          image: busybox
           command: ['sh', '-c', 'until nc -z kafka 9092; do echo waiting for kafka; sleep 5; done']
       containers:
         - name: user-service
@@ -722,10 +722,10 @@ spec:
     spec:
       initContainers:
         - name: wait-for-config-server
-          image: busybox:1.36
+          image: busybox
           command: ['sh', '-c', 'until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done']
         - name: wait-for-kafka
-          image: busybox:1.36
+          image: busybox
           command: ['sh', '-c', 'until nc -z kafka 9092; do echo waiting for kafka; sleep 5; done']
       containers:
         - name: job-service
@@ -804,10 +804,10 @@ spec:
     spec:
       initContainers:
         - name: wait-for-config-server
-          image: busybox:1.36
+          image: busybox
           command: ['sh', '-c', 'until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done']
         - name: wait-for-kafka
-          image: busybox:1.36
+          image: busybox
           command: ['sh', '-c', 'until nc -z kafka 9092; do echo waiting for kafka; sleep 5; done']
       containers:
         - name: notification-service
@@ -886,7 +886,7 @@ spec:
     spec:
       initContainers:
         - name: wait-for-config-server
-          image: busybox:1.36
+          image: busybox
           command: ['sh', '-c', 'until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done']
       containers:
         - name: file-storage

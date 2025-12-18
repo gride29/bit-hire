@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  # Infrastructure
+  - infrastructure/postgres.yml
+  - infrastructure/zookeeper.yml
+  - infrastructure/kafka.yml
+  - infrastructure/kafka-ui.yml
+  # Services
+  - services/config-server.yml
+  - services/eureka-server.yml
+  - services/gateway.yml
+  - services/auth-service.yml
+  - services/user-service.yml
+  - services/job-service.yml
+  - services/notification-service.yml
+  - services/file-storage.yml
+  - services/frontend.yml
+  # Autoscaling
+  - autoscaling/hpa.yml
+  # Networking
+  - networking/ingress.yml

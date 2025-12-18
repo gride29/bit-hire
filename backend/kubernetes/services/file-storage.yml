@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: file-storage
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: file-storage
+  template:
+    metadata:
+      labels:
+        app: file-storage
+    spec:
+      initContainers:
+        - name: wait-for-config-server
+          image: busybox
+          command:
+            [
+              "sh",
+              "-c",
+              "until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done",
+            ]
+      containers:
+        - name: file-storage
+          image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/file-storage:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8085
+          env:
+            - name: SPRING_CONFIG_IMPORT
+              value: configserver:http://config-server:8888/
+            - name: SPRING_PROFILES_ACTIVE
+              value: kubernetes
+          livenessProbe:
+            tcpSocket:
+              port: 8085
+            initialDelaySeconds: 90
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 8085
+            initialDelaySeconds: 60
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
+          volumeMounts:
+            - name: file-storage-volume
+              mountPath: "/opt/app/file-storage/src/main/resources/attachments"
+      volumes:
+        - name: file-storage-volume
+          persistentVolumeClaim:
+            claimName: file-storage-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: file-storage
+spec:
+  selector:
+    app: file-storage
+  ports:
+    - protocol: TCP
+      port: 8085
+      targetPort: 8085
+  type: ClusterIP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: file-storage-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

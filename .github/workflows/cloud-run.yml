@@ -147,13 +147,13 @@ jobs:
       - name: Get GKE credentials
         run: gcloud container clusters get-credentials bit-hire-cluster --region europe-central2 --project ${{ secrets.GCP_PROJECT_ID }}
 
-      - name: Replace project ID in Kubernetes deployment YAML
+      - name: Replace project ID in Kubernetes manifests
         run: |
-          sed -i 's/my_project_id/${{ secrets.GCP_PROJECT_ID }}/g' backend/kubernetes_deployment.yml
+          find backend/kubernetes -name '*.yml' -exec sed -i 's/my_project_id/${{ secrets.GCP_PROJECT_ID }}/g' {} +
 
-      - name: Replace SHA in Kubernetes deployment YAML
+      - name: Replace SHA in Kubernetes manifests
         run: |
-          sed -i "s/:latest/:${{ github.sha }}/g" backend/kubernetes_deployment.yml
+          find backend/kubernetes -name '*.yml' -exec sed -i "s/:latest/:${{ github.sha }}/g" {} +
 
       - name: Create/Update Kubernetes Secrets
         run: |
@@ -179,4 +179,4 @@ jobs:
 
       - name: Apply Kubernetes Deployment
         run: |
-          kubectl apply -f backend/kubernetes_deployment.yml
+          kubectl apply -k backend/kubernetes/
