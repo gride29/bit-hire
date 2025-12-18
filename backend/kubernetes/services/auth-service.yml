@@ -20,7 +20,12 @@ spec:
       initContainers:
         - name: wait-for-config-server
           image: busybox
-          command: ['sh', '-c', 'until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done']
+          command:
+            [
+              "sh",
+              "-c",
+              "until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done",
+            ]
       containers:
         - name: auth-service
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/auth-service:latest
@@ -44,6 +49,11 @@ spec:
             initialDelaySeconds: 60
             periodSeconds: 5
             failureThreshold: 3
+          startupProbe:
+            tcpSocket:
+              port: 8081
+            failureThreshold: 30
+            periodSeconds: 10
           resources:
             requests:
               cpu: "50m"

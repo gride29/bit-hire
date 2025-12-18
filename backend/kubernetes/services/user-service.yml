@@ -20,10 +20,20 @@ spec:
       initContainers:
         - name: wait-for-config-server
           image: busybox
-          command: ['sh', '-c', 'until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done']
+          command:
+            [
+              "sh",
+              "-c",
+              "until nc -z config-server 8888; do echo waiting for config-server; sleep 5; done",
+            ]
         - name: wait-for-kafka
           image: busybox
-          command: ['sh', '-c', 'until nc -z kafka 9092; do echo waiting for kafka; sleep 5; done']
+          command:
+            [
+              "sh",
+              "-c",
+              "until nc -z kafka 9092; do echo waiting for kafka; sleep 5; done",
+            ]
       containers:
         - name: user-service
           image: europe-central2-docker.pkg.dev/my_project_id/bit-hire/user-service:latest
@@ -47,6 +57,11 @@ spec:
             initialDelaySeconds: 60
             periodSeconds: 5
             failureThreshold: 3
+          startupProbe:
+            tcpSocket:
+              port: 8082
+            failureThreshold: 30
+            periodSeconds: 10
           resources:
             requests:
               cpu: "200m"
