@@ -22,15 +22,15 @@ FROM node:20-alpine AS runner
 # Set the working directory
 WORKDIR /app
 
-# Copy the runtime files from the build stage
-COPY --from=builder /app/next.config.js ./
+ENV NODE_ENV=production
+
+# Copy the standalone build
 COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
 
 # Expose the application port
 EXPOSE 3000
 
 # Set the command to run the Next.js application
-CMD ["npm", "start"]
+CMD ["node", "server.js"]
