@@ -17,6 +17,7 @@ spec:
       labels:
         app: kafka-ui
     spec:
+      enableServiceLinks: false
       containers:
         - name: kafka-ui
           image: provectuslabs/kafka-ui
@@ -26,30 +27,30 @@ spec:
             - name: KAFKA_CLUSTERS_0_NAME
               value: local
             - name: KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS
-              value: kafka:9093
+              value: kafka:9092
             - name: KAFKA_CLUSTERS_0_ZOOKEEPER
               value: zookeeper:2181
           livenessProbe:
             httpGet:
-              path: /
+              path: /actuator/health
               port: 8080
-            initialDelaySeconds: 30
-            periodSeconds: 10
-            failureThreshold: 3
+            initialDelaySeconds: 180
+            periodSeconds: 15
+            failureThreshold: 5
           readinessProbe:
             httpGet:
-              path: /
+              path: /actuator/health
               port: 8080
-            initialDelaySeconds: 15
-            periodSeconds: 5
-            failureThreshold: 3
+            initialDelaySeconds: 120
+            periodSeconds: 10
+            failureThreshold: 10
           resources:
             requests:
               cpu: "100m"
-              memory: "256Mi"
+              memory: "384Mi"
             limits:
-              cpu: "200m"
-              memory: "512Mi"
+              cpu: "500m"
+              memory: "768Mi"
 ---
 apiVersion: v1
 kind: Service
