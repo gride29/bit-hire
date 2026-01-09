@@ -15,13 +15,13 @@ services:
 
   zookeeper:
     container_name: zookeeper
-    image: "docker.io/bitnami/zookeeper:3"
+    image: "zookeeper:3.9.4"
     ports:
       - "2181:2181"
     volumes:
-      - "zookeeper_data:/bitnami"
+      - "zookeeper_data:/data"
     environment:
-      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ZOO_MY_ID=1
 
   kafka:
     container_name: kafka
