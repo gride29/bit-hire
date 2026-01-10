@@ -41,6 +41,8 @@ spec:
           ports:
             - containerPort: 8082
           env:
+            - name: SERVER_PORT
+              value: "8082"
             - name: SPRING_CONFIG_IMPORT
               value: configserver:http://config-server:8888/
             - name: SPRING_PROFILES_ACTIVE
