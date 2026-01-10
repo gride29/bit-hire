@@ -177,6 +177,12 @@ jobs:
             --from-literal=RAPID_API_KEY='${{ secrets.RAPID_API_KEY }}' \
             --dry-run=client -o yaml | kubectl apply -f -
 
+      - name: Create/Update Postgres Init ConfigMap
+        run: |
+          kubectl create configmap postgres-init-config \
+            --from-file=init.sql=backend/postgres-init/init.sql \
+            --dry-run=client -o yaml | kubectl apply -f -
+
       - name: Apply Kubernetes Deployment
         run: |
           kubectl apply -k backend/kubernetes/
