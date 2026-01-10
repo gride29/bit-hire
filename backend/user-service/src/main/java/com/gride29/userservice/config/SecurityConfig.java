@@ -28,6 +28,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                             .requestMatchers(
                                     "/v1/user/save",
+                                    "/v1/user/getUserById/**",
                                     "/v1/user/getUserByUsername/**",
                                     "/v1/user/isCompanyUser/**",
                                     "/v1/user/getUserCompany/**",
