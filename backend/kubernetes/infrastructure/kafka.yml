@@ -22,7 +22,7 @@ spec:
             [
               "sh",
               "-c",
-              "chown -R 1000:1000 /var/lib/kafka/data && rm -rf /var/lib/kafka/data/lost+found",
+              "chown -R 1000:1000 /var/lib/kafka/data && rm -rf /var/lib/kafka/data/lost+found && rm -f /var/lib/kafka/data/meta.properties",
             ]
           volumeMounts:
             - mountPath: /var/lib/kafka/data

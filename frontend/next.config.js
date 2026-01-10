@@ -1,10 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	async rewrites() {
+		const backendUrl = process.env.BACKEND_URL || "http://localhost:8080";
 		return [
 			{
 				source: "/v1/:path*",
-				destination: "http://localhost:8080/v1/:path*", // Proxy to Backend
+				destination: `${backendUrl}/v1/:path*`,
 			},
 		];
 	},
