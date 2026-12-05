@@ -48,7 +48,10 @@ spec:
             - name: POSTGRES_USER
               value: "postgres"
             - name: POSTGRES_PASSWORD
-              value: "55"
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
             - name: POSTGRES_DB
               value: "microservice"
             - name: PGDATA
@@ -467,6 +470,11 @@ spec:
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: jwt-secret
+                  key: JWT_SECRET
           livenessProbe:
             httpGet:
               path: /actuator/health
@@ -608,6 +616,11 @@ spec:
               value: configserver:http://config-server:8888/
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: jwt-secret
+                  key: JWT_SECRET
           livenessProbe:
             tcpSocket:
               port: 8081
@@ -680,6 +693,16 @@ spec:
               value: configserver:http://config-server:8888/
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: jwt-secret
+                  key: JWT_SECRET
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
           livenessProbe:
             tcpSocket:
               port: 8082
@@ -752,6 +775,16 @@ spec:
               value: configserver:http://config-server:8888/
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: jwt-secret
+                  key: JWT_SECRET
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
             - name: JEDIS_HOST
               valueFrom:
                 secretKeyRef:
@@ -834,6 +867,11 @@ spec:
               value: configserver:http://config-server:8888/
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
             - name: MAILGUN_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -913,6 +951,11 @@ spec:
               value: configserver:http://config-server:8888/
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
           livenessProbe:
             tcpSocket:
               port: 8085

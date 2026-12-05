@@ -60,19 +60,32 @@ A scalable job board application tailored for IT experts, with automated LeetCod
    cd backend
    ```
 
-2. Start Docker containers:
+2. Create the `.env` file and set the database password:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+3. Start Docker containers:
 
    ```sh
    docker compose up
    ```
 
-3. Start the services using IntelliJ IDEA in the following order:
+4. Set the environment variables for the services:
+
+   ```sh
+   export POSTGRES_PASSWORD=<your password>
+   export JWT_SECRET=$(openssl rand -hex 32)
+   ```
+
+5. Start the services using IntelliJ IDEA in the following order:
 
 - **eureka-server**
 - **config-server**
 - **gateway**
 
-4. Start the remaining services:
+6. Start the remaining services:
 
 - **auth-service**
 - **user-service**

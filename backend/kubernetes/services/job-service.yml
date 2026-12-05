@@ -47,6 +47,16 @@ spec:
               value: configserver:http://config-server:8888/
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: jwt-secret
+                  key: JWT_SECRET
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
             - name: JEDIS_HOST
               valueFrom:
                 secretKeyRef:

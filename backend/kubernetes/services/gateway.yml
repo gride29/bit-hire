@@ -35,6 +35,11 @@ spec:
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: kubernetes
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: jwt-secret
+                  key: JWT_SECRET
             - name: CORS_ALLOWED_ORIGINS
               value: "*"
           livenessProbe:
